@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Toast } from "@/components/Toast";
-import { ArrowForwardIcon, MapIcon, PhotosIcon, PlusIcon, PrinterIcon } from "@/components/icons";
+import { ChevronForwardIcon, MapIcon, PhotosIcon, PlusIcon, PrinterIcon } from "@/components/icons";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { askConfirm } from "@/components/ConfirmSheet";
 import { SovevScreen } from "@/components/sovev/SovevScreen";
@@ -256,7 +256,7 @@ export function StoriesScreen() {
             <div className="flex items-center gap-2">
               <Link
                 href="/photos"
-                className="flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-[15px] font-bold text-ink"
+                className="ot-press flex min-h-11 items-center gap-1.5 rounded-full bg-green-soft px-3.5 text-[15px] font-medium text-green"
               >
                 <PhotosIcon className="h-[18px] w-[18px]" strokeWidth={2} /> {strings.stories.allPhotos}
               </Link>
@@ -265,7 +265,7 @@ export function StoriesScreen() {
                   href="/memory-book"
                   aria-label={strings.stories.printBook}
                   title={strings.stories.printBook}
-                  className="grid h-11 w-11 place-items-center rounded-full border border-line bg-surface text-muted"
+                  className="ot-press grid h-11 w-11 place-items-center rounded-full bg-surface text-green shadow-soft"
                 >
                   <PrinterIcon className="h-5 w-5" />
                 </Link>
@@ -289,16 +289,16 @@ export function StoriesScreen() {
         {isGuest && (
           <Link
             href="/map"
-            className="flex min-h-[76px] items-center gap-3 rounded-card border border-line bg-surface px-3.5 py-3 shadow-card active:bg-green-soft"
+            className="ot-group ot-row min-h-[64px]"
           >
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-green-soft text-green">
-              <MapIcon className="h-6 w-6" strokeWidth={2} />
+            <span className="ot-tile bg-green">
+              <MapIcon strokeWidth={2.1} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-lg font-extrabold text-ink">{strings.stories.mapCard}</span>
-              <span className="block text-sm text-muted">{strings.stories.mapCardHint}</span>
+              <span className="block text-[17px] text-ink">{strings.stories.mapCard}</span>
+              <span className="block text-[13px] text-muted">{strings.stories.mapCardHint}</span>
             </span>
-            <ArrowForwardIcon className="h-5 w-5 text-green" strokeWidth={2} />
+            <ChevronForwardIcon className="h-4 w-4 shrink-0 text-ink-faint" />
           </Link>
         )}
 
@@ -307,10 +307,10 @@ export function StoriesScreen() {
           <button
             type="button"
             onClick={() => setComposer({ story: null })}
-            className="block w-full rounded-card bg-sun-tint px-4 py-4 text-start"
+            className="ot-press block w-full rounded-card bg-sun-tint px-4 py-4 text-start"
           >
             <span className="flex items-baseline justify-between gap-2">
-              <span className="text-lg font-extrabold leading-tight text-sun-deep">
+              <span className="text-[17px] font-semibold leading-tight text-sun-deep">
                 {strings.journal.prompt}
               </span>
               {family > 0 && (

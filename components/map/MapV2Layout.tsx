@@ -113,7 +113,7 @@ export function MapV2Layout({
                   </li>
                 ))}
               </ol>
-              <div className="space-y-3 border-t border-line pt-3">{tools}</div>
+              <div className="space-y-3 border-t border-hairline pt-3">{tools}</div>
             </>
           )}
 
@@ -150,7 +150,7 @@ export function MapV2Layout({
             (live.length === 0 ? (
               <p className="py-4 text-center text-sm text-ink-soft">{t.noBookings}</p>
             ) : (
-              <ul className="divide-y divide-line">
+              <ul className="divide-y divide-hairline">
                 {live.map((b) => {
                   const where = addressOf(b);
                   const url = mapsSearchUrl(where ?? b.title);

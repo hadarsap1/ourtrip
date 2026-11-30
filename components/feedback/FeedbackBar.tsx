@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { EditIcon, TrashIcon } from "@/components/icons";
+import { EditIcon, SendIcon, TrashIcon } from "@/components/icons";
 import { EditTextSheet } from "@/components/EditTextSheet";
 import { KidTag } from "@/components/KidTag";
 import { NewDot } from "@/components/feedback/FeedbackCount";
@@ -163,7 +163,7 @@ export function FeedbackBar({
    *  too (on delete cascade, 00102). */
   const commentItem = (c: Comment, replyCount: number) => (
     <div className={`rounded-[18px] bg-bg px-3.5 py-2.5 ${highlighted.has(c.id) ? "ring-1 ring-coral" : ""}`}>
-      <p className="text-sm font-bold text-green">
+      <p className="text-sm font-semibold text-green">
         {nameOf(c.author_id)}
         {c.author_id !== member.id && <KidTag names={memberOf(c.author_id)?.kid_names} />}
         <span className="ms-2 font-medium text-muted" dir="ltr">
@@ -231,7 +231,8 @@ export function FeedbackBar({
 
   return (
     <div ref={rootRef} id={`feedback-${key}`} className="scroll-mt-24 space-y-2.5">
-      <div className="flex flex-wrap gap-2">
+      {/* one tapback capsule (Apple polish 30/11/2026) */}
+      <div className="ot-tapback">
         {tallies.map((t) => (
           <button
             key={t.kind}
@@ -239,12 +240,12 @@ export function FeedbackBar({
             onClick={() => void toggle(t.kind, t.mineId)}
             aria-pressed={t.mineId !== null}
             aria-label={`${LABELS[t.kind]}${t.count ? ` (${t.count})` : ""}`}
-            // 48x44 round pills (קרם חם); mine is coral-soft with a coral
-            // border and a filled icon, so the state is never colour alone
-            className={`flex h-11 min-w-12 items-center justify-center gap-1.5 rounded-full border-2 px-3 text-base font-bold motion-safe:active:scale-95 [&>svg]:h-[22px] [&>svg]:w-[22px] ${
+            // segments of the capsule; mine is lifted onto surface, coral,
+            // with a filled icon, so the state is never colour alone
+            className={`ot-press flex h-11 min-w-12 items-center justify-center gap-1.5 rounded-full px-3 text-[15px] font-semibold [&>svg]:h-[21px] [&>svg]:w-[21px] ${
               t.mineId
-                ? "border-coral bg-coral-soft text-coral"
-                : "border-line bg-surface text-ink"
+                ? "bg-surface text-coral shadow-[0_1px_3px_rgba(0,0,0,0.1)]"
+                : "text-muted"
             }`}
           >
             <ReactionIcon kind={t.kind} filled={t.mineId !== null} />
@@ -280,7 +281,7 @@ export function FeedbackBar({
       )}
 
       {showComments && (
-        <div className="space-y-2.5 border-t border-line pt-3">
+        <div className="space-y-2.5 border-t border-hairline pt-3">
           {mine.length > 0 && (
             <ul className="space-y-2">
               {commentThreads(mine).map(({ comment, replies }) => {
@@ -337,7 +338,7 @@ export function FeedbackBar({
             </div>
           )}
           {canComment && (
-          <form onSubmit={(e) => void send(e)} className="flex items-center gap-2">
+          <form onSubmit={(e) => void send(e)} className="flex items-center gap-1.5 rounded-full bg-bg p-1 ps-0 focus-within:ring-2 focus-within:ring-green/40">
             <label htmlFor={inputId} className="sr-only">
               {strings.feedback.commentLabel}
             </label>
@@ -349,14 +350,15 @@ export function FeedbackBar({
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               placeholder={replyTo ? strings.feedback.replyPlaceholder : strings.feedback.commentPlaceholder}
-              className="min-h-12 min-w-0 flex-1 rounded-full border border-line bg-bg px-4 text-ink placeholder:text-muted focus:border-green focus:outline-none"
+              className="min-h-10 min-w-0 flex-1 bg-transparent px-4 text-ink placeholder:text-muted focus:outline-none"
             />
             <button
               type="submit"
               disabled={busy || !draft.trim()}
-              className="min-h-12 shrink-0 rounded-full bg-green px-[18px] text-[15px] font-bold text-on-green disabled:opacity-50"
+              aria-label={strings.feedback.send}
+              className="ot-press grid h-10 w-10 shrink-0 place-items-center rounded-full bg-green text-on-green disabled:bg-track disabled:text-ink-faint"
             >
-              {strings.feedback.send}
+              <SendIcon className="h-[19px] w-[19px]" strokeWidth={2.4} />
             </button>
           </form>
           )}

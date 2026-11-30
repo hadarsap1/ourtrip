@@ -30,7 +30,7 @@ export function ScreenSkeleton({ variant = "list" }: { variant?: Variant }) {
         <>
           <Skeleton className="h-12 w-full rounded-xl" />
           {[0, 1, 2, 3, 4].map((i) => (
-            <div key={i} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4">
+            <div key={i} className="flex items-center gap-3 rounded-2xl bg-surface p-4 shadow-soft">
               <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
               <span className="flex flex-1 flex-col gap-2">
                 <Skeleton className="h-3.5 w-3/4" />

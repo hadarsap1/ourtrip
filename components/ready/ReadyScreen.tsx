@@ -141,7 +141,7 @@ export function ReadyScreen() {
                 <Icon className="h-4 w-4" strokeWidth={1.7} />
                 {s.groups[group.key as keyof typeof s.groups]}
               </h2>
-              <ul className="overflow-hidden rounded-card border border-line bg-surface">
+              <ul className="overflow-hidden rounded-card bg-surface shadow-soft">
                 {group.checks.map((check, i) => {
                   const text = s.checks[check.key];
                   if (!text) return null;
@@ -177,7 +177,7 @@ export function ReadyScreen() {
                   return (
                     <li
                       key={check.key}
-                      className={i > 0 ? "border-t border-line" : ""}
+                      className={i > 0 ? "border-t border-hairline" : ""}
                     >
                       {check.href ? (
                         <Link

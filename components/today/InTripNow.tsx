@@ -40,7 +40,7 @@ export function InTripNow({
       )}
 
       {evening && (
-        <Link href="/stories" className="flex items-center gap-3 rounded-card border border-line bg-surface px-3.5 py-3 shadow-card">
+        <Link href="/stories" className="flex items-center gap-3 rounded-card bg-surface px-3.5 py-3 shadow-soft">
           <JournalIcon className="h-6 w-6 shrink-0 text-gold" />
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-bold text-ink">{strings.todayV2.eveningTitle}</span>

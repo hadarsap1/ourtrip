@@ -59,7 +59,7 @@ export function PhotoCarousel({ photos }: { photos: Slide[] }) {
   };
 
   return (
-    <div className="relative border-b border-line">
+    <div className="relative border-b border-hairline">
       <div
         ref={scroller}
         onScroll={onScroll}

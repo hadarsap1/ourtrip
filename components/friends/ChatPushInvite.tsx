@@ -51,7 +51,7 @@ export function ChatPushInvite() {
   if (state !== "default" && !(state === "denied" && error)) return null;
 
   return (
-    <section className="rounded-card border border-line bg-surface px-4 py-3 shadow-card">
+    <section className="rounded-card bg-surface px-4 py-3 shadow-soft">
       <p className="text-base font-bold text-ink">{f.pushTitle}</p>
       <p className="mt-0.5 text-sm text-ink-soft">{f.pushBody}</p>
       {state === "default" && (

@@ -3595,3 +3595,15 @@ itself is unchanged (online only, as 00110).
 | 00112 applied to production | ✅ 28/11/2026 (Supabase migration `friend_message_push`); verified: cron job `push-friend-messages` and trigger `friend_messages_notify` present, `claim_friend_pushes` not executable by anon or authenticated, `friend_push_state` not readable by authenticated, RLS on `friend_push_settings`; a dry claim on the live trip returns nothing (no live friend chat yet) |
 | `push-send` v28 deployed (`verify_jwt = false` as before) | ✅ a `friend-messages` call through `pg_net` with the cron secret: 200 `{"ok":true,"sent":"quiet"}` (family's quiet hours at the time) |
 | `backup-weekly` not redeployed | ❌ its table list now names the two new tables; until redeployed the weekly backup skips them (both hold only settings and push marks) |
+
+## Apple polish (30/11/2026, decision 81)
+
+Visual only: CSS classes, component markup and two new presentational components (`components/ui/Group.tsx`, the compact title bar in `PageHeader`). No query, policy, migration or role check changed; every screen still reads through the same data functions and RLS.
+
+| Check | Result |
+|---|---|
+| No change under `supabase/`, `lib/data/`, `lib/approvals.ts`, RoleGate or AuthGate | ✅ `git diff --stat` |
+| Owner, kid and guest screens render with their own rows through real RLS (local PostgREST + seed, `scripts/uicrawl`) | ✅ screenshots, light and dark |
+| Guest still sees no budget, documents or "מחכה לך" (owner-only branches untouched) | ✅ same render paths as before |
+| tsc, lint, vitest (860), build, quality gates (32), e2e smoke (69) | ✅ local |
+| On a real iPhone / Android tablet (blur, spring, safe areas) | ❌ not verified: needs the family's devices after deploy |

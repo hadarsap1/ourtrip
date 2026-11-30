@@ -70,7 +70,7 @@ function GuestPushSettings() {
   const iosNeedsInstall = isIos() && !isStandalone();
 
   return (
-    <section className="rounded-card border border-line bg-surface px-3.5 py-3">
+    <section className="rounded-card bg-surface px-3.5 py-3 shadow-soft">
       <h2 className="text-sm font-bold text-ink">{t.title}</h2>
       <p className="mt-1 mb-3 text-xs text-ink-soft">{t.hint}</p>
       {iosNeedsInstall ? (
@@ -86,7 +86,7 @@ function GuestPushSettings() {
             type="button"
             onClick={() => void turnOff()}
             disabled={busy}
-            className="min-h-[44px] rounded-xl border border-line px-4 text-sm font-bold text-ink-soft disabled:opacity-50"
+            className="min-h-[44px] rounded-xl px-4 text-sm font-bold text-ink-soft disabled:opacity-50 bg-track ot-press"
           >
             {t.turnOff}
           </button>
@@ -263,7 +263,7 @@ function GuestEmailSettings({ email }: { email: string | null }) {
   }, []);
 
   return (
-    <section className="rounded-card border border-line bg-surface px-3.5 py-3">
+    <section className="rounded-card bg-surface px-3.5 py-3 shadow-soft">
       <h2 className="text-sm font-bold text-ink">{t.emailTitle}</h2>
       <p className="mt-1 text-xs text-ink-soft">{t.emailHint}</p>
       {email && (

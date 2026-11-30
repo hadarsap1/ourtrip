@@ -262,7 +262,7 @@ export function PhrasebookScreen() {
             type="button"
             onClick={() => setAddOpen(true)}
             disabled={generating}
-            className="shrink-0 rounded-full border border-dashed border-line px-3 py-1.5 text-sm font-semibold text-ink-soft disabled:opacity-50"
+            className="shrink-0 rounded-full border-dashed px-3 py-1.5 text-sm font-semibold text-ink-soft disabled:opacity-50 bg-track ot-press"
           >
             + {strings.phrasebook.addLanguage}
           </button>
@@ -315,12 +315,12 @@ export function PhrasebookScreen() {
           {[...grouped.entries()].map(([category, categoryEntries]) => (
             <section
               key={category}
-              className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm"
+              className="overflow-hidden rounded-2xl bg-surface shadow-sm shadow-soft"
             >
-              <h2 className="border-b border-line bg-paper-deep px-3 py-2 text-sm font-bold text-ink">
+              <h2 className="border-b border-hairline bg-paper-deep px-3 py-2 text-sm font-bold text-ink">
                 {category}
               </h2>
-              <ul className="divide-y divide-line">
+              <ul className="divide-y divide-hairline">
                 {categoryEntries.map((entry) => (
                   <li key={entry.id}>
                     <button
@@ -351,7 +351,7 @@ export function PhrasebookScreen() {
                 type="button"
                 onClick={() => void handleGenerate(selected)}
                 disabled={generating}
-                className="min-w-0 flex-1 rounded-2xl border border-line py-2.5 text-sm font-semibold text-ink-soft hover:bg-paper-deep disabled:opacity-50"
+                className="min-w-0 flex-1 rounded-2xl py-2.5 text-sm font-semibold text-ink-soft disabled:opacity-50 bg-track ot-press"
               >
                 {generating
                   ? strings.phrasebook.generating
@@ -455,7 +455,7 @@ function AddLanguageSheet({
           {strings.phrasebook.languageNone}
         </p>
       ) : (
-        <ul className="max-h-[50vh] divide-y divide-line overflow-y-auto">
+        <ul className="max-h-[50vh] divide-y divide-hairline overflow-y-auto">
           {results.map((language) => {
             const already = existing.includes(language.code);
             return (

@@ -32,7 +32,7 @@ export function TripSummary({
   const current = legs.find((leg) => leg.phase === "current");
 
   return (
-    <section className="rounded-card border border-line bg-surface p-3">
+    <section className="rounded-card bg-surface p-3 shadow-soft">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-semibold text-ink-soft">
           {strings.itinerary.tripSpan
@@ -60,7 +60,7 @@ export function TripSummary({
         </span>
       </div>
       {onOpenLeg && isEnabled("tripOverview") && (
-        <div className="mt-3 border-t border-line pt-2">
+        <div className="mt-3 border-t border-hairline pt-2">
           <MetroLine
             onOpen={onOpenLeg}
             legs={legs.map((leg) => ({

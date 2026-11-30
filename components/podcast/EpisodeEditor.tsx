@@ -361,7 +361,7 @@ export function EpisodeEditor({
               <button
                 type="button"
                 onClick={() => (playing ? stop() : play(cursor < total - 0.1 ? cursor : 0, total))}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-line py-2.5 text-sm font-semibold text-ink"
+                className="flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold text-ink bg-track ot-press"
               >
                 {playing ? <PauseIcon className="h-4 w-4" /> : <PlayIcon className="h-4 w-4" />}
                 {playing ? strings.podcastEdit.stopPlaying : strings.podcastEdit.play}
@@ -373,7 +373,7 @@ export function EpisodeEditor({
                 type="button"
                 onClick={() => play(selA, selB)}
                 disabled={!hasSelection}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-line py-2.5 text-sm font-semibold text-ink disabled:opacity-50"
+                className="flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold text-ink disabled:opacity-50 bg-track ot-press"
               >
                 <PlayIcon className="h-4 w-4" /> {strings.podcastEdit.playSelection}
               </button>
@@ -403,7 +403,7 @@ export function EpisodeEditor({
                         type="button"
                         onClick={() => nudge(which, -NUDGE_SECONDS)}
                         aria-label={strings.podcastEdit.nudgeBack}
-                        className="h-9 w-9 rounded-lg border border-line font-bold text-ink"
+                        className="h-9 w-9 rounded-lg font-bold text-ink bg-track ot-press"
                       >
                         −
                       </button>
@@ -414,7 +414,7 @@ export function EpisodeEditor({
                         type="button"
                         onClick={() => nudge(which, NUDGE_SECONDS)}
                         aria-label={strings.podcastEdit.nudgeForward}
-                        className="h-9 w-9 rounded-lg border border-line font-bold text-ink"
+                        className="h-9 w-9 rounded-lg font-bold text-ink bg-track ot-press"
                       >
                         +
                       </button>
@@ -444,7 +444,7 @@ export function EpisodeEditor({
               <button
                 type="button"
                 onClick={shortenPauses}
-                className="col-span-2 rounded-xl border border-line py-2.5 text-sm font-semibold text-ink"
+                className="col-span-2 rounded-xl py-2.5 text-sm font-semibold text-ink bg-track ot-press"
               >
                 {strings.podcastEdit.shortenSilences}
               </button>
@@ -470,7 +470,7 @@ export function EpisodeEditor({
                   <button
                     type="button"
                     onClick={() => setAdding("record")}
-                    className="rounded-xl border border-line py-2.5 text-sm font-semibold text-ink"
+                    className="rounded-xl py-2.5 text-sm font-semibold text-ink bg-track ot-press"
                   >
                     {strings.podcastEdit.recordMore}
                   </button>
@@ -478,7 +478,7 @@ export function EpisodeEditor({
                     type="button"
                     onClick={() => setAdding("episode")}
                     disabled={candidates.length === 0}
-                    className="rounded-xl border border-line py-2.5 text-sm font-semibold text-ink disabled:opacity-50"
+                    className="rounded-xl py-2.5 text-sm font-semibold text-ink disabled:opacity-50 bg-track ot-press"
                   >
                     {strings.podcastEdit.appendEpisode}
                   </button>

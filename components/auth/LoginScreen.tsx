@@ -109,7 +109,7 @@ export function LoginScreen() {
           <button
             type="submit"
             disabled={sending}
-            className="w-full rounded-full border border-line bg-surface px-8 py-3 text-center font-semibold text-ink-soft disabled:opacity-60"
+            className="w-full rounded-full px-8 py-3 text-center font-semibold text-ink-soft disabled:opacity-60 bg-surface shadow-soft ot-press"
           >
             {sending ? strings.auth.emailSending : strings.auth.emailSend}
           </button>

@@ -564,7 +564,7 @@ export function DocumentsScreen() {
   const formDoc = form?.doc ? (docs.find((d) => d.id === form.doc!.id) ?? form.doc) : null;
 
   return (
-    <div className="mx-auto flex min-h-full max-w-lg flex-col gap-3 px-4 pt-4 pb-8 sm:max-w-2xl lg:max-w-4xl">
+    <div className="mx-auto flex min-h-full max-w-lg flex-col gap-3 px-[18px] pt-6 pb-8 sm:max-w-2xl lg:max-w-4xl">
       <header className="flex items-center justify-between gap-2">
         <h1 className="ot-title">
           {isKid ? s.kidTitle : strings.nav.documents}
@@ -613,7 +613,7 @@ export function DocumentsScreen() {
         />
       </div>
 
-      <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1">
+      <div className="-mx-[18px] flex gap-1.5 overflow-x-auto px-[18px] pb-1">
         <button
           type="button"
           onClick={() => setTagFilter(null)}
@@ -668,7 +668,7 @@ export function DocumentsScreen() {
           tone="danger"
           icon={<WarningIcon className="h-6 w-6" />}
           action={
-            <button type="button" onClick={() => setForm({ doc: null, tag: "insurance" })} className="min-h-[44px] rounded-xl border-[1.5px] border-sea bg-surface px-3 text-sm font-bold text-sea">
+            <button type="button" onClick={() => setForm({ doc: null, tag: "insurance" })} className="min-h-[44px] rounded-xl px-3 text-sm font-bold bg-green-soft text-green ot-press">
               {s.insuranceUpload}
             </button>
           }
@@ -682,12 +682,12 @@ export function DocumentsScreen() {
           {docs.length === 0 ? (isKid ? s.kidEmpty : s.empty) : s.noResults}
         </p>
       ) : (
-        <ul className="overflow-hidden rounded-card border border-line bg-surface">
+        <ul className="overflow-hidden rounded-card bg-surface shadow-soft">
           {visible.map((doc, i) => {
             const expires = Boolean(doc.expires_at && trip?.end_date && doc.expires_at <= trip.end_date);
             const TagIcon = TAG_ICON[doc.tag] ?? DocumentIcon;
             return (
-              <li key={doc.id} className={`flex items-center gap-1 ps-3.5 pe-1 ${i > 0 ? "border-t border-line" : ""}`}>
+              <li key={doc.id} className={`flex items-center gap-1 ps-3.5 pe-1 ${i > 0 ? "border-t border-hairline" : ""}`}>
                 {/* The whole row opens the document; everything else about it
                     lives one tap away, in its sheet. */}
                 <button
@@ -755,7 +755,7 @@ export function DocumentsScreen() {
         <button
           type="button"
           onClick={() => setForm({ doc: null })}
-          className="w-full rounded-2xl bg-sea py-3 text-sm font-bold text-on-sea active:bg-sea-deep"
+          className="ot-press w-full rounded-[14px] bg-sea py-3 text-[15px] font-semibold text-on-sea"
           style={{ boxShadow: "0 10px 22px -14px rgba(78,107,69,.7)" }}
         >
           {s.upload}
@@ -764,7 +764,7 @@ export function DocumentsScreen() {
 
       {/* Enrolling needs the key in memory, so it lives behind the unlock. */}
       {!isKid && pinExists && unlocked && bioSupported && !thisDeviceEnrolled && (
-        <div className="rounded-2xl border border-line bg-surface p-4">
+        <div className="rounded-2xl bg-surface p-4 shadow-soft">
           <h3 className="mb-1 font-semibold text-ink">{s.bioEnrollTitle}</h3>
           <p className="mb-3 text-sm text-ink-soft">{s.bioEnrollBody}</p>
           <button
@@ -779,7 +779,7 @@ export function DocumentsScreen() {
       )}
 
       {!isKid && pinExists && unlocked && passkeys.length > 0 && (
-        <div className="rounded-2xl border border-line bg-surface p-4">
+        <div className="rounded-2xl bg-surface p-4 shadow-soft">
           <h3 className="mb-2 font-semibold text-ink">{s.bioDevicesTitle}</h3>
           <ul className="space-y-2">
             {passkeys.map((pk) => (
@@ -795,7 +795,7 @@ export function DocumentsScreen() {
                 <button
                   type="button"
                   onClick={() => void removeDevice(pk.id)}
-                  className="min-h-[44px] shrink-0 rounded-lg border border-line px-3 text-xs font-medium text-alert"
+                  className="min-h-[44px] shrink-0 rounded-lg px-3 text-xs font-medium text-alert bg-track ot-press"
                 >
                   {s.bioRemove}
                 </button>
@@ -962,7 +962,7 @@ function VaultStatusCard({
     <section
       role="status"
       aria-live="polite"
-      className={`rounded-2xl border p-4 ${status.ready ? "border-success/30 bg-success-soft" : "border-line bg-surface"}`}
+      className={`rounded-card p-4 ${status.ready ? "bg-success-soft" : "bg-surface shadow-soft"}`}
     >
       <div className="flex items-start gap-3">
         <span
@@ -1016,13 +1016,13 @@ function VaultStatusCard({
       )}
 
       {vaultOpen && (
-        <div className="mt-3 flex items-center gap-2 border-t border-line pt-3">
+        <div className="mt-3 flex items-center gap-2 border-t border-hairline pt-3">
           <UnlockIcon className="h-4 w-4 shrink-0 text-ink-soft" />
           <p className="min-w-0 flex-1 text-xs text-ink-soft">{s.vaultOpen}</p>
           <button
             type="button"
             onClick={onCloseVault}
-            className="min-h-[44px] shrink-0 rounded-xl border border-line bg-surface px-3 text-xs font-bold text-ink"
+            className="min-h-[44px] shrink-0 rounded-xl bg-surface px-3 text-xs font-bold text-ink shadow-soft ot-press"
           >
             {s.vaultClose}
           </button>

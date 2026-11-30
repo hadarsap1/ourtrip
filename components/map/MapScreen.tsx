@@ -438,7 +438,7 @@ export function MapScreen() {
               <button
                 type="button"
                 onClick={() => setMode("view")}
-                className="rounded-xl border border-line px-3 py-2 text-ink-soft"
+                className="rounded-xl px-3 py-2 text-ink-soft bg-track ot-press"
               >
                 {strings.common.cancel}
               </button>
@@ -460,7 +460,7 @@ export function MapScreen() {
               <button
                 type="button"
                 onClick={clearDraw}
-                className="rounded-xl border border-line px-3 py-2 text-ink-soft"
+                className="rounded-xl px-3 py-2 text-ink-soft bg-track ot-press"
               >
                 {strings.map.cancelDraw}
               </button>
@@ -474,11 +474,11 @@ export function MapScreen() {
 
       {/* custom pins list */}
       {customPins.length > 0 && (
-        <section className="rounded-2xl border border-line bg-surface p-3 shadow-sm">
+        <section className="rounded-2xl bg-surface p-3 shadow-sm shadow-soft">
           <h2 className="ot-kicker mb-1 px-1">
             {strings.map.addPin}
           </h2>
-          <ul className="divide-y divide-line">
+          <ul className="divide-y divide-hairline">
             {customPins.map((pin) => (
               <li key={pin.id} className="flex items-center justify-between gap-2 px-1 py-2">
                 <span className="min-w-0 truncate text-sm font-medium text-ink">
@@ -512,11 +512,11 @@ export function MapScreen() {
 
       {/* saved routes list */}
       {routes.length > 0 && (
-        <section className="rounded-2xl border border-line bg-surface p-3 shadow-sm">
+        <section className="rounded-2xl bg-surface p-3 shadow-sm shadow-soft">
           <h2 className="ot-kicker mb-1 px-1">
             {strings.map.routes}
           </h2>
-          <ul className="divide-y divide-line">
+          <ul className="divide-y divide-hairline">
             {routes.map((route) => (
               <li key={route.id} className="flex items-center justify-between gap-2 px-1 py-2">
                 <span className="flex min-w-0 items-center gap-2 truncate text-sm font-medium text-ink">

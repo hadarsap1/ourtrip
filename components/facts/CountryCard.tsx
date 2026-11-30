@@ -115,7 +115,7 @@ export function CountryCard({
   const lines = PROFILE_FIELDS.filter((f) => profile?.[f]);
 
   return (
-    <section className="rounded-2xl border border-line bg-surface p-4 shadow-sm">
+    <section className="rounded-2xl bg-surface p-4 shadow-sm shadow-soft">
       <div className="flex items-center gap-3">
         <span className="text-4xl leading-none" aria-hidden="true">
           {flagEmoji(countryCode)}
@@ -175,7 +175,7 @@ export function CountryCard({
               setEditing(true);
             }}
             disabled={busy}
-            className="rounded-2xl border border-line bg-surface py-3 text-sm font-bold text-sea disabled:opacity-60"
+            className="rounded-2xl bg-surface py-3 text-sm font-bold text-sea disabled:opacity-60 shadow-soft ot-press"
           >
             {strings.common.edit}
           </button>

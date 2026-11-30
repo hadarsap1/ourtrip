@@ -27,8 +27,8 @@ export function ChecklistBlock({
 }) {
   const s = strings.home;
   return (
-    <section className="overflow-hidden rounded-card border border-line bg-surface">
-      <div className="flex items-baseline gap-2 border-b border-line px-3.5 py-2.5">
+    <section className="overflow-hidden rounded-card bg-surface shadow-soft">
+      <div className="flex items-baseline gap-2 border-b border-hairline px-3.5 py-2.5">
         <h2 className="min-w-0 flex-1 truncate text-sm font-bold text-ink">
           {checklist.title}
         </h2>
@@ -46,7 +46,7 @@ export function ChecklistBlock({
       ) : (
         <ul>
           {checklist.open.map((item, i) => (
-            <li key={item.id} className={i > 0 ? "border-t border-line" : ""}>
+            <li key={item.id} className={i > 0 ? "border-t border-hairline" : ""}>
               {/* Ticking here rather than only on /checklists: the whole point
                   of surfacing these is that they can be dealt with. */}
               <button
@@ -71,7 +71,7 @@ export function ChecklistBlock({
 
       <Link
         href="/checklists"
-        className="flex items-center gap-2 border-t border-line px-3.5 py-2.5 active:bg-paper-deep"
+        className="flex items-center gap-2 border-t border-hairline px-3.5 py-2.5 active:bg-paper-deep"
       >
         <span className="min-w-0 flex-1 text-xs font-semibold text-sea">
           {s.checklistMore}
@@ -104,7 +104,7 @@ export function BudgetBlock({ budget }: { budget: BudgetSummary }) {
   return (
     <Link
       href="/budget"
-      className="block rounded-card border border-line bg-surface p-3.5 active:bg-paper-deep"
+      className="block rounded-card bg-surface p-3.5 active:bg-paper-deep shadow-soft"
     >
       <div className="flex items-baseline gap-2">
         <h2 className="min-w-0 flex-1 text-sm font-bold text-ink">
@@ -148,7 +148,7 @@ export function BudgetBlock({ budget }: { budget: BudgetSummary }) {
       {/* Allocation: a different question, so never the same bar. */}
       {budget.hasTarget && (
         <p
-          className={`mt-1.5 border-t border-line pt-1.5 text-xs ${
+          className={`mt-1.5 border-t border-hairline pt-1.5 text-xs ${
             budget.overTarget ? "font-semibold text-alert" : "text-ink-soft"
           }`}
         >

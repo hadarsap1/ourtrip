@@ -122,7 +122,7 @@ function RequirementCard({
   const status = s.statuses[row.status as VisaStatus];
 
   return (
-    <li className="rounded-card border border-line bg-surface p-3.5 shadow-sm">
+    <li className="rounded-card bg-surface p-3.5 shadow-sm shadow-soft">
       <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
         <span className="rounded-md bg-paper-deep px-1.5 py-0.5 text-xs font-bold text-ink-soft">
           {type}
@@ -153,7 +153,7 @@ function RequirementCard({
           href={row.official_url}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 flex min-h-11 items-center gap-2 rounded-xl border border-line px-3 py-2 text-sm font-medium text-sea-deep active:bg-paper-deep"
+          className="mt-3 flex min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-sea-deep bg-track ot-press"
         >
           <ExternalIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{s.openOfficial}</span>
@@ -174,7 +174,7 @@ function RequirementCard({
           type="button"
           onClick={onEditStatus}
           disabled={busy}
-          className="min-h-11 rounded-xl border border-line px-3 py-2 text-sm font-bold text-ink active:bg-paper-deep disabled:opacity-50"
+          className="min-h-11 rounded-xl px-3 py-2 text-sm font-bold text-ink disabled:opacity-50 bg-track ot-press"
         >
           {s.statusLabel}: {status}
         </button>

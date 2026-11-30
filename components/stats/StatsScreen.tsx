@@ -95,7 +95,7 @@ export function StatsScreen() {
         <>
           <div className={`grid gap-2.5 ${tiles.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
             {tiles.map((k) => (
-              <div key={k.label} className="rounded-2xl border border-line bg-surface px-3 py-2.5">
+              <div key={k.label} className="rounded-2xl bg-surface px-3 py-2.5 shadow-soft">
                 <p className="text-xs font-bold text-ink-soft">{k.label}</p>
                 <p className="mt-0.5 text-[22px] font-extrabold leading-7 tabular-nums text-ink">{k.value}</p>
                 <p className="text-xs text-ink-soft">{k.sub}</p>
@@ -105,7 +105,7 @@ export function StatsScreen() {
           {showSteps && <p className="-mt-2 text-xs text-ink-soft">{t.kmHint}</p>}
 
           {s.nightsByCountry.length > 0 && (
-            <section className="rounded-card border border-line bg-surface px-3.5 py-3">
+            <section className="rounded-card bg-surface px-3.5 py-3 shadow-soft">
               <h2 className="text-xs font-bold text-ink">{t.nightsTitle}</h2>
               <ul className="mt-2 space-y-1.5">
                 {s.nightsByCountry.map((c) => (
@@ -123,7 +123,7 @@ export function StatsScreen() {
           )}
 
           {showSteps && (
-            <section className="rounded-card border border-line bg-surface px-3.5 py-3">
+            <section className="rounded-card bg-surface px-3.5 py-3 shadow-soft">
               <h2 className="text-xs font-bold text-ink">{t.stepsTitle}</h2>
               <ul className="mt-1.5 grid grid-cols-2 gap-2">
                 {stepData!.parents.map((p) => {

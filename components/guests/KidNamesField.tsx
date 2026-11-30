@@ -43,7 +43,7 @@ export function KidNamesField({
                 type="button"
                 onClick={() => onChange(rows.filter((_, j) => j !== i))}
                 aria-label={strings.kidTag.remove.replace("{name}", name || strings.kidTag.placeholder)}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line text-ink-soft"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-ink-soft bg-track ot-press"
               >
                 ✕
               </button>

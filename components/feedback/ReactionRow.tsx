@@ -56,7 +56,7 @@ export function ReactionRow({
         const color = mine
           ? onSea
             ? "border-on-sea bg-on-sea/20 text-on-sea"
-            : "border-coral bg-coral-soft text-coral-ink"
+            : "border-transparent bg-coral-soft text-coral-ink"
           : t.count > 0
             ? onSea
               ? "border-on-sea/40 text-on-sea"
@@ -72,7 +72,7 @@ export function ReactionRow({
             aria-pressed={mine}
             aria-label={`${LABELS[t.kind]}${t.count ? ` (${t.count})` : ""}`}
             // compact (קרם חם chat): 40px visual, the global floor makes the box 44
-            className={`flex h-10 min-w-10 items-center justify-center gap-1 rounded-full border px-2 text-[15px] font-bold motion-safe:active:scale-95 [&_svg]:h-5 [&_svg]:w-5 ${color}`}
+            className={`ot-press flex h-10 min-w-10 items-center justify-center gap-1 rounded-full border px-2 text-[15px] font-semibold [&_svg]:h-5 [&_svg]:w-5 ${color}`}
           >
             {t.count > 0 && <span>{t.count}</span>}
             <span className={mine && !onSea ? "text-coral" : ""}>

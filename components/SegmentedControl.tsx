@@ -30,16 +30,15 @@ export function SegmentedControl<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className="relative isolate grid rounded-2xl bg-track p-1"
+      className="relative isolate grid rounded-[12px] bg-track p-[3px]"
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0,1fr))` }}
     >
       <span
         aria-hidden="true"
-        className="absolute inset-y-1 -z-10 rounded-xl bg-surface transition-[inset-inline-start] duration-[180ms] ease-out"
+        className="absolute inset-y-[3px] -z-10 rounded-[9px] bg-surface shadow-[0_1px_3px_rgba(0,0,0,0.12),0_1px_1px_rgba(0,0,0,0.04)] transition-[inset-inline-start] duration-[260ms] ease-[cubic-bezier(0.2,0.8,0.2,1)]"
         style={{
-          width: `calc(${width}% - 8px)`,
-          insetInlineStart: `calc(${index * width}% + 4px)`,
-          boxShadow: "0 2px 8px rgba(43,33,24,.12)",
+          width: `calc(${width}% - 6px)`,
+          insetInlineStart: `calc(${index * width}% + 3px)`,
         }}
       />
       {options.map((option) => {

@@ -139,7 +139,7 @@ export function PhotoView({
               <button
                 type="button"
                 onClick={() => setEditingDate(false)}
-                className="flex-1 rounded-xl border border-line py-2.5 font-semibold text-ink-soft"
+                className="flex-1 rounded-xl py-2.5 font-semibold text-ink-soft bg-track ot-press"
               >
                 {strings.common.cancel}
               </button>

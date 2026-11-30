@@ -262,7 +262,7 @@ export function TripMap({
       )}
 
       {!unavailable && placed.length > 0 && (
-        <section className="rounded-2xl border border-line bg-surface p-3">
+        <section className="rounded-2xl bg-surface p-3 shadow-soft">
           <h3 className="mb-2 text-xs font-extrabold text-ink">
             {s.mapLegend}
           </h3>
@@ -298,7 +298,7 @@ export function TripMap({
       {/* Not a footnote: eight of fourteen legs land here, and every one of
           them is a tap away from being on the map. */}
       {(unplaced.length > 0 || unavailable) && (
-        <section className="rounded-2xl border border-line bg-surface p-3">
+        <section className="rounded-2xl bg-surface p-3 shadow-soft">
           <h3 className="text-xs font-extrabold text-ink">
             {s.mapMissingTitle}
           </h3>

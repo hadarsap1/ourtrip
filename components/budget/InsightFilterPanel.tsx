@@ -102,7 +102,7 @@ export function InsightFilterPanel({
       </button>
 
       {open && (
-        <div className="mt-3 space-y-3 border-t border-line pt-3">
+        <div className="mt-3 space-y-3 border-t border-hairline pt-3">
           {/* date range */}
           <fieldset>
             <legend className="mb-1 text-xs font-bold text-ink-soft">{t.filterRange}</legend>
@@ -162,7 +162,7 @@ export function InsightFilterPanel({
           {rows.length > 0 && (
             <div>
               <p className="mb-1 text-xs font-bold text-ink-soft">{t.filterCategories}</p>
-              <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
+              <ul className="divide-y divide-hairline rounded-xl bg-surface shadow-soft">
                 {rows.map((c) => {
                   const catOn = !excludedCats.has(c.categoryId);
                   const isOpen = expanded === c.categoryId;
@@ -230,7 +230,7 @@ export function InsightFilterPanel({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs text-ink-soft">{t.filterLocalNote}</p>
             {changes > 0 && (
-              <button type="button" onClick={() => onChange(DEFAULT_FILTER)} className="rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-sea-deep">
+              <button type="button" onClick={() => onChange(DEFAULT_FILTER)} className="rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-sea-deep shadow-soft ot-press">
                 {t.filterReset}
               </button>
             )}

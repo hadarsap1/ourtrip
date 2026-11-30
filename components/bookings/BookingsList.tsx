@@ -167,7 +167,7 @@ export function BookingsList({
       ))}
 
       {cancelled.length > 0 && (
-        <details className="group rounded-2xl border border-line bg-surface">
+        <details className="group rounded-2xl bg-surface shadow-soft">
           <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-1 px-4 text-sm font-bold text-ink-soft [&::-webkit-details-marker]:hidden">
             {strings.bookings.cancelledSection.replace("{n}", String(cancelled.length))}
             <ChevronDownIcon className="h-4 w-4 transition-transform group-open:rotate-180" />
@@ -208,7 +208,7 @@ export function BookingsList({
         <button
           type="button"
           onClick={onImportMail}
-          className="flex items-center justify-center gap-2 rounded-2xl border border-line bg-surface py-3 text-sm font-bold text-ink-soft hover:bg-paper-deep"
+          className="flex items-center justify-center gap-2 rounded-2xl bg-surface py-3 text-sm font-bold text-ink-soft shadow-soft ot-press"
         >
           <MailIcon className="h-[17px] w-[17px]" />
           {strings.mailImport.open}
@@ -217,7 +217,7 @@ export function BookingsList({
           <button
             type="button"
             onClick={onExportIcs}
-            className="flex items-center justify-center gap-2 rounded-2xl border border-line bg-surface py-3 text-sm font-bold text-ink-soft hover:bg-paper-deep"
+            className="flex items-center justify-center gap-2 rounded-2xl bg-surface py-3 text-sm font-bold text-ink-soft shadow-soft ot-press"
           >
             <CalendarIcon className="h-[17px] w-[17px]" />
             {strings.bookingsV2.exportIcs}
@@ -227,7 +227,7 @@ export function BookingsList({
           <button
             type="button"
             onClick={onPaste}
-            className="flex items-center justify-center gap-2 rounded-2xl border border-line bg-surface py-3 text-sm font-bold text-ink-soft hover:bg-paper-deep"
+            className="flex items-center justify-center gap-2 rounded-2xl bg-surface py-3 text-sm font-bold text-ink-soft shadow-soft ot-press"
           >
             <FileIcon className="h-[17px] w-[17px]" />
             {strings.bookingsV2.paste}
@@ -239,7 +239,7 @@ export function BookingsList({
             type="button"
             onClick={onSyncHotels}
             disabled={syncingHotels}
-            className="flex items-center justify-center gap-2 rounded-2xl border border-line bg-surface py-3 text-sm font-bold text-ink-soft hover:bg-paper-deep disabled:opacity-60 sm:col-span-2"
+            className="flex items-center justify-center gap-2 rounded-2xl bg-surface py-3 text-sm font-bold text-ink-soft disabled:opacity-60 sm:col-span-2 shadow-soft ot-press"
           >
             <BedIcon className="h-[17px] w-[17px]" />
             {syncingHotels ? strings.bookings.hotelSyncWorking : strings.bookings.hotelSyncOpen}
@@ -369,7 +369,7 @@ function BookingCard({
     : address;
 
   return (
-    <section className="rounded-card border border-line bg-surface p-3">
+    <section className="rounded-card bg-surface p-3 shadow-soft">
       <button
         type="button"
         onClick={onEdit}
@@ -434,7 +434,7 @@ function BookingCard({
         <p className="mt-1.5 text-xs text-ink-soft">{notOnPlan}</p>
       )}
 
-      <div className="mt-2 flex flex-wrap gap-2 border-t border-line pt-2 text-xs font-semibold">
+      <div className="mt-2 flex flex-wrap gap-2 border-t border-hairline pt-2 text-xs font-semibold">
         {files.length === 1 && (
           <OpenFileButton file={files[0]} icon onError={onError}>
             {strings.bookings.openFile}

@@ -321,7 +321,7 @@ export function MailImportSheet({
                     setError(null);
                     setPhase({ step: "setup" });
                   }}
-                  className="rounded-xl border border-line px-4 py-3 text-sm font-semibold text-ink-soft"
+                  className="rounded-xl px-4 py-3 text-sm font-semibold text-ink-soft bg-track ot-press"
                 >
                   {s.rescan}
                 </button>

@@ -105,7 +105,7 @@ export function PreTripHome({
 
       {/* Budget: what is left for the whole trip (no daily share - much is prepaid). */}
       {budget && progress && (
-        <Link href="/budget" className="block rounded-2xl border border-line bg-surface p-4 shadow-card">
+        <Link href="/budget" className="block rounded-2xl bg-surface p-4 shadow-soft">
           <p className="ot-kicker">{strings.nav.budget}</p>
           <p className="mt-1 text-sm text-ink-soft">{t.leftWholeTrip}</p>
           <p className={`text-[36px] font-extrabold leading-[42px] tabular-nums ${progress.remaining < 0 ? "text-alert" : "text-ink"}`}>
@@ -120,7 +120,7 @@ export function PreTripHome({
             />
             <p className="mt-1 text-xs text-ink-soft">{t.usedPct.replace("{pct}", String(progress.usedPct))}</p>
           </div>
-          <div className="mt-3 grid grid-cols-2 gap-3 border-t border-line pt-3">
+          <div className="mt-3 grid grid-cols-2 gap-3 border-t border-hairline pt-3">
             <p className="flex flex-col">
               <span className="text-xs text-ink-soft">{strings.budget.kpiSpent}</span>
               <span className="text-base font-bold tabular-nums text-ink"><bdi>{money(progress.spent)}</bdi></span>
@@ -155,12 +155,12 @@ export function PreTripHome({
       {checks !== null && checks.length > 0 && (
         <section aria-labelledby="urgent-h">
           <h2 id="urgent-h" className="mb-2 text-xl font-bold text-ink">{t.urgentTitle}</h2>
-          <ul className="overflow-hidden rounded-2xl border border-line bg-surface">
+          <ul className="overflow-hidden rounded-2xl bg-surface shadow-soft">
             {checks.map((check, i) => {
               const text = r.checks[check.key];
               if (!text) return null;
               return (
-                <li key={check.key} className={i > 0 ? "border-t border-line" : ""}>
+                <li key={check.key} className={i > 0 ? "border-t border-hairline" : ""}>
                   <Link href={check.href ?? "/ready"} className="flex min-h-[64px] items-center gap-3 px-4 py-2 active:bg-paper-deep">
                     <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${check.status === "missing" ? "bg-alert-tint text-alert" : "bg-sun-tint text-sun-deep"}`} aria-hidden="true">
                       <WarningIcon className="h-5 w-5" />
@@ -231,7 +231,7 @@ function SegmentCard({ stretch, today }: { stretch: TimelineStretch; today: stri
 
 function QuickAction({ href, label, icon, tone }: { href: string; label: string; icon: React.ReactNode; tone: string }) {
   return (
-    <Link href={href} className="flex flex-col items-center gap-1.5 rounded-2xl border border-line bg-surface px-1 py-3 text-center">
+    <Link href={href} className="flex flex-col items-center gap-1.5 rounded-2xl bg-surface px-1 py-3 text-center shadow-soft">
       <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${tone}`}>{icon}</span>
       <span className="text-xs font-semibold text-ink">{label}</span>
     </Link>

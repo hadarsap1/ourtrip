@@ -226,7 +226,7 @@ export function GuestsAdminScreen() {
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="w-full rounded-2xl border border-line bg-surface py-3 text-sm font-medium text-ink-soft active:bg-paper-deep"
+          className="w-full rounded-2xl bg-surface py-3 text-sm font-medium text-ink-soft shadow-soft ot-press"
         >
           {strings.common.retry}
         </button>
@@ -239,7 +239,7 @@ export function GuestsAdminScreen() {
       <h1 className="ot-title">{strings.guests.title}</h1>
 
       {link && (
-        <section className="space-y-3 rounded-2xl border border-line bg-surface p-4 shadow-sm">
+        <section className="space-y-3 rounded-2xl bg-surface p-4 shadow-sm shadow-soft">
           <h2 className="font-bold text-ink">{strings.guests.joinTitle}</h2>
           <p className="text-sm text-ink-soft">{strings.guests.joinHint}</p>
           <p className="truncate rounded-xl bg-paper-deep px-3 py-2 text-xs text-ink-soft" dir="ltr">
@@ -266,7 +266,7 @@ export function GuestsAdminScreen() {
                   .then(() => showToast(strings.guests.copied))
                   .catch(() => {});
               }}
-              className="col-span-2 rounded-xl border border-line px-3 py-2.5 text-sm font-semibold text-ink-soft"
+              className="col-span-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink-soft bg-track ot-press"
             >
               <ClipboardIcon className="inline-block h-4 w-4 align-text-bottom" /> {strings.guests.joinCopy}
             </button>
@@ -350,7 +350,7 @@ export function GuestsAdminScreen() {
         <button
           type="button"
           onClick={() => setSheet("bulk")}
-          className="rounded-2xl border border-sea bg-surface py-3 font-semibold text-sea"
+          className="rounded-2xl py-3 font-semibold bg-green-soft text-green ot-press"
         >
           <UsersIcon className="inline-block h-4 w-4 align-text-bottom" /> {strings.guests.bulkInvite}
         </button>
@@ -378,7 +378,7 @@ export function GuestsAdminScreen() {
                     <button
                       type="button"
                       onClick={() => setDetailFor(row)}
-                      className="flex w-full items-center gap-2 rounded-2xl border border-line bg-surface px-4 py-3 text-start shadow-sm active:bg-paper-deep"
+                      className="flex w-full items-center gap-2 rounded-2xl bg-surface px-4 py-3 text-start shadow-sm shadow-soft ot-press"
                     >
                       <span className="min-w-0 flex-1">
                         {guest ? (
@@ -643,7 +643,7 @@ function LabelField({
           type="button"
           onClick={addDraft}
           disabled={!draft.trim()}
-          className="shrink-0 rounded-xl border border-sea px-4 text-sm font-semibold text-sea disabled:opacity-50"
+          className="shrink-0 rounded-xl px-4 text-sm font-semibold disabled:opacity-50 bg-green-soft text-green ot-press"
         >
           {strings.guests.addLabel}
         </button>
@@ -706,7 +706,7 @@ function InviteSheet({
           <button
             type="button"
             onClick={onClose}
-            className="w-full rounded-xl border border-line py-3 font-semibold text-ink-soft"
+            className="w-full rounded-xl py-3 font-semibold text-ink-soft bg-track ot-press"
           >
             {strings.common.close}
           </button>
@@ -822,7 +822,7 @@ function BulkInviteSheet({
           <button
             type="button"
             onClick={onClose}
-            className="w-full rounded-xl border border-line py-3 font-semibold text-ink-soft"
+            className="w-full rounded-xl py-3 font-semibold text-ink-soft bg-track ot-press"
           >
             {strings.common.close}
           </button>
@@ -932,7 +932,7 @@ function UnsentLinksSheet({
           {links.map((guest) => (
             <li
               key={guest.link}
-              className="flex items-center justify-between gap-2 rounded-2xl border border-line bg-surface px-4 py-3"
+              className="flex items-center justify-between gap-2 rounded-2xl bg-surface px-4 py-3 shadow-soft"
             >
               <span className="min-w-0">
                 <span className="block truncate font-semibold text-ink">{guest.name}</span>
@@ -957,7 +957,7 @@ function UnsentLinksSheet({
                 .then(() => onToast(strings.guests.copied))
                 .catch(() => {});
             }}
-            className="w-full rounded-xl border border-line py-3 font-semibold text-ink-soft"
+            className="w-full rounded-xl py-3 font-semibold text-ink-soft bg-track ot-press"
           >
             <ClipboardIcon className="inline-block h-4 w-4 align-text-bottom" /> {strings.guests.copyAllLinks}
           </button>
@@ -965,7 +965,7 @@ function UnsentLinksSheet({
         <button
           type="button"
           onClick={onClose}
-          className="w-full rounded-xl border border-line py-3 font-semibold text-ink-soft"
+          className="w-full rounded-xl py-3 font-semibold text-ink-soft bg-track ot-press"
         >
           {strings.common.close}
         </button>

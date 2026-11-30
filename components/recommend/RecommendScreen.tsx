@@ -241,11 +241,11 @@ export function RecommendScreen() {
           <PinIcon className="inline-block h-4 w-4 align-text-bottom" /> {s.useLocation}
         </button>
         {daysWithPlace.length > 0 && (
-          <details className="rounded-2xl border border-line bg-surface">
+          <details className="rounded-2xl bg-surface shadow-soft">
             <summary className="cursor-pointer list-none px-4 py-3 font-medium text-ink">
               <CalendarIcon className="inline-block h-4 w-4 align-text-bottom" /> {s.useDay}
             </summary>
-            <ul className="divide-y divide-line">
+            <ul className="divide-y divide-hairline">
               {daysWithPlace.map((d) => (
                 <li key={d.id}>
                   <button
@@ -279,7 +279,7 @@ export function RecommendScreen() {
           {results.map((rec, i) => (
             <li
               key={`${rec.title}-${i}`}
-              className="rounded-2xl border border-line bg-surface p-4 shadow-sm"
+              className="rounded-2xl bg-surface p-4 shadow-sm shadow-soft"
             >
               <div className="flex items-start gap-2">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-sea-tint text-sea-deep">
@@ -309,7 +309,7 @@ export function RecommendScreen() {
                 <button
                   type="button"
                   onClick={() => onSaveMaybe(rec)}
-                  className="rounded-xl border border-line px-3 py-1.5 text-sm font-medium text-ink-soft"
+                  className="rounded-xl px-3 py-1.5 text-sm font-medium text-ink-soft bg-track ot-press"
                 >
                   <StarIcon className="inline-block h-4 w-4 align-text-bottom" /> {s.saveMaybe}
                 </button>
@@ -318,7 +318,7 @@ export function RecommendScreen() {
                     href={rec.maps_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-xl border border-line px-3 py-1.5 text-sm font-medium text-ink-soft"
+                    className="rounded-xl px-3 py-1.5 text-sm font-medium text-ink-soft bg-track ot-press"
                   >
                     <MapIcon className="inline-block h-4 w-4 align-text-bottom" />{" "}
                     {s.openInMaps}
@@ -342,7 +342,7 @@ export function RecommendScreen() {
             {saved.map((r) => (
               <li
                 key={r.id}
-                className="flex items-start justify-between gap-2 rounded-2xl border border-line bg-surface p-3"
+                className="flex items-start justify-between gap-2 rounded-2xl bg-surface p-3 shadow-soft"
               >
                 <div className="flex-1">
                   <p className="font-medium text-ink">

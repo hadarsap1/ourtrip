@@ -264,7 +264,7 @@ export function PodcastScreen() {
         <PageHeader title={strings.podcast.title} subtitle={strings.podcast.subtitle} />
 
         {canRecord && (
-          <section className="rounded-[26px] border border-line bg-surface p-4 shadow-card">
+          <section className="rounded-[26px] bg-surface p-4 shadow-soft">
             <h2 className="mb-3 text-lg font-bold text-ink">{strings.podcast.newEpisode}</h2>
             <Recorder
               busy={saving}

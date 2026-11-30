@@ -182,7 +182,7 @@ export function LegSection({
       </button>
 
       {open && v2 && onShiftNights && (
-        <div className="flex items-center justify-between gap-3 border-t border-line px-3 py-2">
+        <div className="flex items-center justify-between gap-3 border-t border-hairline px-3 py-2">
           <span className="min-w-0">
             <span className="block text-sm font-bold text-ink">{strings.itinerary.nights}</span>
             <span className="block text-xs text-ink-soft">{strings.itinerary.nightsHint}</span>
@@ -221,7 +221,7 @@ export function LegSection({
       )}
 
       {open && (
-        <div className="space-y-2 border-t border-line bg-paper/50 p-2.5">
+        <div className="space-y-2 border-t border-hairline bg-paper/50 p-2.5">
           {(v2
             ? groupEmptyRuns(stretch.days, isDayEmpty, today)
             : stretch.days.map((day) => ({ kind: "day" as const, day }))

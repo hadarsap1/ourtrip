@@ -303,7 +303,7 @@ export function AlbumsView<P extends AlbumViewPhoto>({
         ) : (
           <ul className="grid grid-cols-2 gap-2">
             {items.map((photo) => (
-              <li key={photo.id} className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+              <li key={photo.id} className="overflow-hidden rounded-2xl bg-surface shadow-sm shadow-soft">
                 {tile(photo)}
                 <div className="space-y-1 p-2 text-xs">
                   <StatsRow stats={stats(photo.id)} />
@@ -399,7 +399,7 @@ export function AlbumsView<P extends AlbumViewPhoto>({
                 <button
                   type="button"
                   onClick={() => openAlbum(album.id)}
-                  className="relative block w-full overflow-hidden rounded-2xl border border-line bg-surface text-start shadow-sm"
+                  className="relative block w-full overflow-hidden rounded-2xl bg-surface text-start shadow-sm shadow-soft ot-press"
                 >
                   {cover ? (
                     // eslint-disable-next-line @next/next/no-img-element -- signed URL
@@ -491,7 +491,7 @@ function NameForm({ initial, onClose, onSave }: { initial: string; onClose: () =
         <button type="submit" disabled={!ok} className="flex-1 rounded-xl bg-sea py-3 font-bold text-on-sea disabled:opacity-60">
           {initial ? strings.common.save : strings.albums.create}
         </button>
-        <button type="button" onClick={onClose} className="rounded-xl border border-line px-4 py-3 font-semibold text-ink-soft">
+        <button type="button" onClick={onClose} className="rounded-xl px-4 py-3 font-semibold text-ink-soft bg-track ot-press">
           {strings.common.cancel}
         </button>
       </div>

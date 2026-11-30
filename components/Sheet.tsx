@@ -109,7 +109,7 @@ export function Sheet({
   return (
     <div className="fixed inset-0 z-[60]">
       <div
-        className="absolute inset-0 bg-black/40"
+        className="ot-fade-in absolute inset-0 bg-black/40"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -118,10 +118,13 @@ export function Sheet({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-2xl bg-surface p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl"
+        // iOS sheet (Apple polish 30/11/2026): 28px top corners, a grabber,
+        // slides up on a spring
+        className="ot-sheet-in absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-[28px] bg-surface px-4 pt-2 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl"
       >
+        <div aria-hidden="true" className="mx-auto mb-1.5 h-[5px] w-9 rounded-full bg-track" />
         <div className="mb-4 flex items-center justify-between">
-          <h2 id={titleId} className="text-lg font-bold">
+          <h2 id={titleId} className="text-[19px] font-semibold">
             {title}
           </h2>
           <button
@@ -130,15 +133,16 @@ export function Sheet({
             aria-label={strings.common.close}
             // 44px: it was 32, and it is the only way out of a sheet on a
             // phone besides the backdrop.
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-paper-deep"
+            className="group grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink-soft"
           >
+            <span className="grid h-[30px] w-[30px] place-items-center rounded-full bg-surface-2 group-active:brightness-95">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
-              strokeWidth={2}
+              strokeWidth={2.6}
               stroke="currentColor"
-              className="h-5 w-5"
+              className="h-4 w-4"
               aria-hidden="true"
             >
               <path
@@ -147,6 +151,7 @@ export function Sheet({
                 d="M6 18L18 6M6 6l12 12"
               />
             </svg>
+            </span>
           </button>
         </div>
         {children}

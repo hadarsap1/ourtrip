@@ -134,7 +134,7 @@ function CashWalletCard({
     <button
       type="button"
       onClick={() => onEdit(w)}
-      className="shrink-0 rounded-full border border-line px-3 py-1 text-xs font-semibold text-sea-deep"
+      className="ot-press shrink-0 rounded-full bg-green-soft px-3 py-1 text-xs font-semibold text-green"
     >
       {s.cashWalletEdit}
     </button>
@@ -157,7 +157,7 @@ function CashWalletCard({
       </p>
     );
   return (
-    <section className="rounded-card border border-line bg-surface px-3.5 py-3">
+    <section className="rounded-card bg-surface px-3.5 py-3 shadow-soft">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-bold text-ink">{s.cashWalletTitle}</p>
         {editButton(main)}
@@ -172,7 +172,7 @@ function CashWalletCard({
       )}
       {adjusted(main)}
       {rest.length > 0 && (
-        <ul className="mt-3 space-y-2 border-t border-line pt-2">
+        <ul className="mt-3 space-y-2 border-t border-hairline pt-2">
           {rest.map((w) => (
             <li key={w.currency}>
               <div className="flex items-center justify-between gap-2 text-sm text-ink">
@@ -490,7 +490,7 @@ export function BudgetScreen() {
     .sort((a, b) => b.amount - a.amount);
 
   return (
-    <div className="mx-auto flex min-h-full max-w-lg flex-col gap-3 px-4 pt-4 pb-8 sm:max-w-2xl lg:max-w-4xl">
+    <div className="mx-auto flex min-h-full max-w-lg flex-col gap-3 px-[18px] pt-6 pb-8 sm:max-w-2xl lg:max-w-4xl">
       <h1 className="ot-title">{strings.nav.budget}</h1>
 
       {v2 && (
@@ -515,7 +515,7 @@ export function BudgetScreen() {
           you read a paragraph of a card to find any of them. */}
       {!v2 && (
       <div className="grid grid-cols-3 gap-2.5">
-        <div className="rounded-2xl border border-line bg-surface px-3 py-2.5">
+        <div className="rounded-2xl bg-surface px-3 py-2.5 shadow-soft">
           <p className="text-xs font-bold uppercase tracking-[0.09em] text-ink-soft">
             {strings.budget.kpiSpent}
           </p>
@@ -523,7 +523,7 @@ export function BudgetScreen() {
             {formatMoney(Math.round(spent), "ILS")}
           </p>
         </div>
-        <div className="rounded-2xl border border-line bg-surface px-3 py-2.5">
+        <div className="rounded-2xl bg-surface px-3 py-2.5 shadow-soft">
           <p className="text-xs font-bold uppercase tracking-[0.09em] text-ink-soft">
             {remaining < 0 ? strings.budget.kpiOver : strings.budget.kpiRemaining}
           </p>
@@ -572,7 +572,7 @@ export function BudgetScreen() {
       {/* pace: how much is gone, how far through the trip we are, and what it
           projects to */}
       {!v2 && (
-      <section className="rounded-card border border-line bg-surface px-3.5 py-3">
+      <section className="rounded-card bg-surface px-3.5 py-3 shadow-soft">
         {!v2 && (
         <div className="flex items-baseline justify-between gap-2">
           <p className="text-xs font-bold text-ink">
@@ -643,7 +643,7 @@ export function BudgetScreen() {
         <button
           type="button"
           onClick={() => setEditingTotal(true)}
-          className="mt-2 flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border-t border-line px-0.5 pt-2.5 text-xs hover:bg-paper-deep"
+          className="mt-2 flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg border-t border-hairline px-0.5 pt-2.5 text-xs hover:bg-paper-deep"
         >
           <span className="text-ink-soft">
             {hasTarget
@@ -667,7 +667,7 @@ export function BudgetScreen() {
 
       {/* category rows, ruled rather than carded; tap → edit planned amount */}
       {!v2 && (
-      <section className="overflow-hidden rounded-card border border-line bg-surface">
+      <section className="overflow-hidden rounded-card bg-surface shadow-soft">
         <header className="flex items-center justify-between bg-paper-deep px-3.5 py-2.5">
           <h2 className="text-xs font-bold text-ink">
             {strings.budget.byCategory}
@@ -695,7 +695,7 @@ export function BudgetScreen() {
                   ? Math.round((catSpent / cat.planned_amount) * 100)
                   : null;
               return (
-                <li key={cat.id} className="border-t border-line">
+                <li key={cat.id} className="border-t border-hairline">
                   <button
                     type="button"
                     onClick={() => setCategoryForm({ category: cat })}
@@ -763,7 +763,7 @@ export function BudgetScreen() {
       <ConverterCard />
 
       {/* recent expenses */}
-      <section ref={listRef} className="scroll-mt-3 overflow-hidden rounded-card border border-line bg-surface">
+      <section ref={listRef} className="scroll-mt-3 overflow-hidden rounded-card bg-surface shadow-soft">
         <header className="flex items-center justify-between gap-2 bg-paper-deep px-3.5 py-2.5">
           <h2 className="min-w-0 truncate text-sm font-bold text-ink">
             {filtered ? `${filtered.label_he} · ${strings.budget.categoryExpensesCount.replace("{n}", String(listed.length))}` : strings.budget.recentExpenses}
@@ -785,7 +785,7 @@ export function BudgetScreen() {
         ) : (
           <ul>
             {listed.map((expense) => (
-              <li key={expense.id} className="border-t border-line">
+              <li key={expense.id} className="border-t border-hairline">
                 <button
                   type="button"
                   onClick={() => setExpenseForm({ expense })}
@@ -839,7 +839,7 @@ export function BudgetScreen() {
                     <button
                       type="button"
                       onClick={() => answerNotCash(expense.id)}
-                      className="min-h-[36px] rounded-full border border-line bg-surface px-3 text-xs font-bold text-ink"
+                      className="min-h-[36px] rounded-full bg-surface px-3 text-xs font-bold text-ink shadow-soft ot-press"
                     >
                       {strings.budget.maybeCashNo}
                     </button>
@@ -854,12 +854,11 @@ export function BudgetScreen() {
       {/* The action the screen exists for, pinned within thumb reach: as the
           last block it sat below every expense of the trip, off screen after
           the first week (UX pass 06/11/2026). */}
-      <div className="ot-dock sticky bottom-0 z-10 -mx-4 mt-auto grid grid-cols-2 gap-2.5 border-t border-line bg-paper px-4 pt-2.5 pb-2.5">
+      <div className="ot-dock ot-glass sticky bottom-0 z-10 -mx-[18px] mt-auto grid grid-cols-2 gap-2.5 border-x-0 border-b-0 px-[18px] pt-2.5 pb-2.5">
         <button
           type="button"
           onClick={() => setExpenseForm({ expense: null })}
-          className="rounded-2xl bg-sea py-3 text-sm font-bold text-on-sea active:bg-sea-deep"
-          style={{ boxShadow: "0 10px 22px -14px rgba(78,107,69,.7)" }}
+          className="ot-press rounded-[14px] bg-sea py-3 text-[15px] font-semibold text-on-sea"
         >
           {strings.budget.addExpense}
         </button>
@@ -867,7 +866,7 @@ export function BudgetScreen() {
           type="button"
           onClick={() => setQuickLines(true)}
           disabled={pickable.length === 0}
-          className="rounded-2xl border border-line bg-surface py-3 text-sm font-bold text-ink-soft disabled:opacity-50"
+          className="ot-press rounded-[14px] bg-green-soft py-3 text-[15px] font-semibold text-green disabled:opacity-50"
         >
           {strings.budget.quickLines}
         </button>

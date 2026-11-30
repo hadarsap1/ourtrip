@@ -395,7 +395,7 @@ export function StoryComposer({
             <button
               type="button"
               onClick={() => setGalleryOpen(true)}
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-line bg-surface text-sm font-semibold text-ink-soft"
+              className="flex items-center justify-center gap-1.5 rounded-xl bg-surface text-sm font-semibold text-ink-soft shadow-soft ot-press"
             >
               <PhotosIcon className="h-4 w-4" /> {s.fromGallery}
             </button>

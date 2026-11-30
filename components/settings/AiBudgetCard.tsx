@@ -63,7 +63,7 @@ export function AiBudgetCard() {
   }
 
   return (
-    <section className="rounded-card border border-line bg-surface px-3.5 py-3">
+    <section className="rounded-card bg-surface px-3.5 py-3 shadow-soft">
       <h2 className="text-sm font-bold text-ink">{t.title}</h2>
       <p className="mt-1 text-xs text-ink-soft">{t.hint}</p>
       <form

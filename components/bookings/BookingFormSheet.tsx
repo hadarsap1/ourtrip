@@ -583,12 +583,12 @@ function BookingForm({
             save button on screen instead of at the far end of twelve fields.
             The negative margins let it span the sheet's padding, and the
             safe-area inset it cancels is added back below the buttons. */}
-        <div className="sticky bottom-0 -mx-4 -mb-[calc(1.5rem+env(safe-area-inset-bottom))] flex gap-2 border-t border-line bg-surface/95 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur">
+        <div className="sticky bottom-0 -mx-4 -mb-[calc(1.5rem+env(safe-area-inset-bottom))] flex gap-2 border-t border-hairline bg-surface/95 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur">
           <button
             type="button"
             onClick={onClose}
             disabled={busy}
-            className="rounded-xl border border-line px-5 py-3 font-semibold text-ink-soft hover:bg-paper-deep disabled:opacity-60"
+            className="rounded-xl px-5 py-3 font-semibold text-ink-soft disabled:opacity-60 bg-track ot-press"
           >
             {strings.common.cancel}
           </button>

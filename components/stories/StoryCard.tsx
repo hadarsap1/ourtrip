@@ -77,7 +77,7 @@ export function StoryCard({
     <article
       ref={cardRef}
       id={`story-${story.id}`}
-      className="scroll-mt-4 overflow-hidden rounded-[26px] border border-line bg-surface shadow-card"
+      className="scroll-mt-4 overflow-hidden rounded-[26px] bg-surface shadow-soft"
     >
       {/* the photos whole, at their own proportions (Hadar 24/11/2026: the
           fixed 230px frame of the redesign cropped them) */}
@@ -118,7 +118,7 @@ export function StoryCard({
 
         {(headline || story.mood) && (
           <div className="flex items-start justify-between gap-2">
-            {headline && <h2 className="text-[22px] font-extrabold leading-[1.2] text-ink">{headline}</h2>}
+            {headline && <h2 className="text-[21px] font-semibold leading-[1.25] text-ink">{headline}</h2>}
             {story.mood && (
               <span className="ms-auto shrink-0 rounded-full bg-sun-tint px-2 py-0.5 text-base leading-6">
                 {story.mood}
@@ -130,7 +130,7 @@ export function StoryCard({
         {body && (
           <div>
             <p
-              className={`whitespace-pre-wrap text-base leading-[1.45] text-ink [text-wrap:pretty] ${
+              className={`whitespace-pre-wrap text-[17px] leading-[1.5] text-ink [text-wrap:pretty] ${
                 folds && !open ? "line-clamp-3" : ""
               }`}
             >
@@ -140,7 +140,7 @@ export function StoryCard({
               <button
                 type="button"
                 onClick={() => setOpen(!open)}
-                className="mt-1 flex min-h-9 items-center text-base font-bold text-coral underline-offset-4 hover:underline"
+                className="mt-1 flex min-h-9 items-center text-[15px] font-medium text-green"
               >
                 {open ? strings.stories.readLess : strings.stories.readMore}
               </button>
@@ -163,7 +163,7 @@ export function StoryCard({
         )}
 
         {(onApprove || onEdit || onDelete || onShare) && (
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-3">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-hairline pt-3">
             {onApprove && (
               <button
                 type="button"
@@ -177,7 +177,7 @@ export function StoryCard({
               <button
                 type="button"
                 onClick={onShare}
-                className="flex items-center gap-1.5 rounded-full border border-line px-3.5 py-2 text-sm font-bold text-ink"
+                className="ot-press flex items-center gap-1.5 rounded-full bg-green-soft px-3.5 py-2 text-sm font-semibold text-green"
               >
                 <ShareIcon className="h-4 w-4" /> {strings.share.whatsapp}
               </button>
@@ -187,7 +187,7 @@ export function StoryCard({
                 type="button"
                 onClick={onEdit}
                 aria-label={strings.stories.edit}
-                className="grid place-items-center rounded-full border border-line text-muted"
+                className="ot-press grid place-items-center rounded-full bg-surface-2 text-muted"
               >
                 <EditIcon className="h-4 w-4" />
               </button>
@@ -197,7 +197,7 @@ export function StoryCard({
                 type="button"
                 onClick={onDelete}
                 aria-label={strings.stories.delete}
-                className="grid place-items-center rounded-full border border-line text-muted"
+                className="ot-press grid place-items-center rounded-full bg-surface-2 text-muted"
               >
                 <TrashIcon className="h-4 w-4" />
               </button>

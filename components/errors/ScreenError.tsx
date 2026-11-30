@@ -51,9 +51,9 @@ export function ScreenError({
         {s.retry}
       </button>
 
-      <ul className="overflow-hidden rounded-card border border-line bg-surface">
+      <ul className="overflow-hidden rounded-card bg-surface shadow-soft">
         {LIFELINES.map((l, i) => (
-          <li key={l.href} className={i > 0 ? "border-t border-line" : ""}>
+          <li key={l.href} className={i > 0 ? "border-t border-hairline" : ""}>
             {boundary === "root" ? (
               <a href={l.href} className={row}>
                 <l.Icon className="h-[18px] w-[18px] shrink-0 text-sea" strokeWidth={1.7} />
@@ -73,7 +73,7 @@ export function ScreenError({
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a
         href="/"
-        className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-line bg-surface py-3 text-sm font-medium text-ink active:bg-paper-deep"
+        className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-surface py-3 text-sm font-medium text-ink shadow-soft ot-press"
       >
         <HomeIcon className="h-4 w-4" strokeWidth={1.7} />
         {s.home}

@@ -18,7 +18,7 @@ export type FabAction = { key: string; label: string; icon: ReactNode; onSelect:
  */
 export const NAV_CAPTURE_SLOT_ID = "nav-capture-slot";
 const SLOT_CLASS =
-  "relative mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-coral text-on-coral shadow-[var(--e2)]";
+  "ot-press relative mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-coral text-on-coral shadow-[0_6px_16px_rgba(196,71,31,0.35)]";
 // only where there is no bottom bar to sit in (it is hidden from lg up, where the side rail takes over)
 const FLOATING_CLASS =
   "fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] start-1/2 z-50 flex h-14 w-14 translate-x-1/2 items-center justify-center rounded-full bg-sea text-on-sea shadow-[var(--e2)] lg:hidden";

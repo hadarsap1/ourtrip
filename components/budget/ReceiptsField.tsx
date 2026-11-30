@@ -133,7 +133,7 @@ export function ReceiptsField({
             type="button"
             onClick={() => setViewing(t)}
             aria-label={s.receiptView.replace("{n}", String(t.n))}
-            className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-line bg-paper-deep"
+            className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-paper-deep ot-press"
           >
             {t.src ? (
               // eslint-disable-next-line @next/next/no-img-element -- signed / blob URLs, not optimisable

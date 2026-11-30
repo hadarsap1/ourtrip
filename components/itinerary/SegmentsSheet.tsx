@@ -146,7 +146,7 @@ export function SegmentsSheet({
             {s.noDays}
           </p>
         ) : (
-          <ul className="divide-y divide-line">
+          <ul className="divide-y divide-hairline">
             {stretches.map((item) => (
               <li key={`${item.from}-${item.locationName ?? ""}`}>
                 <button
@@ -227,7 +227,7 @@ export function SegmentsSheet({
               return (
                 <li
                   key={leg.area}
-                  className="rounded-xl border border-line bg-surface p-3"
+                  className="rounded-xl bg-surface p-3 shadow-soft"
                 >
                   <div className="flex items-center gap-2">
                     <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-sea text-xs font-bold text-on-sea">
@@ -315,7 +315,7 @@ export function SegmentsSheet({
             {chosen.length > 0 ? s.allAreasUsed : s.noAreas}
           </p>
         ) : (
-          <ul className="divide-y divide-line">
+          <ul className="divide-y divide-hairline">
             {available.map((choice) => (
               <li key={choice.area}>
                 <button
@@ -356,7 +356,7 @@ export function SegmentsSheet({
           <button
             type="button"
             onClick={() => setShowAll((on) => !on)}
-            className="mt-3 w-full rounded-xl border border-line bg-surface py-2.5 text-xs font-semibold text-ink-soft active:bg-paper-deep"
+            className="mt-3 w-full rounded-xl bg-surface py-2.5 text-xs font-semibold text-ink-soft shadow-soft ot-press"
           >
             {showAll
               ? s.showRegionOnly
@@ -379,7 +379,7 @@ export function SegmentsSheet({
           onClick={() => setChosen([])}
           disabled={busy || chosen.length === 0}
           aria-label={s.clear}
-          className="grid min-h-[48px] w-12 place-items-center rounded-xl border border-line bg-surface text-ink-soft disabled:opacity-40"
+          className="grid min-h-[48px] w-12 place-items-center rounded-xl bg-surface text-ink-soft disabled:opacity-40 shadow-soft ot-press"
         >
           <CloseIcon className="h-4 w-4" />
         </button>

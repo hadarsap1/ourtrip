@@ -170,7 +170,7 @@ export function OptionsPickerSheet({
                 {s.noneForCut}
               </p>
             ) : (
-              <ul className="divide-y divide-line">
+              <ul className="divide-y divide-hairline">
                 {matches.map((o) => (
                   <Row key={o.id} option={o} />
                 ))}
@@ -211,7 +211,7 @@ export function OptionsPickerSheet({
                       </span>
                     </button>
                     {open && (
-                      <ul className="divide-y divide-line ps-6">
+                      <ul className="divide-y divide-hairline ps-6">
                         {group.options.map((o) => (
                           <Row key={o.id} option={o} />
                         ))}

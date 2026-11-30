@@ -35,6 +35,7 @@ import { useUnreadWall } from "@/lib/useUnreadWall";
 import { usePendingApprovals } from "@/lib/usePendingApprovals";
 import { strings } from "@/lib/strings";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { GroupRow } from "@/components/ui/Group";
 
 type Tile = {
   href: string;
@@ -42,7 +43,8 @@ type Tile = {
   Icon: ComponentType<IconProps>;
   /** null while the counts are still loading, so the row doesn't flash a 0. */
   count: number | null;
-  tone?: "sea" | "sun";
+  /** the icon tile's background class */
+  tone?: string;
   badge?: number;
   /** A new like or comment from someone else (00081): a dot, unless the
    *  number badge is already there. */
@@ -53,6 +55,7 @@ type Tile = {
 
 type AdminRow = {
   href: string;
+  tone?: string;
   label: string;
   Icon: ComponentType<IconProps>;
   state: string | null;
@@ -60,51 +63,24 @@ type AdminRow = {
   badge?: number;
 };
 
-/** The redesign's tiles (קרם חם, P2): a white card, a 40px green-soft icon
- *  circle and a 17px / 800 label, with the count or state under it. */
-function TileGrid({ tiles, cols = 2 }: { tiles: Tile[]; cols?: 2 | 3 }) {
+/** Apple polish (30/11/2026): each group is an iOS inset grouped list -
+ *  a colored rounded-square icon, the label, its count or state, a chevron.
+ *  Same groups and order as the tiles before it. */
+function TileList({ tiles }: { tiles: Tile[] }) {
   return (
-    <ul className={`grid gap-2.5 ${cols === 3 ? "grid-cols-3 sm:grid-cols-4" : "grid-cols-2 sm:grid-cols-4"}`}>
+    <ul className="ot-group">
       {tiles.map((tile) => (
-        <li key={tile.href}>
-          <Link
-            href={tile.href}
-            className="flex h-full min-h-[96px] flex-col gap-2.5 rounded-[20px] border border-line bg-surface p-3.5 shadow-card active:bg-paper-deep"
-          >
-            <span className="relative w-fit">
-              <span
-                className={`grid h-10 w-10 place-items-center rounded-full ${
-                  tile.tone === "sun" ? "bg-sun-tint text-sun-deep" : "bg-green-soft text-green"
-                }`}
-              >
-                <tile.Icon className="h-[22px] w-[22px]" strokeWidth={2} />
-              </span>
-              {tile.badge != null && tile.badge > 0 && (
-                <span className="absolute -end-1.5 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-coral px-1 text-xs font-extrabold text-on-coral ring-2 ring-surface">
-                  {tile.badge > 9 ? "9+" : tile.badge}
-                </span>
-              )}
-              {tile.dot && !(tile.badge != null && tile.badge > 0) && (
-                <span
-                  className="absolute -end-0.5 -top-0.5 h-[11px] w-[11px] rounded-full bg-coral ring-2 ring-surface"
-                  role="status"
-                  aria-label={strings.more.newFeedback}
-                />
-              )}
-            </span>
-            <span className="min-w-0">
-              <span className="block text-[17px] font-extrabold leading-tight text-ink">{tile.label}</span>
-              {tile.state ? (
-                <span className="mt-0.5 block text-[13px] font-medium text-muted">{tile.state}</span>
-              ) : (
-                tile.count !== null &&
-                tile.count > 0 && (
-                  <span className="mt-0.5 block text-[13px] font-medium tabular-nums text-muted">{tile.count}</span>
-                )
-              )}
-            </span>
-          </Link>
-        </li>
+        <GroupRow
+          key={tile.href}
+          href={tile.href}
+          Icon={tile.Icon}
+          tone={tile.tone ?? "bg-green"}
+          label={tile.label}
+          value={tile.state ?? (tile.count !== null && tile.count > 0 ? <bdi>{tile.count}</bdi> : null)}
+          badge={tile.badge}
+          dot={tile.dot}
+          dotLabel={strings.more.newFeedback}
+        />
       ))}
     </ul>
   );
@@ -146,25 +122,28 @@ export function MoreScreen() {
   const onTheRoad: Tile[] = [
     {
       href: "/recommend",
+      tone: "bg-cat-activity",
       label: strings.more.menuRecommend,
       Icon: SparkleIcon,
       count: n(counts?.recommendations),
-      tone: "sun",
     },
     {
       href: "/map",
+      tone: "bg-cat-transport",
       label: strings.more.menuMap,
       Icon: MapIcon,
       count: n(counts?.mapPins),
     },
     {
       href: "/phrasebook",
+      tone: "bg-cat-ins",
       label: strings.more.menuPhrasebook,
       Icon: PhrasebookIcon,
       count: n(counts?.phrases),
     },
     {
       href: "/documents",
+      tone: "bg-cat-doc",
       // No counter: moreCounts does not read the vault, and kids and guests
       // are refused it by RLS anyway - this screen is a parent's.
       label: strings.nav.documents,
@@ -178,6 +157,7 @@ export function MoreScreen() {
   const memories: Tile[] = [
     {
       href: "/stories",
+      tone: "bg-cat-food",
       label: strings.more.menuJournal,
       Icon: JournalIcon,
       count: n(counts?.stories),
@@ -186,6 +166,7 @@ export function MoreScreen() {
     },
     {
       href: "/messages",
+      tone: "bg-cat-flight",
       label: strings.more.menuMessages,
       Icon: MessagesIcon,
       count: n(counts?.messages),
@@ -193,6 +174,7 @@ export function MoreScreen() {
     },
     {
       href: "/podcast",
+      tone: "bg-cat-lodging",
       label: strings.more.menuPodcast,
       Icon: MicIcon,
       count: n(counts?.episodes),
@@ -201,6 +183,7 @@ export function MoreScreen() {
     },
     {
       href: "/facts",
+      tone: "bg-sun",
       // No counter: moreCounts does not tally destination_facts, and a tile
       // showing 0 would read as "broken" rather than "none written yet".
       label: strings.facts.navLabel,
@@ -209,12 +192,13 @@ export function MoreScreen() {
     },
     {
       href: "/jar",
+      tone: "bg-cat-shop",
       label: strings.jar.navLabel,
       Icon: JarIcon,
       count: null,
     },
     ...(statsOn
-      ? [{ href: "/stats", label: strings.more.menuStats, Icon: GlobeIcon, count: null } satisfies Tile]
+      ? [{ href: "/stats", label: strings.more.menuStats, Icon: GlobeIcon, count: null, tone: "bg-cat-ins" } satisfies Tile]
       : []),
   ];
 
@@ -223,12 +207,14 @@ export function MoreScreen() {
   const admin: AdminRow[] = [
     {
       href: "/options",
+      tone: "bg-cat-other",
       label: strings.more.menuOptions,
       Icon: OptionsIcon,
       state: counts ? strings.more.optionsState.replace("{n}", String(counts.options)) : null,
     },
     {
       href: "/checklists",
+      tone: "bg-cat-transport",
       label: strings.more.menuChecklists,
       Icon: ChecklistIcon,
       state: counts
@@ -238,10 +224,11 @@ export function MoreScreen() {
         : null,
     },
     ...(FLAG_DEFAULTS.pocketMoney
-      ? [{ href: "/pocket", label: strings.more.menuPocket, Icon: CoinIcon, state: strings.more.pocketState }]
+      ? [{ href: "/pocket", tone: "bg-sun", label: strings.more.menuPocket, Icon: CoinIcon, state: strings.more.pocketState }]
       : []),
     {
       href: "/kids",
+      tone: "bg-cat-flight",
       label: strings.more.menuKids,
       Icon: PersonIcon,
       state: counts
@@ -250,12 +237,14 @@ export function MoreScreen() {
     },
     {
       href: "/friends",
+      tone: "bg-cat-shop",
       label: strings.friends.title,
       Icon: PersonIcon,
       state: null,
     },
     {
       href: "/guests",
+      tone: "bg-cat-lodging",
       label: strings.more.menuGuests,
       Icon: MailIcon,
       state: counts
@@ -265,18 +254,21 @@ export function MoreScreen() {
     },
     {
       href: "/notifications",
+      tone: "bg-cat-food",
       label: strings.more.menuNotifications,
       Icon: BellIcon,
       state: strings.more.notificationsState,
     },
     {
       href: "/ready",
+      tone: "bg-cat-ins",
       label: strings.ready.menu,
       Icon: PlaneIcon,
       state: null,
     },
     {
       href: "/visas",
+      tone: "bg-cat-doc",
       label: strings.more.menuVisas,
       Icon: VisaIcon,
       state: strings.more.visasState,
@@ -288,9 +280,11 @@ export function MoreScreen() {
     href: row.href,
     label: row.label,
     Icon: row.Icon,
+    tone: row.tone,
     count: null,
     badge: row.badge,
-    state: row.badge ? strings.approvals.waiting.replace("{n}", String(row.badge)) : row.state,
+    // the red count says what waits; the row keeps its own state beside it
+    state: row.state,
   }));
 
   return (
@@ -302,27 +296,27 @@ export function MoreScreen() {
           <Link
             href="/settings"
             aria-label={strings.settings.title}
-            className="-me-2 flex h-11 w-11 items-center justify-center rounded-full text-muted active:bg-paper-deep"
+            className="ot-press flex h-11 w-11 items-center justify-center rounded-full bg-surface text-green shadow-soft"
           >
-            <SettingsIcon className="h-6 w-6" />
+            <SettingsIcon className="h-[22px] w-[22px]" />
           </Link>
         }
       />
 
       <section>
-        <h2 className="mb-2.5 px-0.5 text-base font-extrabold text-muted">{strings.more.groupOnTheRoad}</h2>
-        <TileGrid tiles={isKid ? onTheRoad.filter((t) => t.href !== "/documents") : onTheRoad} />
+        <h2 className="ot-section">{strings.more.groupOnTheRoad}</h2>
+        <TileList tiles={isKid ? onTheRoad.filter((t) => t.href !== "/documents") : onTheRoad} />
       </section>
 
       <section>
-        <h2 className="mb-2.5 px-0.5 text-base font-extrabold text-muted">{strings.more.groupMemories}</h2>
-        <TileGrid tiles={memories} cols={3} />
+        <h2 className="ot-section">{strings.more.groupMemories}</h2>
+        <TileList tiles={memories} />
       </section>
 
       {!isKid && (
         <section>
-          <h2 className="mb-2.5 px-0.5 text-base font-extrabold text-muted">{strings.more.groupFamily}</h2>
-          <TileGrid tiles={adminTiles} />
+          <h2 className="ot-section">{strings.more.groupFamily}</h2>
+          <TileList tiles={adminTiles} />
         </section>
       )}
 
@@ -330,10 +324,10 @@ export function MoreScreen() {
       {member?.role === "owner" && (
         <Link
           href="/settings#preview"
-          className="flex min-h-14 items-center gap-3 rounded-[20px] border border-line bg-surface px-3.5 py-2.5 shadow-card active:bg-paper-deep"
+          className="ot-group ot-row min-h-14"
         >
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-green-soft text-green">
-            <FlaskIcon className="h-[22px] w-[22px]" strokeWidth={2} />
+          <span className="ot-tile bg-green">
+            <FlaskIcon strokeWidth={2.1} />
           </span>
           <span className="min-w-0 flex-1 text-[15px] text-muted">{strings.more.previewHint}</span>
           <span className="shrink-0 rounded-full bg-green-soft px-3.5 py-1.5 text-[15px] font-bold text-green">
@@ -347,7 +341,7 @@ export function MoreScreen() {
           comes from today's itinerary day, never a configured destination. */}
       <Link
         href="/emergency"
-        className="mt-auto flex min-h-16 items-center gap-3 rounded-[20px] border border-coral bg-coral-soft px-3.5 py-3 text-coral-ink"
+        className="ot-press mt-auto flex min-h-16 items-center gap-3 rounded-[14px] bg-coral-soft px-3.5 py-3 text-coral-ink"
       >
         <span
           className="shrink-0 rounded-lg bg-coral px-2 py-1 text-sm font-extrabold tracking-[0.04em] text-on-coral"

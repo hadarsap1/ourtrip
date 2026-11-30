@@ -53,12 +53,12 @@ export function BudgetCategoriesCard() {
   const shown = categories.filter((c) => c.key !== CASH_CATEGORY_KEY);
 
   return (
-    <section className="rounded-card border border-line bg-surface p-4">
+    <section className="rounded-card bg-surface p-4 shadow-soft">
       <h2 className="text-base font-bold text-ink">{t.title}</h2>
       <p className="mt-1 text-sm text-ink-soft">{t.hint}</p>
       <ul className="mt-3 overflow-hidden rounded-xl border border-line">
         {shown.map((c) => (
-          <li key={c.id} className="border-t border-line first:border-t-0">
+          <li key={c.id} className="border-t border-hairline first:border-t-0">
             <button
               type="button"
               onClick={() => setForm({ category: c })}

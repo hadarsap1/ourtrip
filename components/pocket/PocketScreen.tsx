@@ -160,7 +160,7 @@ export function PocketScreen() {
         return (
           <section
             key={kid.id}
-            className="rounded-2xl border border-line bg-surface p-4 shadow-sm"
+            className="rounded-2xl bg-surface p-4 shadow-sm shadow-soft"
           >
             <div className="flex items-baseline justify-between">
               <h2 className="text-lg font-bold text-ink">
@@ -223,7 +223,7 @@ export function PocketScreen() {
                 {strings.pocket.empty}
               </p>
             ) : (
-              <ul className="mt-3 divide-y divide-line">
+              <ul className="mt-3 divide-y divide-hairline">
                 {kidExpenses.map((expense) => (
                   <li
                     key={expense.id}

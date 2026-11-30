@@ -69,10 +69,11 @@ function Tile({
 }) {
   return (
     // a small card (קרם חם): radius 20, line border, a muted 13px label
+    // Apple polish: a widget - fill and a soft shadow, no border
     <div
-      className={`h-full rounded-[20px] border border-line px-3.5 py-3 shadow-card ${tone === "sun" ? "bg-sun-tint" : "bg-surface"}`}
+      className={`h-full rounded-[20px] px-4 py-3.5 shadow-soft ${tone === "sun" ? "bg-sun-tint" : "bg-surface"}`}
     >
-      <p className={`text-[13px] font-bold ${tone === "sun" ? "text-sun-deep" : "text-muted"}`}>{label}</p>
+      <p className={`text-[13px] font-medium ${tone === "sun" ? "text-sun-deep" : "text-muted"}`}>{label}</p>
       <div className="mt-0.5">{children}</div>
     </div>
   );
@@ -306,9 +307,10 @@ export function TodayScreen() {
       <div className="mx-auto max-w-lg px-[18px] pt-6 sm:max-w-2xl lg:max-w-none lg:px-9">
         <PageHeader
           title={strings.nav.today}
+          eyebrow={data ? `${formatWeekday(data.date)} ${formatDate(data.date)}` : undefined}
           subtitle={
-            <span className="flex items-center gap-1.5 text-[17px] font-bold text-ink">
-              <PinIcon className="h-[22px] w-[22px] shrink-0 text-green" strokeWidth={2} />
+            <span className="flex items-center gap-1.5 text-[17px] font-medium text-ink">
+              <PinIcon className="h-[20px] w-[20px] shrink-0 text-green" strokeWidth={2} />
               <bdi className="truncate">{place}</bdi>
             </span>
           }
@@ -318,7 +320,7 @@ export function TodayScreen() {
             <Link
               href="/emergency"
               aria-label={strings.emergency.title}
-              className="flex h-12 min-w-16 items-center justify-center rounded-2xl bg-coral px-3 text-base font-extrabold text-on-coral shadow-card"
+              className="ot-press flex h-11 min-w-16 items-center justify-center rounded-full bg-coral px-4 text-base font-extrabold tracking-[0.04em] text-on-coral shadow-[0_6px_16px_rgba(196,71,31,0.3)]"
             >
               {strings.emergency.sos}
             </Link>
@@ -351,7 +353,7 @@ export function TodayScreen() {
             <Skeleton className="h-16 w-full rounded-card" />
           </div>
         ) : !data || !data.day ? (
-          <section className="ot-card p-8 text-center lg:col-span-3">
+          <section className="ot-surface p-8 text-center lg:col-span-3">
             {/* ink-faint, not line: the border colour all but vanished on the
                 dark card (UX review 24/11/2026) */}
             <RouteIcon className="mx-auto mb-3 h-9 w-9 text-ink-faint" />
@@ -378,9 +380,9 @@ export function TodayScreen() {
 
             {/* column 1: the day */}
             <div className="max-lg:contents lg:space-y-3">
-              <section className="order-1 rounded-card border border-line bg-surface px-4 py-3.5 shadow-card">
+              <section className="order-1 ot-surface px-4 py-3.5">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[15px]">
-                  <span className="font-bold text-ink">{position ? strings.today.dayOf.replace("{n}", String(position.day)).replace("{total}", String(position.total)) : dayLine}</span>
+                  <span className="font-semibold text-ink">{position ? strings.today.dayOf.replace("{n}", String(position.day)).replace("{total}", String(position.total)) : dayLine}</span>
                   <span className="text-muted">
                     {strings.todayV2.localTime} <bdi className="tabular-nums">{hhmm(now)}</bdi>
                     {home && (
@@ -398,7 +400,7 @@ export function TodayScreen() {
                     aria-valuemax={position.total}
                     aria-valuenow={position.day}
                     aria-label={dayLine}
-                    className="mt-2.5 h-2 overflow-hidden rounded-full bg-track"
+                    className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-track"
                   >
                     <div className="h-full rounded-full bg-green" style={{ width: `${Math.min(100, (position.day / Math.max(1, position.total)) * 100)}%` }} />
                   </div>
@@ -420,13 +422,13 @@ export function TodayScreen() {
               </div>
 
               {booked.length > 0 && (
-                <section className={`rounded-card border border-line bg-surface px-4 py-3 shadow-card ${evening ? "order-7" : "order-5"}`}>
-                  <h2 className="text-base font-extrabold text-ink">{strings.today.bookedToday}</h2>
-                  <ul className="mt-1 divide-y divide-line">
+                <section className={`ot-surface px-4 py-3 ${evening ? "order-7" : "order-5"}`}>
+                  <h2 className="text-[17px] font-semibold text-ink">{strings.today.bookedToday}</h2>
+                  <ul className="mt-1 divide-y divide-hairline">
                     {booked.map((b) => (
                       <li key={b.key} className="flex items-center justify-between gap-3 py-2.5">
                         <div className="min-w-0">
-                          <p dir="auto" className="truncate text-base font-bold text-ink">
+                          <p dir="auto" className="truncate text-[17px] font-medium text-ink">
                             {b.title}
                           </p>
                           <p className="truncate text-sm text-muted">
@@ -442,7 +444,7 @@ export function TodayScreen() {
                             href={navigationUrl(b.lat, b.lng)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex shrink-0 items-center rounded-full bg-green px-4 text-sm font-bold text-on-green"
+                            className="ot-press inline-flex shrink-0 items-center rounded-full bg-green-soft px-4 text-[15px] font-semibold text-green"
                           >
                             {strings.todayV2.navigate}
                           </a>
@@ -467,7 +469,7 @@ export function TodayScreen() {
                   {weather && (
                     <Tile label={strings.today.tileWeather}>
                       <p className="flex items-center gap-2">
-                        <span className="text-[28px] font-extrabold leading-tight text-ink" dir="ltr">
+                        <span className="text-[30px] font-semibold leading-tight tracking-tight tabular-nums text-ink" dir="ltr">
                           {weather.tempMin}-{weather.tempMax}°
                         </span>
                         <WeatherIcon code={weather.weatherCode} className="h-[22px] w-[22px] shrink-0 text-sun-deep" />
@@ -486,7 +488,7 @@ export function TodayScreen() {
                   {dashboard && (
                     <div className={weather ? "" : "col-span-2"}>
                       <Tile label={strings.today.tileSpentToday}>
-                        <p className="text-[28px] font-extrabold leading-tight text-ink">
+                        <p className="text-[30px] font-semibold leading-tight tracking-tight tabular-nums text-ink">
                           <bdi>{formatMoney(Math.round(dashboard.spentToday), "ILS")}</bdi>
                         </p>
                         {Math.round(dashboard.spentToday) === 0 && (
@@ -498,14 +500,14 @@ export function TodayScreen() {
                 </div>
               )}
 
-              <section className="order-3 flex min-h-16 items-center gap-3 rounded-[20px] border border-line bg-surface px-3.5 py-3 shadow-card">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-green-soft text-green">
-                  <BedIcon className="h-[22px] w-[22px]" strokeWidth={2} />
+              <section className="order-3 ot-group ot-row min-h-16">
+                <span className="ot-tile bg-cat-lodging">
+                  <BedIcon strokeWidth={2.1} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[13px] font-bold text-muted">{strings.today.tileTonight}</p>
+                  <p className="text-[13px] font-medium text-muted">{strings.today.tileTonight}</p>
                   {lodging ? (
-                    <p dir="auto" className="truncate text-lg font-extrabold text-ink">
+                    <p dir="auto" className="truncate text-[17px] font-semibold text-ink">
                       {lodging.title}
                     </p>
                   ) : (
@@ -525,11 +527,11 @@ export function TodayScreen() {
               {dashboard && dashboard.photos.length > 0 && (
                 <section className={evening ? "order-5" : "order-7"}>
                   <div className="mb-2 flex items-baseline justify-between px-0.5">
-                    <h2 className="text-base font-extrabold text-ink">
+                    <h2 className="ot-title2">
                       {strings.today.photosToday.replace("{n}", String(dashboard.photos.length))}
                     </h2>
-                    <Link href="/photos" className="text-[15px] font-bold text-green">
-                      {strings.today.seeAll} ←
+                    <Link href="/photos" className="text-[15px] font-medium text-green">
+                      {strings.today.seeAll}
                     </Link>
                   </div>
                   <ul className="flex gap-2 overflow-x-auto pb-1">
@@ -541,10 +543,10 @@ export function TodayScreen() {
                             <img
                               src={photo.thumbUrl ?? photo.url}
                               alt={photo.caption ?? ""}
-                              className="h-[76px] w-[76px] rounded-2xl object-cover"
+                              className="h-[84px] w-[84px] rounded-2xl object-cover"
                             />
                           ) : (
-                            <span className="grid h-[76px] w-[76px] place-items-center rounded-2xl bg-paper-deep">
+                            <span className="grid h-[84px] w-[84px] place-items-center rounded-2xl bg-paper-deep">
                               <CameraIcon className="h-5 w-5 text-line" />
                             </span>
                           )}
@@ -557,7 +559,7 @@ export function TodayScreen() {
 
               {/* mini-map of today's area (static snapshot, cached offline) */}
               {mapUrl && (
-                <Link href="/map" className="order-8 block overflow-hidden rounded-card border border-line shadow-card">
+                <Link href="/map" className="ot-press order-8 block overflow-hidden rounded-card shadow-soft">
                   {/* eslint-disable-next-line @next/next/no-img-element -- blob/object URL snapshot */}
                   <img src={mapUrl} alt={strings.more.menuMap} className="h-40 w-full object-cover" />
                 </Link>

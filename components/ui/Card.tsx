@@ -79,7 +79,7 @@ export function IconTile({ href, icon, label, badge }: { href: string; icon: Rea
   return (
     <Link
       href={href}
-      className="relative flex min-h-[96px] flex-col justify-between gap-3 rounded-[20px] border border-line bg-surface p-3.5 shadow-card active:bg-paper-deep"
+      className="relative flex min-h-[96px] flex-col justify-between gap-3 rounded-[20px] bg-surface p-3.5 shadow-soft active:bg-paper-deep"
     >
       <span className="grid h-10 w-10 place-items-center rounded-full bg-green-soft text-green [&>svg]:h-[22px] [&>svg]:w-[22px]">{icon}</span>
       <span className="text-[17px] font-extrabold leading-tight text-ink">{label}</span>
