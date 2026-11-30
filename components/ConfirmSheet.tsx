@@ -17,7 +17,7 @@ import { strings } from "@/lib/strings";
 // Module-level store, same shape as lib/useMember.ts: one host is mounted in
 // the root layout and every caller talks to it through askConfirm.
 
-type Pending = { question: string; resolve: (ok: boolean) => void } | null;
+type Pending = { question: string; yesLabel?: string; resolve: (ok: boolean) => void } | null;
 
 let pending: Pending = null;
 const listeners = new Set<() => void>();
@@ -37,14 +37,15 @@ function subscribe(notify: () => void): () => void {
 /**
  * Asks the question and resolves to what the family chose. Cancel, the
  * backdrop and Escape all resolve `false`, so the safe answer is the one you
- * get by dismissing.
+ * get by dismissing. `yesLabel` names the action where "כן, ממשיכים" would
+ * be ambiguous (closing a form: continue what?).
  */
-export function askConfirm(question: string): Promise<boolean> {
+export function askConfirm(question: string, yesLabel?: string): Promise<boolean> {
   // A second question while one is open would strand the first promise, so the
   // outstanding one is answered "no" before the new one takes its place.
   pending?.resolve(false);
   return new Promise<boolean>((resolve) => {
-    publish({ question, resolve });
+    publish({ question, yesLabel, resolve });
   });
 }
 
@@ -75,7 +76,7 @@ export function ConfirmHost() {
           onClick={() => answer(true)}
           className="min-h-[48px] flex-1 rounded-xl bg-alert px-4 font-bold text-on-alert active:bg-alert/90"
         >
-          {strings.common.confirmYes}
+          {current?.yesLabel ?? strings.common.confirmYes}
         </button>
         <button
           type="button"

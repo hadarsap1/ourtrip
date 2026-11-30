@@ -11,6 +11,7 @@ import { queryKeys, readQuery } from "@/lib/offline/queryCache";
 import { todayISO } from "@/lib/format";
 import { CASH_CATEGORY_KEY, pickableCategories } from "@/lib/budget";
 import { strings } from "@/lib/strings";
+import { guardedClose } from "@/lib/useDiscardGuard";
 import type { BudgetCategory } from "@/lib/types";
 
 const LAST_CURRENCY_KEY = "ourtrip-last-currency"; // shared with ExpenseFormSheet
@@ -124,7 +125,7 @@ export function QuickExpenseSheet({ open, onClose, onDone }: { open: boolean; on
   const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "⌫"];
 
   return (
-    <Sheet open={open} onClose={onClose} title={strings.capture.expenseTitle}>
+    <Sheet open={open} onClose={() => void guardedClose(amount !== "", onClose)} title={strings.capture.expenseTitle}>
       <div className="space-y-4">
         <p aria-live="polite" className="text-center text-[2.5rem] font-extrabold leading-[48px] tabular-nums text-ink">
           <bdi>

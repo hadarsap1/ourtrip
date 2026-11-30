@@ -29,6 +29,7 @@ import {
 } from "@/lib/data/bookings";
 import { askConfirm } from "@/components/ConfirmSheet";
 import { strings } from "@/lib/strings";
+import { useDiscardGuard } from "@/lib/useDiscardGuard";
 import type {
   Booking,
   BookingFile,
@@ -138,6 +139,11 @@ function BookingForm({
 
   const [busy, setBusy] = useState(false);
   /** Which file is uploading, for the button's "2 מתוך 3". */
+  // a close with unsaved changes asks first (lib/useDiscardGuard.ts)
+  const close = useDiscardGuard(
+    JSON.stringify([type, title, startDate, endDate, confirmationCode, cost, currency, status, linkUrl, notes, details, pending.length]),
+    onClose
+  );
   const [progress, setProgress] = useState<{ n: number; total: number } | null>(
     null
   );
@@ -279,7 +285,7 @@ function BookingForm({
   return (
     <Sheet
       open
-      onClose={onClose}
+      onClose={close}
       title={booking ? strings.bookings.edit : strings.bookings.add}
     >
       <form onSubmit={(e) => void handleSave(e)} className="space-y-3">
@@ -586,7 +592,7 @@ function BookingForm({
         <div className="sticky bottom-0 -mx-4 -mb-[calc(1.5rem+env(safe-area-inset-bottom))] flex gap-2 border-t border-hairline bg-surface/95 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur">
           <button
             type="button"
-            onClick={onClose}
+            onClick={close}
             disabled={busy}
             className="rounded-xl px-5 py-3 font-semibold text-ink-soft disabled:opacity-60 bg-track ot-press"
           >
