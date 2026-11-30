@@ -131,6 +131,20 @@ export function StoryComposer({
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
+  // The browser's own drag of a picture (an <img> is draggable) must never
+  // run here: dropped on the page it opens the picture as a download instead
+  // of moving it (Hadar 30/11/2026). Swallow any native drop while the sheet
+  // is open.
+  useEffect(() => {
+    const stop = (e: DragEvent) => e.preventDefault();
+    document.addEventListener("dragover", stop);
+    document.addEventListener("drop", stop);
+    return () => {
+      document.removeEventListener("dragover", stop);
+      document.removeEventListener("drop", stop);
+    };
+  }, []);
+
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
@@ -553,6 +567,8 @@ function SortableThumb({
       style={{ transform: CSS.Transform.toString(transform), transition }}
       {...attributes}
       {...listeners}
+      onDragStart={(e) => e.preventDefault()}
+      onContextMenu={(e) => e.preventDefault()}
       aria-roledescription={s.dragPhoto}
       className={`relative aspect-square select-none overflow-hidden rounded-xl bg-paper-deep [-webkit-touch-callout:none] ${
         isDragging ? "z-10 scale-105 opacity-90 shadow-lg ring-2 ring-sea" : ""
@@ -560,7 +576,13 @@ function SortableThumb({
     >
       {photo.url && (
         // eslint-disable-next-line @next/next/no-img-element -- signed / object URL
-        <img src={photo.url} alt="" draggable={false} className="pointer-events-none h-full w-full object-cover" />
+        <img
+          src={photo.url}
+          alt=""
+          draggable={false}
+          onDragStart={(e) => e.preventDefault()}
+          className="pointer-events-none h-full w-full select-none object-cover [-webkit-touch-callout:none] [-webkit-user-drag:none]"
+        />
       )}
       {photo.video && <VideoBadge className="absolute start-1 top-1" />}
       <button
