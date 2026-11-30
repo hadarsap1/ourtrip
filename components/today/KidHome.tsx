@@ -26,6 +26,7 @@ import type { TodayData } from "@/lib/data/today";
 import type { DayWeather } from "@/lib/data/weather";
 import { FLAG_DEFAULTS, isEnabled } from "@/lib/flags";
 import { formatTime, todayISO } from "@/lib/format";
+import { gameFor } from "@/lib/learning";
 import { readQuery, writeQuery } from "@/lib/offline/queryCache";
 import { strings } from "@/lib/strings";
 import { useFriendChannels } from "@/lib/useFriendChannels";
@@ -90,6 +91,7 @@ export function KidHome({
   // friends' private chats (00110): the tile shows once a friend is connected
   const friends = useFriendChannels(true);
   const stamps = useStamps(tripId);
+  const game = gameFor(member.display_name);
   const items: ItineraryItem[] = data?.items.filter((i) => i.status !== "cancelled") ?? [];
   const country = data?.day?.country_code ?? null;
   const tone = countryTone(country);
@@ -236,6 +238,14 @@ export function KidHome({
             ))}
           </ul>
         </section>
+      )}
+
+      {/* the kid's own math game, a separate site that also works offline */}
+      {game && (
+        <a href={game.url} className="block rounded-card bg-cat-food p-4 text-on-cat active:opacity-90">
+          <span className="block text-xl font-bold">{k.gameTile}</span>
+          <span className="mt-0.5 block text-sm font-bold">{k.gameCta} ←</span>
+        </a>
       )}
 
       <div className="grid grid-cols-2 gap-3">

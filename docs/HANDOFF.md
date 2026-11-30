@@ -114,6 +114,7 @@ Everything goes through `lib/data/*.ts`, and every user-visible string comes fro
 | `/journal` `/photos` `/memory-book` `/messages` | Memories + family wall | owner, kid, guest (wall/shared) |
 | `/checklists` `/pocket` `/kids` `/guests` `/notifications` | Household + admin | owner (pocket also kid) |
 | `/emergency` | Per-country emergency page, one tap from anywhere | all, offline |
+| `/learning` | Kids' math practice (games are separate sites, `lib/learning.ts`) | owner |
 | `/login` `/kid-login` | Google OAuth / kid PIN | - |
 
 ### Data layer

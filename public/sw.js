@@ -20,7 +20,7 @@
 //   4. Navigations are network-first with a short timeout, so a slow mobile
 //      connection falls back to the cached shell instead of hanging.
 
-const SHELL_CACHE = "ourtrip-shell-v21";
+const SHELL_CACHE = "ourtrip-shell-v22";
 const ASSET_CACHE = "ourtrip-assets-v1"; // content-hashed URLs - safe to keep
 // Photos by storage path (rule 0). Same name as MEDIA_CACHE in
 // lib/supabase.ts, which deletes it on sign-out.
@@ -61,7 +61,7 @@ const KID_URLS = [
 // parents: the whole shell. Documents is offline-critical too.
 const OWNER_URLS = [
   ...KID_URLS, "/budget", "/documents", "/checklists", "/recommend", "/notifications",
-  "/options", "/memory-book", "/ready", "/visas",
+  "/options", "/memory-book", "/ready", "/visas", "/learning",
 ];
 const ROLE_URLS = { guest: GUEST_URLS, kid: KID_URLS, owner: OWNER_URLS };
 const ROLE_KEY = "/__ourtrip/role";

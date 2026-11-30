@@ -1,0 +1,252 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { LoadFailed } from "@/components/LoadFailed";
+import { SegmentedControl } from "@/components/SegmentedControl";
+import { Button } from "@/components/ui/Button";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ScreenSkeleton } from "@/components/ui/Skeleton";
+import { loadLearning } from "@/lib/data/learning";
+import { formatShortDate, todayISO } from "@/lib/format";
+import { dayRows, weekSummary, type DayRow, type LearningChild } from "@/lib/learning";
+import { strings } from "@/lib/strings";
+import { useMember } from "@/lib/useMember";
+
+const s = strings.learning;
+const percentText = (p: number | null) => (p === null ? "-" : `${p}%`);
+
+/** One measure per chart, one hue; a tap names the day. Oldest on the left. */
+function DayChart({
+  title,
+  rows,
+  value,
+  detail,
+}: {
+  title: string;
+  rows: DayRow[];
+  value: (r: DayRow) => number;
+  detail: (r: DayRow) => string;
+}) {
+  const [picked, setPicked] = useState<DayRow | null>(null);
+  const max = Math.max(0, ...rows.map(value));
+  const text = (r: DayRow) => `${formatShortDate(r.d)}: ${detail(r)}`;
+  return (
+    <div className="space-y-1">
+      <h3 className="font-bold text-ink">{title}</h3>
+      <p aria-live="polite" className="min-h-5 text-sm text-muted">
+        {picked ? text(picked) : s.chartHint.replace("{max}", String(max))}
+      </p>
+      <div dir="ltr" className="flex h-28 items-end gap-0.5 border-b border-line">
+        {rows.map((r) => (
+          // 30 columns cannot each be 44px wide on a phone; the table below
+          // carries the same numbers
+          <button
+            key={r.d}
+            type="button"
+            data-tap-exempt
+            aria-label={text(r)}
+            onClick={() => setPicked(r)}
+            className={`flex h-full flex-1 items-end ${picked?.d === r.d ? "bg-paper-deep" : ""}`}
+          >
+            <span
+              className="block w-full rounded-t bg-sea"
+              style={{ height: value(r) ? `${Math.max(3, (value(r) / max) * 100)}%` : 0 }}
+            />
+          </button>
+        ))}
+      </div>
+      <div dir="ltr" className="flex justify-between text-xs text-muted">
+        <span>{formatShortDate(rows[0].d)}</span>
+        <span>{formatShortDate(rows[rows.length - 1].d)}</span>
+      </div>
+    </div>
+  );
+}
+
+const card = "space-y-3 rounded-card bg-surface p-4 shadow-card";
+
+function ChildReport({ child }: { child: LearningChild }) {
+  const rows = dayRows(child.days, todayISO());
+  const week = weekSummary(rows);
+  const active = rows.filter((r) => r.a || r.s).reverse();
+  const weak = child.snapshot?.weak ?? [];
+  const groups = child.snapshot?.groups ?? [];
+  if (!child.updated)
+    return <p className={`${card} text-ink-soft`}>{s.nothingYet.replace("{name}", child.name)}</p>;
+  const updated = new Date(child.updated).toLocaleString("he-IL", {
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  const tiles = [
+    { label: s.practiceDays, value: String(week.days) },
+    { label: s.minutes, value: String(week.minutes) },
+    { label: s.answers, value: String(week.answers) },
+    { label: s.correct, value: percentText(week.percent) },
+  ];
+  return (
+    <>
+      <section className={card}>
+        <div>
+          <h2 className="text-lg font-extrabold text-ink">{s.week}</h2>
+          <p className="text-sm text-muted">{s.updated.replace("{when}", updated)}</p>
+        </div>
+        <ul className="grid grid-cols-2 gap-2">
+          {tiles.map((t) => (
+            <li key={t.label} className="rounded-2xl bg-paper-deep p-3">
+              <p className="text-3xl font-extrabold text-ink tabular-nums">{t.value}</p>
+              <p className="text-sm text-ink-soft">{t.label}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className={card}>
+        <h2 className="text-lg font-extrabold text-ink">{s.month}</h2>
+        <DayChart
+          title={s.answersPerDay}
+          rows={rows}
+          value={(r) => r.a}
+          detail={(r) => s.answersDetail.replace("{n}", String(r.a)).replace("{p}", percentText(r.percent))}
+        />
+        <DayChart
+          title={s.minutesPerDay}
+          rows={rows}
+          value={(r) => r.minutes}
+          detail={(r) => s.minutesDetail.replace("{n}", String(r.minutes))}
+        />
+        <details>
+          <summary className="min-h-11 py-2 font-bold text-ink">{s.table}</summary>
+          <table className="w-full text-sm">
+            <thead className="text-muted">
+              <tr>
+                {[s.date, s.answers, s.correct, s.minutes].map((h) => (
+                  <th key={h} className="py-1 text-start font-medium">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {active.map((r) => (
+                <tr key={r.d} className="border-t border-line">
+                  <td className="py-1.5">{formatShortDate(r.d)}</td>
+                  <td>{r.a}</td>
+                  <td>{percentText(r.percent)}</td>
+                  <td>{r.minutes || "-"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      </section>
+
+      <section className={card}>
+        <h2 className="text-lg font-extrabold text-ink">{s.weak}</h2>
+        {weak.length === 0 && <p className="text-ink-soft">{s.weakNone}</p>}
+        <ul className="space-y-1">
+          {weak.map((w, i) => (
+            <li key={i} className="flex justify-between gap-3 border-b border-line py-1 text-sm">
+              <bdi className="text-ink">{w.t}</bdi>
+              <span className="shrink-0 text-muted">{w.n}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className={card}>
+        <div>
+          <h2 className="text-lg font-extrabold text-ink">{s.stations}</h2>
+          {child.snapshot?.note && <p className="text-sm text-muted">{child.snapshot.note}</p>}
+        </div>
+        {groups.map((g) => (
+          <details key={g.g}>
+            <summary className="min-h-11 py-2 font-bold text-ink">
+              {g.g}:{" "}
+              {s.passed
+                .replace("{n}", String(g.st.filter((x) => x.s).length))
+                .replace("{total}", String(g.st.length))}
+            </summary>
+            <ul>
+              {g.st.map((x, i) => (
+                <li key={i} className="flex items-center gap-3 border-t border-line py-1.5 text-sm">
+                  <bdi className="min-w-0 flex-1 text-ink">{x.l}</bdi>
+                  <span className="text-muted">{percentText(x.p ?? null)}</span>
+                  <span className="w-16 text-end">{"⭐".repeat(Math.min(3, Math.max(0, Number(x.s) || 0))) || "-"}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </section>
+    </>
+  );
+}
+
+// The kids' math practice (00113), for the parents. The numbers come from the
+// games; kids_learning_report() refuses every other role.
+export function LearningScreen() {
+  const { member } = useMember();
+  const [data, setData] = useState<Awaited<ReturnType<typeof loadLearning>> | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [selected, setSelected] = useState("");
+  const owner = member?.role === "owner";
+
+  const load = useCallback(async () => {
+    try {
+      setData(await loadLearning());
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!owner) return;
+    let alive = true;
+    void loadLearning()
+      .then((d) => alive && setData(d))
+      .catch(() => alive && setFailed(true));
+    return () => {
+      alive = false;
+    };
+  }, [owner]);
+
+  const child = data?.children.find((c) => c.id === selected) ?? data?.children[0];
+
+  return (
+    <div className="mx-auto max-w-lg space-y-4 px-4 pt-6 pb-8 sm:max-w-2xl">
+      <PageHeader
+        title={s.title}
+        end={
+          <Button
+            variant="secondary"
+            loading={busy}
+            onClick={() => {
+              setBusy(true);
+              void load().finally(() => setBusy(false));
+            }}
+          >
+            {s.refresh}
+          </Button>
+        }
+      />
+      {!data && failed && <LoadFailed onRetry={load} />}
+      {!data && !failed && <ScreenSkeleton variant="cards" />}
+      {data && child && (
+        <>
+          {data.savedAt && <p className="text-sm text-warning">{s.saved}</p>}
+          <SegmentedControl
+            ariaLabel={s.pickKid}
+            options={data.children.map((c) => ({ value: c.id, label: c.name }))}
+            value={child.id}
+            onChange={setSelected}
+          />
+          <ChildReport key={child.id} child={child} />
+        </>
+      )}
+    </div>
+  );
+}
