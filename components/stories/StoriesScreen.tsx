@@ -256,7 +256,7 @@ export function StoriesScreen() {
             <div className="flex items-center gap-2">
               <Link
                 href="/photos"
-                className="ot-press flex min-h-11 items-center gap-1.5 rounded-full bg-green-soft px-3.5 text-[15px] font-medium text-green"
+                className="ot-press flex min-h-11 items-center gap-1.5 rounded-full bg-green-soft px-3.5 text-[0.9375rem] font-medium text-green"
               >
                 <PhotosIcon className="h-[18px] w-[18px]" strokeWidth={2} /> {strings.stories.allPhotos}
               </Link>
@@ -295,8 +295,8 @@ export function StoriesScreen() {
               <MapIcon strokeWidth={2.1} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[17px] text-ink">{strings.stories.mapCard}</span>
-              <span className="block text-[13px] text-muted">{strings.stories.mapCardHint}</span>
+              <span className="block text-[1.0625rem] text-ink">{strings.stories.mapCard}</span>
+              <span className="block text-[0.8125rem] text-muted">{strings.stories.mapCardHint}</span>
             </span>
             <ChevronForwardIcon className="h-4 w-4 shrink-0 text-ink-faint" />
           </Link>
@@ -310,7 +310,7 @@ export function StoriesScreen() {
             className="ot-press block w-full rounded-card bg-sun-tint px-4 py-4 text-start"
           >
             <span className="flex items-baseline justify-between gap-2">
-              <span className="text-[17px] font-semibold leading-tight text-sun-deep">
+              <span className="text-[1.0625rem] font-semibold leading-tight text-sun-deep">
                 {strings.journal.prompt}
               </span>
               {family > 0 && (

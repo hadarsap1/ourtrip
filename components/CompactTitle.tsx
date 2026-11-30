@@ -61,7 +61,7 @@ export function CompactTitle() {
       }`}
       style={{ top: bar?.top ?? 0, left: bar?.left ?? 0, right: bar?.right ?? 0, visibility: bar ? "visible" : "hidden" }}
     >
-      <span className="truncate text-[17px] font-semibold text-ink">{bar?.text}</span>
+      <span className="truncate text-[1.0625rem] font-semibold text-ink">{bar?.text}</span>
     </div>
   );
 }

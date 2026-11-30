@@ -81,12 +81,12 @@ export function BookingFactsStrip({ booking }: { booking: Booking }) {
         <div className="flex items-end justify-between gap-3">
           <span>
             <span className="block text-xs text-ink-soft">{f.timesKind === "travel" ? t.departs : t.checkIn}</span>
-            <bdi className="block text-[22px] font-extrabold leading-7 tabular-nums text-ink">{f.from ?? "-"}</bdi>
+            <bdi className="block text-[1.375rem] font-extrabold leading-7 tabular-nums text-ink">{f.from ?? "-"}</bdi>
           </span>
           <span aria-hidden="true" className="mb-2 h-px flex-1 border-t border-dashed border-line" />
           <span className="text-end">
             <span className="block text-xs text-ink-soft">{f.timesKind === "travel" ? t.arrives : t.checkOut}</span>
-            <bdi className="block text-[22px] font-extrabold leading-7 tabular-nums text-ink">{f.to ?? "-"}</bdi>
+            <bdi className="block text-[1.375rem] font-extrabold leading-7 tabular-nums text-ink">{f.to ?? "-"}</bdi>
           </span>
         </div>
       )}

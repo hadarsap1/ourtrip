@@ -68,22 +68,22 @@ export function VisitedScreen() {
           <Skeleton className="h-40 w-full rounded-[14px]" />
         </div>
       ) : stops.length === 0 ? (
-        <p className="ot-surface p-6 text-center text-[15px] text-muted">{t.empty}</p>
+        <p className="ot-surface p-6 text-center text-[0.9375rem] text-muted">{t.empty}</p>
       ) : (
         <>
           {/* the journey so far, on the postcard sage */}
           <section className="ot-band relative overflow-hidden rounded-[26px] px-5 pt-4 pb-4 shadow-[var(--shadow-hero)]">
             <span aria-hidden="true" className="pointer-events-none absolute -end-10 -top-12 h-40 w-40 rounded-full bg-white/10" />
-            <p className="relative text-[13px] font-medium text-white/80">
+            <p className="relative text-[0.8125rem] font-medium text-white/80">
               {(summary!.countries === 1 ? t.statsOneCountry : t.stats)
                 .replace("{countries}", String(summary!.countries))
                 .replace("{places}", String(summary!.places))
                 .replace("{days}", String(summary!.days))}
             </p>
             {current && (
-              <p className="relative mt-1 flex items-center gap-1.5 text-[26px] font-bold leading-tight">
+              <p className="relative mt-1 flex items-center gap-1.5 text-[1.625rem] font-bold leading-tight">
                 <PinIcon className="h-[22px] w-[22px] shrink-0 text-white/90" strokeWidth={2} />
-                <span className="text-[17px] font-medium text-white/85">{t.hereNow}:</span>
+                <span className="text-[1.0625rem] font-medium text-white/85">{t.hereNow}:</span>
                 <bdi className="min-w-0 truncate">{stopName(current)}</bdi>
               </p>
             )}
@@ -103,18 +103,18 @@ export function VisitedScreen() {
                       aria-label={`${stopName(stop)} · ${t.seePhotos}`}
                     >
                       <span
-                        className={`mt-0.5 grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full text-[14px] font-bold tabular-nums ${
+                        className={`mt-0.5 grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full text-[0.875rem] font-bold tabular-nums ${
                           stop === current ? "bg-coral text-on-coral" : "bg-green text-on-green"
                         }`}
                       >
                         {stop.n}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-1.5 text-[17px] font-semibold text-ink">
+                        <span className="flex items-center gap-1.5 text-[1.0625rem] font-semibold text-ink">
                           <bdi className="truncate">{stopName(stop)}</bdi>
                           {stop.countryCode && <span aria-hidden="true">{flagEmoji(stop.countryCode)}</span>}
                         </span>
-                        <span className="block text-[13px] text-muted">
+                        <span className="block text-[0.8125rem] text-muted">
                           <span dir="ltr">
                             {stop.from === stop.to
                               ? formatShortDate(stop.from)

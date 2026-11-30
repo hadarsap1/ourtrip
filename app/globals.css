@@ -6,7 +6,7 @@
 
 /* App-only tokens that tokens.css does not carry. */
 :root {
-  --text-faint: #737378; /* 4.5:1 on white */
+  --text-faint: #636366; /* 5.4:1 on bg, 4.8:1 on surface-2 (was #737378, 4.2:1 on the iOS gray bg) */
   --sun: #d9931e;        /* warm accent fills; never small text */
   --sun-deep: #875a0a;   /* text on sun-tint, 4.9:1 */
   --postcard-from: #3f7a47;
@@ -22,7 +22,7 @@
   --nav-room: calc(110px + env(safe-area-inset-bottom));
 }
 :root[data-theme="dark"] {
-  --text-faint: #8E8E93;
+  --text-faint: #98989F; /* 4.9:1 on surface-2 */
   --sun: #e2b65e;
   --sun-deep: #e2b65e;
   /* The postcard band keeps a deep sage in dark mode so its white text holds. */
@@ -122,10 +122,18 @@
   /* A lighter weight scale (Hadar 24/11/2026: "too much bold"). Every
      font-* utility in the app maps through these, so one place sets how
      heavy the whole app reads. Rubik is loaded as a variable font. */
-  --font-weight-semibold: 500;
-  --font-weight-bold: 500;
-  --font-weight-extrabold: 600;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 700;
   --font-weight-black: 700;
+  /* Apple review 30/11/2026: semibold and bold were both 500, the same as
+     font-medium, so an emphasised label (the open tab, a heading) read no
+     different from the text beside it. Body stays 400 and medium 500; only
+     emphasis is 600. */
+
+  /* Spacing in px, not rem: the root font size now follows the reader's text
+     size (below), and only the text should grow with it, not every margin. */
+  --spacing: 4px;
 }
 
 @theme inline {
@@ -139,6 +147,22 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-rubik), system-ui, sans-serif;
+}
+
+/* Text size (Apple review 30/11/2026). The iOS body style is 17pt, so the
+   root is 17px and text-base reads as body; text-sm and text-xs follow. On
+   iPhone and iPad the root is the system body font, which also follows the
+   Dynamic Type setting (Settings > Display > Text Size). The touch-callout
+   test keeps desktop Safari, whose body style is 13px, on the plain rule.
+   Spacing is px (--spacing above), so only the text grows. */
+html {
+  font-size: 106.25%;
+}
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  html {
+    font: -apple-system-body;
+    line-height: 1.5;
+  }
 }
 
 /* Accessibility floors (F2, F3). Deliberately UNLAYERED: Tailwind utilities
@@ -176,7 +200,7 @@ body {
 /* Apple polish (30/11/2026): the iOS section header - 13px muted, no
    tracking - instead of the gold travel-log eyebrow. */
 .ot-kicker {
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 18px;
   font-weight: 500;
   color: var(--text-muted);
@@ -316,21 +340,21 @@ h1 {
 .ot-title {
   /* Apple polish (30/11/2026): a large title on every screen, a step under
      .ot-h1 so the header rows that carry buttons beside it still fit. */
-  font-size: 30px;
+  font-size: 1.875rem;
   line-height: 1.15;
   font-weight: 700;
   letter-spacing: 0;
   color: var(--text);
 }
 .ot-h1 {
-  font-size: 34px;
+  font-size: 2.125rem;
   line-height: 1.15;
   font-weight: 700;
   letter-spacing: 0;
   color: var(--text);
 }
 @media (max-width: 374px) {
-  .ot-h1 { font-size: 32px; }
+  .ot-h1 { font-size: 2rem; }
 }
 
 /* Redesign surfaces. Plain CSS like .ot-card, so they hold whatever utilities
@@ -464,13 +488,13 @@ body[data-chat] main {
 
 /* Type roles. Large title is .ot-h1 (36, Rubik 600); these sit around it. */
 .ot-eyebrow {
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 18px;
   font-weight: 500;
   color: var(--text-muted);
 }
 .ot-section {
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 18px;
   font-weight: 500;
   color: var(--text-muted);
@@ -478,7 +502,7 @@ body[data-chat] main {
   margin-bottom: 7px;
 }
 .ot-title2 {
-  font-size: 20px;
+  font-size: 1.25rem;
   line-height: 1.3;
   font-weight: 600;
   color: var(--text);
@@ -551,7 +575,7 @@ body[data-chat] main {
   border-radius: 11px;
   background: var(--coral);
   color: var(--coral-contrast);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -596,7 +620,8 @@ body[data-chat] main {
 
 /* The iOS weather widget (Today): a sky gradient under white text. */
 .ot-sky {
-  background: linear-gradient(170deg, #4a90d9, #2f6db5);
+  /* #2a66b8: white small text 5.7:1 (it was #4a90d9, 3.3:1) */
+  background: linear-gradient(170deg, #2a66b8, #2f6db5);
 }
 :root[data-theme="dark"] .ot-sky {
   background: linear-gradient(170deg, #1e4e86, #12345c);

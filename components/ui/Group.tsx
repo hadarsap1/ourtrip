@@ -71,10 +71,10 @@ export function GroupRow({
         </span>
       )}
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[17px] leading-snug text-ink">{label}</span>
-        {sub && <span className="block truncate text-[13px] leading-snug text-muted">{sub}</span>}
+        <span className="block truncate text-[1.0625rem] leading-snug text-ink">{label}</span>
+        {sub && <span className="block truncate text-[0.8125rem] leading-snug text-muted">{sub}</span>}
       </span>
-      {value != null && value !== "" && <span className="min-w-0 max-w-[45%] shrink-0 truncate text-[15px] text-muted tabular-nums">{value}</span>}
+      {value != null && value !== "" && <span className="min-w-0 max-w-[45%] shrink-0 truncate text-[0.9375rem] text-muted tabular-nums">{value}</span>}
       {badge != null && badge > 0 && (
         <span className="ot-badge shrink-0" role="status">
           {badge > 99 ? "99+" : badge}

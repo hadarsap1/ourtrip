@@ -10,15 +10,15 @@ export type FabAction = { key: string; label: string; icon: ReactNode; onSelect:
  * Capture button. Opens a panel of up to four actions, so any capture is two
  * taps from anywhere. Escape or the scrim closes it.
  *
- * It sits IN the bottom bar (UI pass 15/11/2026), in the slot BottomNav keeps
- * for it. It used to float 56px above the bar, centred: over the map's "ימים"
+ * It sits in the slot BottomNav keeps for it (UI pass 15/11/2026): since the
+ * Apple review (30/11/2026) a glass circle beside the tab bar, not a cell of it. It used to float 56px above the bar, centred: over the map's "ימים"
  * tab, the label of "העלאת מסמך", the itinerary's "כאן" marker - whatever
  * was at the bottom of a screen until it was scrolled. In the bar it covers
  * nothing, so no screen needs room for it or a rule to hide it.
  */
 export const NAV_CAPTURE_SLOT_ID = "nav-capture-slot";
 const SLOT_CLASS =
-  "ot-press relative mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green text-on-green shadow-[0_6px_16px_rgba(47,107,58,0.35)]";
+  "ot-press relative flex h-14 w-14 items-center justify-center rounded-full bg-green text-on-green shadow-[0_6px_16px_rgba(47,107,58,0.35)]";
 // only where there is no bottom bar to sit in (it is hidden from lg up, where the side rail takes over)
 const FLOATING_CLASS =
   "fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] start-1/2 z-50 flex h-14 w-14 translate-x-1/2 items-center justify-center rounded-full bg-sea text-on-sea shadow-[var(--e2)] lg:hidden";

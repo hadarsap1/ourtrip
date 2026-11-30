@@ -626,7 +626,7 @@ export function DocumentsScreen() {
         <button
           type="button"
           onClick={() => setTagFilter(null)}
-          className={`ot-press min-h-[44px] shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold ${
+          className={`ot-press min-h-[44px] shrink-0 rounded-full px-3.5 py-1.5 text-[0.8125rem] font-semibold ${
             tagFilter === null
               ? "bg-green text-on-green"
               : "bg-surface text-ink shadow-soft"
@@ -641,7 +641,7 @@ export function DocumentsScreen() {
               key={tag}
               type="button"
               onClick={() => setTagFilter(tagFilter === tag ? null : tag)}
-              className={`ot-press min-h-[44px] shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold ${
+              className={`ot-press min-h-[44px] shrink-0 rounded-full px-3.5 py-1.5 text-[0.8125rem] font-semibold ${
                 tagFilter === tag
                   ? "bg-green text-on-green"
                   : "bg-surface text-ink shadow-soft"
@@ -709,13 +709,13 @@ export function DocumentsScreen() {
                     <TagIcon strokeWidth={2.1} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[17px] text-ink">{doc.title}</span>
+                    <span className="block truncate text-[1.0625rem] text-ink">{doc.title}</span>
                     {openingId === doc.id && (
                       <span className="block text-xs font-semibold text-sea" role="status">
                         {s.opening}
                       </span>
                     )}
-                    <span className={`block truncate text-[13px] ${expires ? "font-semibold text-sun-deep" : "text-ink-soft"}`}>
+                    <span className={`block truncate text-[0.8125rem] ${expires ? "font-semibold text-sun-deep" : "text-ink-soft"}`}>
                       {s.tags[doc.tag] ?? doc.tag}
                       {doc.expires_at && (
                         <span
@@ -760,7 +760,7 @@ export function DocumentsScreen() {
         <button
           type="button"
           onClick={() => setForm({ doc: null })}
-          className="ot-press w-full rounded-[14px] bg-sea py-3 text-[15px] font-semibold text-on-sea"
+          className="ot-press w-full rounded-[14px] bg-sea py-3 text-[0.9375rem] font-semibold text-on-sea"
 
         >
           {s.upload}
@@ -979,7 +979,7 @@ function VaultStatusCard({
           {status.ready ? <CheckIcon className="h-6 w-6" strokeWidth={2.4} /> : <WarningIcon className="h-6 w-6" strokeWidth={2.2} />}
         </span>
         <div className="min-w-0">
-          <h2 className="text-[20px] font-semibold text-ink">
+          <h2 className="text-[1.25rem] font-semibold text-ink">
             {status.ready ? s.statusReadyTitle : s.statusTodoTitle}
           </h2>
           <p className="text-sm text-ink-soft">{status.ready ? s.statusReadyBody : s.statusTodoBody}</p>

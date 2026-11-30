@@ -93,7 +93,7 @@ export function AudioPlayer({
           className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
         />
       </div>
-      <span className="shrink-0 text-[13px] font-medium tabular-nums text-muted" dir="ltr">
+      <span className="shrink-0 text-[0.8125rem] font-medium tabular-nums text-muted" dir="ltr">
         {now > 0 ? `${clock(now)} / ${clock(total)}` : clock(total)}
       </span>
     </div>

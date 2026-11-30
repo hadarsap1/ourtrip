@@ -367,7 +367,7 @@ export function MessagesScreen() {
                 setReplyTo(isReply ? (messages.find((m) => m.id === message.reply_to) ?? null) : message);
                 inputRef.current?.focus();
               }}
-              className="ms-auto flex min-h-10 items-center px-1 text-[15px] font-bold text-green underline underline-offset-2"
+              className="ms-auto flex min-h-10 items-center px-1 text-[0.9375rem] font-bold text-green underline underline-offset-2"
             >
               {strings.wall.reply}
             </button>

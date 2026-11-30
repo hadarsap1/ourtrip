@@ -118,7 +118,7 @@ export function CountdownHome({ trip }: { trip: Trip }) {
           {trip.name}
         </p>
         {/* the screen's one heading: before departure this is the home page */}
-        <h1 className="mt-1 text-[32px] font-extrabold leading-none">
+        <h1 className="mt-1 text-[2rem] font-extrabold leading-none">
           {left == null
             ? r.noDate
             : left === 0

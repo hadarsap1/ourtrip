@@ -105,7 +105,7 @@ export function LegSection({
                 {stretch.countryCode}
               </span>
             )}
-            <span className="truncate text-[17px] font-semibold text-ink">
+            <span className="truncate text-[1.0625rem] font-semibold text-ink">
               {label}
             </span>
             {phase === "current" && (
@@ -120,7 +120,7 @@ export function LegSection({
             )}
           </span>
           <span className="flex shrink-0 items-center gap-1.5 text-ink-soft">
-            <span className="text-[13px] font-medium tabular-nums" dir="ltr">
+            <span className="text-[0.8125rem] font-medium tabular-nums" dir="ltr">
               {formatShortDate(stretch.from)}
               {stretch.to !== stretch.from && ` - ${formatShortDate(stretch.to)}`}
             </span>

@@ -126,7 +126,7 @@ export function QuickExpenseSheet({ open, onClose, onDone }: { open: boolean; on
   return (
     <Sheet open={open} onClose={onClose} title={strings.capture.expenseTitle}>
       <div className="space-y-4">
-        <p aria-live="polite" className="text-center text-[40px] font-extrabold leading-[48px] tabular-nums text-ink">
+        <p aria-live="polite" className="text-center text-[2.5rem] font-extrabold leading-[48px] tabular-nums text-ink">
           <bdi>
             {amount || "0"} {currency}
           </bdi>

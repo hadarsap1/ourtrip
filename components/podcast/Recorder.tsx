@@ -412,7 +412,7 @@ export function Recorder({
 
   return (
     <div className="flex flex-col items-center gap-3 text-center">
-      <p className="text-[40px] font-extrabold leading-none tabular-nums text-ink" aria-live="off" dir="ltr">
+      <p className="text-[2.5rem] font-extrabold leading-none tabular-nums text-ink" aria-live="off" dir="ltr">
         {formatClock(seconds)}
       </p>
       <div className="h-2 w-full overflow-hidden rounded-full bg-sv-line" aria-hidden="true">

@@ -166,7 +166,7 @@ export function BudgetInsights({
           <section className={card}>
             <p className="ot-kicker">{t.paidTitle.replace("{scope}", scope === null ? t.wholeTrip : countryName(scope))}</p>
             {changes > 0 && <p className="text-xs font-semibold text-sea-deep">{t.filterActive.replace("{changes}", changesText(changes))}</p>}
-            <p className="mt-1 text-[26px] font-extrabold leading-8 tabular-nums text-ink">
+            <p className="mt-1 text-[1.625rem] font-extrabold leading-8 tabular-nums text-ink">
               <bdi>{ils(ins.total)}</bdi>
             </p>
             <dl className="mt-2.5 grid grid-cols-3 gap-2 border-t border-hairline pt-2.5">

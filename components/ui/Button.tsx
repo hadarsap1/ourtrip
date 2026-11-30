@@ -33,7 +33,8 @@ export function Button({
   const look = offline
     ? "border border-dashed border-line bg-paper-deep text-ink-soft"
     : disabled
-      ? "bg-paper-deep text-ink-soft opacity-70"
+      ? // no opacity: it took the label to 2.5:1; ink-soft on paper-deep holds 5.1:1
+        "bg-paper-deep text-ink-soft"
       : VARIANT[variant];
   return (
     <button

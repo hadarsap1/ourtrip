@@ -82,7 +82,7 @@ function Tile({
   }[tone];
   return (
     <div className={`h-full rounded-[22px] px-4 pt-3 pb-3.5 shadow-soft ${look}`}>
-      <p className="flex items-center gap-1.5 text-[13px] font-semibold [&>svg]:h-4 [&>svg]:w-4">
+      <p className="flex items-center gap-1.5 text-[0.8125rem] font-semibold [&>svg]:h-4 [&>svg]:w-4">
         {icon}
         {label}
       </p>
@@ -323,7 +323,7 @@ export function TodayScreen() {
           subtitle={
             // with a day, the place leads the hero card below instead
             data?.day ? undefined : (
-              <span className="flex items-center gap-1.5 text-[17px] font-medium text-ink">
+              <span className="flex items-center gap-1.5 text-[1.0625rem] font-medium text-ink">
                 <PinIcon className="h-[20px] w-[20px] shrink-0 text-green" strokeWidth={2} />
                 <bdi className="truncate">{place}</bdi>
               </span>
@@ -400,22 +400,22 @@ export function TodayScreen() {
                   the postcard sage (deep in both themes). First on the phone. */}
               <section className="ot-band relative overflow-hidden rounded-[26px] px-5 pt-4 pb-4 shadow-[var(--shadow-hero)] max-lg:-order-1">
                 <span aria-hidden="true" className="pointer-events-none absolute -end-10 -top-12 h-40 w-40 rounded-full bg-white/10" />
-                <p className="relative text-[13px] font-medium text-white/80">
+                <p className="relative text-[0.8125rem] font-medium text-white/80">
                   {position
                     ? strings.today.dayOf.replace("{n}", String(position.day)).replace("{total}", String(position.total))
                     : dayLine}
                 </p>
-                <p className="relative mt-0.5 flex items-center gap-1.5 text-[26px] font-semibold leading-tight">
+                <p className="relative mt-0.5 flex items-center gap-1.5 text-[1.625rem] font-semibold leading-tight">
                   <PinIcon className="h-[22px] w-[22px] shrink-0 text-white/90" strokeWidth={2} />
                   <bdi className="min-w-0 truncate">{place}</bdi>
                 </p>
-                <div className="relative mt-3 flex items-baseline justify-between gap-3 text-[15px] text-white/90">
+                <div className="relative mt-3 flex items-baseline justify-between gap-3 text-[0.9375rem] text-white/90">
                   <span>
-                    {strings.todayV2.localTime} <bdi className="text-[17px] font-semibold tabular-nums text-white">{hhmm(now)}</bdi>
+                    {strings.todayV2.localTime} <bdi className="text-[1.0625rem] font-semibold tabular-nums text-white">{hhmm(now)}</bdi>
                   </span>
                   {home && (
                     <span>
-                      {strings.todayV2.israelTime} <bdi className="text-[17px] font-semibold tabular-nums text-white">{home}</bdi>
+                      {strings.todayV2.israelTime} <bdi className="text-[1.0625rem] font-semibold tabular-nums text-white">{home}</bdi>
                     </span>
                   )}
                 </div>
@@ -457,10 +457,10 @@ export function TodayScreen() {
                           <TicketIcon strokeWidth={2.1} />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p dir="auto" className="truncate text-[17px] text-ink">
+                          <p dir="auto" className="truncate text-[1.0625rem] text-ink">
                             {b.title}
                           </p>
-                          <p className="truncate text-[13px] text-muted">
+                          <p className="truncate text-[0.8125rem] text-muted">
                             {b.time && <bdi className="font-semibold tabular-nums text-green">{formatTime(b.time)}</bdi>}
                             {b.time && (b.place || b.code) && " · "}
                             {b.place}
@@ -473,7 +473,7 @@ export function TodayScreen() {
                             href={navigationUrl(b.lat, b.lng)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="ot-press inline-flex min-h-9 shrink-0 items-center rounded-full bg-green-soft px-3.5 text-[15px] font-semibold text-green"
+                            className="ot-press inline-flex min-h-9 shrink-0 items-center rounded-full bg-green-soft px-3.5 text-[0.9375rem] font-semibold text-green"
                           >
                             {strings.todayV2.navigate}
                           </a>
@@ -498,7 +498,7 @@ export function TodayScreen() {
                   {weather && (
                     <Tile label={strings.today.tileWeather} tone="sky" icon={<SunIcon />}>
                       <p className="flex items-center gap-2">
-                        <span className="text-[34px] font-semibold leading-tight tracking-tight tabular-nums text-ink" dir="ltr">
+                        <span className="text-[2.125rem] font-semibold leading-tight tracking-tight tabular-nums text-ink" dir="ltr">
                           {weather.tempMin}-{weather.tempMax}°
                         </span>
                         <WeatherIcon code={weather.weatherCode} className="h-[22px] w-[22px] shrink-0 text-sun-deep" />
@@ -517,7 +517,7 @@ export function TodayScreen() {
                   {dashboard && (
                     <div className={weather ? "" : "col-span-2"}>
                       <Tile label={strings.today.tileSpentToday} tone="brand" icon={<BudgetIcon />}>
-                        <p className="text-[34px] font-semibold leading-tight tracking-tight tabular-nums text-ink">
+                        <p className="text-[2.125rem] font-semibold leading-tight tracking-tight tabular-nums text-ink">
                           <bdi>{formatMoney(Math.round(dashboard.spentToday), "ILS")}</bdi>
                         </p>
                         {Math.round(dashboard.spentToday) === 0 && (
@@ -534,9 +534,9 @@ export function TodayScreen() {
                   <BedIcon strokeWidth={2.1} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[13px] font-medium text-muted">{strings.today.tileTonight}</p>
+                  <p className="text-[0.8125rem] font-medium text-muted">{strings.today.tileTonight}</p>
                   {lodging ? (
-                    <p dir="auto" className="truncate text-[17px] font-semibold text-ink">
+                    <p dir="auto" className="truncate text-[1.0625rem] font-semibold text-ink">
                       {lodging.title}
                     </p>
                   ) : (
@@ -559,7 +559,7 @@ export function TodayScreen() {
                     <h2 className="ot-title2">
                       {strings.today.photosToday.replace("{n}", String(dashboard.photos.length))}
                     </h2>
-                    <Link href="/photos" className="text-[15px] font-medium text-green">
+                    <Link href="/photos" className="text-[0.9375rem] font-medium text-green">
                       {strings.today.seeAll}
                     </Link>
                   </div>

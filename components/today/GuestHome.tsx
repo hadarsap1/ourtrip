@@ -193,7 +193,7 @@ export function GuestHome({
             href="/friends"
             className="ot-press flex min-h-16 items-center justify-between gap-3 rounded-[20px] bg-green px-4 py-3 text-on-green shadow-soft"
           >
-            <span className="min-w-0 truncate text-[17px] font-semibold">
+            <span className="min-w-0 truncate text-[1.0625rem] font-semibold">
               {strings.friends.guestHomeCta.replace("{name}", c.kid_name)}
             </span>
             {c.unread > 0 && (
@@ -218,7 +218,7 @@ export function GuestHome({
                       <span className={`ot-tile ${tone}`}>
                         <Icon strokeWidth={2.1} />
                       </span>
-                      <span className="min-w-0 flex-1 truncate text-[17px] text-ink">{f.label}</span>
+                      <span className="min-w-0 flex-1 truncate text-[1.0625rem] text-ink">{f.label}</span>
                       <ChevronForwardIcon className="h-4 w-4 shrink-0 text-ink-faint" />
                     </Link>
                   </li>
@@ -240,15 +240,15 @@ export function GuestHome({
                 <img src={loaded.photoUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
               )}
               <div className="ot-scrim absolute inset-x-0 bottom-0 px-5 pb-[18px] pt-[70px]">
-                <p className="text-[13px] font-medium text-white/80">
+                <p className="text-[0.8125rem] font-medium text-white/80">
                   {[author ? g.by.replace("{name}", author) : null, story.place_label, formatDate(story.entry_date)]
                     .filter(Boolean)
                     .join(" · ")}
                 </p>
-                <h2 className="mb-1 mt-1 line-clamp-2 text-[24px] font-semibold leading-[1.2] text-white">
+                <h2 className="mb-1 mt-1 line-clamp-2 text-[1.5rem] font-semibold leading-[1.2] text-white">
                   {story.title || g.latestNoTitle}
                 </h2>
-                {story.body && <p className="line-clamp-2 text-[15px] leading-snug text-white/90">{story.body}</p>}
+                {story.body && <p className="line-clamp-2 text-[0.9375rem] leading-snug text-white/90">{story.body}</p>}
               </div>
             </Link>
             {/* the heart stays on the card, above the link (it is not part of it) */}
@@ -273,8 +273,8 @@ export function GuestHome({
             {/* eslint-disable-next-line @next/next/no-img-element -- static brand illustration */}
             <img src="/sovev/scene.webp" alt="" className="aspect-[2/1] w-full object-cover" />
             <div className="px-5 py-4">
-              <p className="ot-title2 text-[22px]!">{g.emptyTitle}</p>
-              <p className="mt-1 text-[15px] text-muted">{g.emptyBody}</p>
+              <p className="ot-title2 text-[1.375rem]!">{g.emptyTitle}</p>
+              <p className="mt-1 text-[0.9375rem] text-muted">{g.emptyBody}</p>
             </div>
           </div>
         ) : null}
@@ -303,7 +303,7 @@ export function GuestHome({
           <section className="flex flex-col gap-2.5">
             <div className="flex items-baseline justify-between gap-2">
               <h2 className="ot-title2">{g.photosTitle}</h2>
-              <Link href="/photos" className="inline-flex min-h-8 items-center text-[15px] font-medium text-green">
+              <Link href="/photos" className="inline-flex min-h-8 items-center text-[0.9375rem] font-medium text-green">
                 {g.photosAll}
               </Link>
             </div>
@@ -324,7 +324,7 @@ export function GuestHome({
         {/* the quiet row: the jar and "whose parents are you" */}
         {quote ? (
           <Link href="/jar" className="ot-press block rounded-[20px] bg-surface px-4 py-3.5 shadow-soft">
-            <p className="text-[13px] font-medium text-muted">{g.quoteTitle}</p>
+            <p className="text-[0.8125rem] font-medium text-muted">{g.quoteTitle}</p>
             <p className="mt-1 line-clamp-3 text-lg font-medium leading-snug text-ink">״{quote.quote}״</p>
             {speakers.length > 0 && <p className="mt-1 text-sm font-medium text-muted">{speakers.join(", ")}</p>}
           </Link>
@@ -333,7 +333,7 @@ export function GuestHome({
             // the jar has no tab for guests: without a quote this is the way in
             <Link
               href="/jar"
-              className="flex min-h-11 items-center justify-between gap-2 px-1 text-[15px] font-medium text-muted"
+              className="flex min-h-11 items-center justify-between gap-2 px-1 text-[0.9375rem] font-medium text-muted"
             >
               <span>{g.jarTile}</span>
               <span className="shrink-0 font-medium text-green">{g.jarOpen}</span>

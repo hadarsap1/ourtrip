@@ -766,14 +766,14 @@ export function BudgetScreen() {
       {/* recent expenses */}
       <section ref={listRef} className="scroll-mt-3">
         <header className="flex min-h-[44px] items-end justify-between gap-2 px-4 pb-1.5">
-          <h2 className="min-w-0 truncate text-[13px] font-medium text-muted">
+          <h2 className="min-w-0 truncate text-[0.8125rem] font-medium text-muted">
             {filtered ? `${filtered.label_he} · ${strings.budget.categoryExpensesCount.replace("{n}", String(listed.length))}` : strings.budget.recentExpenses}
           </h2>
           {filtered && (
             <button
               type="button"
               onClick={() => setFilterId(null)}
-              className="min-h-[44px] shrink-0 rounded-full px-1 text-[15px] font-medium text-green"
+              className="min-h-[44px] shrink-0 rounded-full px-1 text-[0.9375rem] font-medium text-green"
             >
               {strings.budget.showAllExpenses}
             </button>
@@ -798,10 +798,10 @@ export function BudgetScreen() {
                     <look.Icon strokeWidth={2.1} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[17px] text-ink">
+                    <span className="block truncate text-[1.0625rem] text-ink">
                       {expense.description || categoryLabel(expense.category_id)}
                     </span>
-                    <span className="flex items-center gap-1 text-[13px] text-ink-soft">
+                    <span className="flex items-center gap-1 text-[0.8125rem] text-ink-soft">
                       {categoryLabel(expense.category_id)} ·{" "}
                       <span dir="ltr">{formatShortDate(expense.spent_on)}</span>
                       {expense.booking_id && (
@@ -821,11 +821,11 @@ export function BudgetScreen() {
                       the ₪ line and the foreign line started at different
                       points on every row */}
                   <span className="shrink-0 text-end tabular-nums">
-                    <span className="block text-[17px] font-semibold text-ink">
+                    <span className="block text-[1.0625rem] font-semibold text-ink">
                       <bdi>{formatMoney(expense.amount_ils, "ILS")}</bdi>
                     </span>
                     {expense.currency !== "ILS" && (
-                      <span className="block text-[13px] text-ink-soft">
+                      <span className="block text-[0.8125rem] text-ink-soft">
                         <bdi>{formatMoney(expense.amount, expense.currency)}</bdi>
                       </span>
                     )}
@@ -865,7 +865,7 @@ export function BudgetScreen() {
         <button
           type="button"
           onClick={() => setExpenseForm({ expense: null })}
-          className="ot-press rounded-[14px] bg-sea py-3 text-[15px] font-semibold text-on-sea"
+          className="ot-press rounded-[14px] bg-sea py-3 text-[0.9375rem] font-semibold text-on-sea"
         >
           {strings.budget.addExpense}
         </button>
@@ -873,7 +873,7 @@ export function BudgetScreen() {
           type="button"
           onClick={() => setQuickLines(true)}
           disabled={pickable.length === 0}
-          className="ot-press rounded-[14px] bg-green-soft py-3 text-[15px] font-semibold text-green disabled:opacity-50"
+          className="ot-press rounded-[14px] bg-green-soft py-3 text-[0.9375rem] font-semibold text-green disabled:opacity-50"
         >
           {strings.budget.quickLines}
         </button>

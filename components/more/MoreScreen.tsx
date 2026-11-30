@@ -336,8 +336,8 @@ export function MoreScreen() {
           <span className="ot-tile bg-green">
             <FlaskIcon strokeWidth={2.1} />
           </span>
-          <span className="min-w-0 flex-1 text-[15px] text-muted">{strings.more.previewHint}</span>
-          <span className="shrink-0 rounded-full bg-green-soft px-3.5 py-1.5 text-[15px] font-bold text-green">
+          <span className="min-w-0 flex-1 text-[0.9375rem] text-muted">{strings.more.previewHint}</span>
+          <span className="shrink-0 rounded-full bg-green-soft px-3.5 py-1.5 text-[0.9375rem] font-bold text-green">
             {strings.more.previewCta}
           </span>
         </Link>
@@ -357,11 +357,11 @@ export function MoreScreen() {
           {strings.emergency.sos}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[17px] font-extrabold">
+          <span className="block truncate text-[1.0625rem] font-extrabold">
             {strings.more.menuEmergency}
             {counts?.countryCode && ` · ${countryName(counts.countryCode)}`}
           </span>
-          <span className="block text-[13px] font-medium">{strings.more.emergencyMeta}</span>
+          <span className="block text-[0.8125rem] font-medium">{strings.more.emergencyMeta}</span>
         </span>
         <ChevronForwardIcon className="h-4 w-4 shrink-0" />
       </Link>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
 import { strings } from "@/lib/strings";
 
 // Mobile-first bottom sheet used by all Sprint 2 forms and pickers.
@@ -22,6 +22,24 @@ const FOCUSABLE =
 // last of them is gone.
 const stack: symbol[] = [];
 
+/** Drag down past this share of the sheet's height, or flick, to close it. */
+const DISMISS_SHARE = 0.25;
+const DISMISS_VELOCITY = 0.5; // px/ms
+
+/** Whether a downward drag that ended here closes the sheet. Pure for tests. */
+export function shouldDismiss(dragged: number, height: number, velocity: number): boolean {
+  if (dragged <= 0) return false;
+  return velocity > DISMISS_VELOCITY || dragged > height * DISMISS_SHARE;
+}
+
+/**
+ * The element that actually scrolls behind a sheet. The body never scrolls
+ * (app/layout.tsx): <main> does, so that is what has to be frozen.
+ */
+function scroller(): HTMLElement {
+  return document.querySelector("main") ?? document.body;
+}
+
 export function Sheet({
   open,
   onClose,
@@ -35,6 +53,35 @@ export function Sheet({
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  // Swipe to dismiss (Apple review 30/11/2026, HIG Sheets: "Support swiping
+  // to dismiss a sheet"). The grabber and the title row are the handle, so a
+  // drag inside a long form still scrolls the form.
+  const [dragY, setDragY] = useState(0);
+  const drag = useRef<{ startY: number; lastY: number; lastT: number; v: number } | null>(null);
+
+  function onHandleDown(e: PointerEvent<HTMLDivElement>) {
+    // the close button keeps its own tap
+    if ((e.target as Element).closest("button")) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { startY: e.clientY, lastY: e.clientY, lastT: e.timeStamp, v: 0 };
+  }
+  function onHandleMove(e: PointerEvent<HTMLDivElement>) {
+    const d = drag.current;
+    if (!d) return;
+    const dt = e.timeStamp - d.lastT || 1;
+    d.v = (e.clientY - d.lastY) / dt;
+    d.lastY = e.clientY;
+    d.lastT = e.timeStamp;
+    setDragY(Math.max(0, e.clientY - d.startY));
+  }
+  function onHandleUp() {
+    const d = drag.current;
+    drag.current = null;
+    if (!d) return;
+    const height = dialogRef.current?.offsetHeight ?? 0;
+    if (shouldDismiss(dragY, height, d.v)) onCloseRef.current();
+    setDragY(0);
+  }
 
   // onClose is read from a ref so the key/scroll effect below does not tear
   // down and re-run every time the parent re-renders with a new closure.
@@ -89,17 +136,19 @@ export function Sheet({
     }
 
     // Scroll lock. The sheet has its own overflow-y, so only the page behind
-    // is frozen; the scroll position is restored on close because setting
-    // overflow:hidden on <body> otherwise jumps a long page back to the top.
-    const previousOverflow = stack.length === 1 ? document.body.style.overflow : null;
-    document.body.style.overflow = "hidden";
+    // is frozen. That page is <main>, not <body>: the body is one screen tall
+    // and never scrolls, so locking it froze nothing (Apple review 30/11/2026).
+    // Setting overflow on <main> keeps its scrollTop, so a long page stays put.
+    const behind = scroller();
+    const previousOverflow = stack.length === 1 ? behind.style.overflow : null;
+    behind.style.overflow = "hidden";
     document.addEventListener("keydown", onKeyDown, true);
 
     return () => {
       document.removeEventListener("keydown", onKeyDown, true);
       const at = stack.indexOf(id);
       if (at !== -1) stack.splice(at, 1);
-      if (stack.length === 0) document.body.style.overflow = previousOverflow ?? "";
+      if (stack.length === 0) behind.style.overflow = previousOverflow ?? "";
       opener?.focus?.();
     };
   }, [open]);
@@ -120,11 +169,22 @@ export function Sheet({
         aria-labelledby={titleId}
         // iOS sheet (Apple polish 30/11/2026): 28px top corners, a grabber,
         // slides up on a spring
-        className="ot-sheet-in absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-[28px] bg-surface px-4 pt-2 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl"
+        // overscroll-contain: a flick past the end of the sheet no longer
+        // carries on into the page behind it
+        className={`ot-sheet-in absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-[28px] bg-surface px-4 pt-2 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl ${dragY === 0 ? "motion-safe:transition-transform motion-safe:duration-[250ms]" : ""}`}
+        // translate, not transform: the slide-in animation owns transform
+        style={dragY > 0 ? { translate: `0 ${dragY}px` } : undefined}
       >
+        <div
+          className="-mx-4 -mt-2 touch-none px-4 pt-2"
+          onPointerDown={onHandleDown}
+          onPointerMove={onHandleMove}
+          onPointerUp={onHandleUp}
+          onPointerCancel={onHandleUp}
+        >
         <div aria-hidden="true" className="mx-auto mb-1.5 h-[5px] w-9 rounded-full bg-track" />
         <div className="mb-4 flex items-center justify-between">
-          <h2 id={titleId} className="text-[19px] font-semibold">
+          <h2 id={titleId} className="text-[1.1875rem] font-semibold">
             {title}
           </h2>
           <button
@@ -153,6 +213,7 @@ export function Sheet({
             </svg>
             </span>
           </button>
+        </div>
         </div>
         {children}
       </div>
