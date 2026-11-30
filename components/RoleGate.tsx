@@ -11,6 +11,7 @@ import { useMember } from "@/lib/useMember";
 const OWNER_ONLY = [
   "/budget", "/documents", "/checklists", "/kids", "/guests", "/notifications",
   "/ready", "/visas", "/options", "/recommend", "/memory-book",
+  "/learning",
 ];
 // /pocket is not here: the kids' bar gets a "דמי כיס" tab when the pocketMoney
 // flag is on, and the screen shows a kid their own row (pocket RLS). Listed, it

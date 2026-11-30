@@ -3596,7 +3596,27 @@ itself is unchanged (online only, as 00110).
 | `push-send` v28 deployed (`verify_jwt = false` as before) | ✅ a `friend-messages` call through `pg_net` with the cron secret: 200 `{"ok":true,"sent":"quiet"}` (family's quiet hours at the time) |
 | `backup-weekly` not redeployed | ❌ its table list now names the two new tables; until redeployed the weekly backup skips them (both hold only settings and push marks) |
 
-## Apple polish (30/11/2026, decision 81)
+## Kids' math practice (30/11/2026, migrations 00113, 00114)
+
+Schema `kids_progress` (not exposed by the API): RLS on, no policies, no grants
+to anon or authenticated. `kids_push` - security definer, anon only, refuses
+without the family code (SHA-256 compared), caps payload size and values.
+`kids_learning_report()` - security definer, authenticated only, raises unless
+`current_member_role()` is `owner`. `/learning` is in `RoleGate`'s owner list
+(not the boundary). Offline: the page shows the last copy on the device and
+says so; the games work offline on their own. The weekly backup does not cover
+`kids_progress` (the tablets hold the source data).
+
+| Check | Result |
+|---|---|
+| Anon writes with the code; wrong code refused; anon reads nothing | ✅ probe 113, local Postgres |
+| Kid, guest, revoked guest and outsider cannot read the report | ✅ probe 113 |
+| Owner reads the report but not the tables | ✅ probe 113 |
+| Open link function removed | ✅ probe 113 |
+| Full RLS suite (778 PASS, 0 FAIL) | ✅ local |
+| 00113 applied to production | ✅ 30/11/2026 (Supabase migration `kids_learning`): report executable by authenticated only, `kids_push` by anon only |
+
+## Apple polish (30/11/2026, decision 82)
 
 Visual only: CSS classes, component markup and two new presentational components (`components/ui/Group.tsx`, the compact title bar in `PageHeader`). No query, policy, migration or role check changed; every screen still reads through the same data functions and RLS.
 

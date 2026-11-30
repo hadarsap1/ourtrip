@@ -236,6 +236,13 @@ export function MoreScreen() {
         : null,
     },
     {
+      href: "/learning",
+      tone: "bg-cat-activity",
+      label: strings.learning.menu,
+      Icon: BulbIcon,
+      state: null,
+    },
+    {
       href: "/friends",
       tone: "bg-cat-shop",
       label: strings.friends.title,
