@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Toast } from "@/components/Toast";
+import { ChecklistIcon, ChevronForwardIcon } from "@/components/icons";
 import { getActiveTrip, listMembers } from "@/lib/data/trip";
 import {
   addChecklistItem,
@@ -304,7 +305,7 @@ export function ChecklistsScreen() {
       <h1 className="ot-title">{strings.checklists.title}</h1>
 
       <section>
-        <h2 className="ot-kicker mb-2">
+        <h2 className="ot-section">
           {strings.checklists.lists}
         </h2>
         {regularLists.length === 0 ? (
@@ -312,7 +313,7 @@ export function ChecklistsScreen() {
             {strings.checklists.empty}
           </p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="ot-group">
             {regularLists.map((list) => {
               const listItems = itemsOf(list.id);
               const checkedCount = listItems.filter((i) => i.checked).length;
@@ -321,12 +322,16 @@ export function ChecklistsScreen() {
                   <button
                     type="button"
                     onClick={() => setOpenListId(list.id)}
-                    className="flex w-full items-center justify-between gap-2 rounded-2xl bg-surface px-4 py-3 text-start shadow-sm shadow-soft ot-press"
+                    className="ot-row min-h-[56px]"
                   >
-                    <span className="font-semibold text-ink">{list.title}</span>
-                    <span className="text-sm font-semibold text-ink-soft" dir="ltr">
+                    <span className={`ot-tile ${listItems.length > 0 && checkedCount === listItems.length ? "bg-success" : "bg-cat-transport"}`}>
+                      <ChecklistIcon strokeWidth={2.1} />
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-[17px] text-ink">{list.title}</span>
+                    <span className="shrink-0 text-[15px] tabular-nums text-muted" dir="ltr">
                       {checkedCount}/{listItems.length}
                     </span>
+                    <ChevronForwardIcon className="h-4 w-4 shrink-0 text-ink-faint" />
                   </button>
                 </li>
               );
@@ -336,23 +341,23 @@ export function ChecklistsScreen() {
       </section>
 
       <section>
-        <h2 className="ot-kicker mb-2">
+        <h2 className="ot-section">
           {strings.checklists.templates}
         </h2>
         {templates.length === 0 ? (
           <p className="text-sm text-ink-soft">{strings.checklists.emptyTemplates}</p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="ot-group" style={{ "--row-inset": "16px" } as React.CSSProperties}>
             {templates.map((template) => (
               <li
                 key={template.id}
-                className="rounded-2xl bg-surface px-4 py-3 shadow-sm shadow-soft"
+                className="px-4 py-2.5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => setOpenListId(template.id)}
-                    className="min-w-0 flex-1 text-start font-semibold text-ink"
+                    className="min-w-0 flex-1 text-start text-[17px] text-ink"
                   >
                     {template.title}
                     <span className="ms-2 text-xs font-normal text-ink-soft" dir="ltr">
@@ -367,7 +372,7 @@ export function ChecklistsScreen() {
                         strings.checklists.listCreated
                       )
                     }
-                    className="shrink-0 rounded-lg bg-sea-tint px-2.5 py-1.5 text-xs font-semibold text-sea hover:bg-sea-tint"
+                    className="ot-press shrink-0 rounded-full bg-green-soft px-3.5 py-1.5 text-[13px] font-semibold text-green"
                   >
                     {strings.checklists.useTemplate}
                   </button>

@@ -205,7 +205,7 @@ export function RecommendScreen() {
             type="button"
             onClick={() => setCats(new Set())}
             className={`min-h-[44px] rounded-full px-3 py-1.5 text-sm font-semibold ${
-              cats.size === 0 ? "bg-sea text-on-sea" : "bg-surface text-ink-soft shadow-sm"
+              cats.size === 0 ? "bg-green text-on-green" : "bg-surface text-ink shadow-soft"
             }`}
           >
             {s.filterAll}
@@ -217,7 +217,7 @@ export function RecommendScreen() {
               onClick={() => toggleCat(cat)}
               aria-pressed={cats.has(cat)}
               className={`min-h-[44px] rounded-full px-3 py-1.5 text-sm font-semibold ${
-                cats.has(cat) ? "bg-sea text-on-sea" : "bg-surface text-ink-soft shadow-sm"
+                cats.has(cat) ? "bg-green text-on-green" : "bg-surface text-ink shadow-soft"
               }`}
             >
               <RecommendCategoryIcon

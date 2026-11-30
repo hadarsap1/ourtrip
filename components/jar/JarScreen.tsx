@@ -337,7 +337,7 @@ export function JarScreen() {
                     aria-pressed={on}
                     onClick={() => toggleSpeaker(m.id)}
                     className={`min-h-[44px] rounded-full px-3.5 text-sm font-semibold ${
-                      on ? "bg-sea text-on-sea" : "border border-line bg-surface text-ink-soft"
+                      on ? "bg-green text-on-green" : "bg-surface text-ink shadow-soft"
                     }`}
                   >
                     {m.display_name}

@@ -3,6 +3,7 @@ import { Rubik } from "next/font/google";
 import "./globals.css";
 import { AuthGate } from "@/components/AuthGate";
 import { RoleGate } from "@/components/RoleGate";
+import { CompactTitle } from "@/components/CompactTitle";
 import { BottomNav } from "@/components/BottomNav";
 import { ConfirmHost } from "@/components/ConfirmSheet";
 import { SideRail } from "@/components/SideRail";
@@ -92,6 +93,7 @@ export default function RootLayout({
           </AuthGate>
         </main>
         <BottomNav />
+        <CompactTitle />
         <SideRail />
         <ConfirmHost />
         <OfflineSync />

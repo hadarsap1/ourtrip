@@ -100,7 +100,7 @@ export function PlanMyDaySheet({
                     setArea(a.area);
                     setSeed(0);
                   }}
-                  className={`shrink-0 rounded-full px-3.5 text-sm font-semibold ${a.area === chosenArea ? "bg-sea text-on-sea" : "border border-line bg-surface text-ink"}`}
+                  className={`shrink-0 rounded-full px-3.5 text-sm font-semibold ${a.area === chosenArea ? "bg-green text-on-green" : "bg-surface text-ink shadow-soft"}`}
                 >
                   {a.area} <span className="opacity-70">({a.count})</span>
                 </button>

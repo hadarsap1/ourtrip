@@ -228,7 +228,7 @@ export function PhrasebookScreen() {
   }
 
   return (
-    <div className="mx-auto max-w-lg space-y-4 px-4 pt-4 pb-8">
+    <div className="mx-auto max-w-lg space-y-4 px-[18px] pt-6 pb-8">
       <h1 className="ot-title">{strings.phrasebook.title}</h1>
 
       {fromCache && (
@@ -250,8 +250,8 @@ export function PhrasebookScreen() {
               onClick={() => void selectLanguage(lang)}
               className={`min-h-[44px] shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ${
                 selected === lang
-                  ? "bg-sea text-on-sea"
-                  : "bg-surface text-ink-soft shadow-sm"
+                  ? "bg-green text-on-green"
+                  : "bg-surface text-ink shadow-soft"
               }`}
             >
               {languageName(lang)}
@@ -275,7 +275,7 @@ export function PhrasebookScreen() {
           type="button"
           onClick={() => setAddOpen(true)}
           disabled={generating}
-          className="w-full rounded-2xl bg-sea py-3 font-semibold text-on-sea shadow hover:bg-sea-deep disabled:opacity-60"
+          className="ot-press w-full rounded-[14px] bg-sea py-3 font-semibold text-on-sea disabled:opacity-60"
         >
           {generating ? strings.phrasebook.generating : strings.phrasebook.addLanguage}
         </button>
@@ -296,7 +296,7 @@ export function PhrasebookScreen() {
 
       {selected && entries.length > 0 && (
         <>
-          <label className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2">
+          <label className="flex items-center gap-2 rounded-[12px] bg-track/70 px-3 py-2">
             <SearchIcon className="h-4 w-4 shrink-0 text-ink-faint" />
             <input
               type="search"
@@ -313,25 +313,22 @@ export function PhrasebookScreen() {
           )}
           <p className="text-xs text-ink-soft">{strings.phrasebook.showToLocalHint}</p>
           {[...grouped.entries()].map(([category, categoryEntries]) => (
-            <section
-              key={category}
-              className="overflow-hidden rounded-2xl bg-surface shadow-sm shadow-soft"
-            >
-              <h2 className="border-b border-hairline bg-paper-deep px-3 py-2 text-sm font-bold text-ink">
-                {category}
-              </h2>
-              <ul className="divide-y divide-hairline">
+            // Apple polish: a section header outside, the phrases as an
+            // inset grouped list
+            <section key={category}>
+              <h2 className="ot-section">{category}</h2>
+              <ul className="ot-group" style={{ "--row-inset": "16px" } as React.CSSProperties}>
                 {categoryEntries.map((entry) => (
                   <li key={entry.id}>
                     <button
                       type="button"
                       onClick={() => setShowEntry(entry)}
-                      className="block w-full px-3 py-2.5 text-start"
+                      className="ot-row flex-col items-start! gap-0.5! py-2.5"
                     >
-                      <span className="block font-medium text-ink">
+                      <span className="block text-[17px] text-ink">
                         {entry.phrase_he}
                       </span>
-                      <span className="block text-sm text-sea" dir="auto">
+                      <span className="block text-[15px] font-medium text-green" dir="auto">
                         {entry.phrase_local}
                       </span>
                       {entry.phonetic_he && (
@@ -438,7 +435,7 @@ function AddLanguageSheet({
 
   return (
     <Sheet open onClose={onClose} title={strings.phrasebook.addLanguage}>
-      <label className="mb-3 flex items-center gap-2 rounded-xl border border-line px-3 py-2">
+      <label className="mb-3 flex items-center gap-2 rounded-[12px] bg-track/70 px-3 py-2">
         <SearchIcon className="h-4 w-4 shrink-0 text-ink-faint" />
         <input
           type="search"

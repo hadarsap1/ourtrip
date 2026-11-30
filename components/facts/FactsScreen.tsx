@@ -209,7 +209,7 @@ export function FactsScreen() {
                 aria-pressed={on}
                 onClick={() => void select(dest)}
                 className={`min-h-[44px] shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ${
-                  on ? "bg-sea text-on-sea" : "bg-surface text-ink-soft shadow-sm"
+                  on ? "bg-green text-on-green" : "bg-surface text-ink shadow-soft"
                 }`}
               >
                 {dest.locationName}
