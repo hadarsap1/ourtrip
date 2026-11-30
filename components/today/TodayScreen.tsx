@@ -344,6 +344,49 @@ export function TodayScreen() {
       </div>
 
       <div className="mx-auto flex max-w-lg flex-col gap-3 px-[18px] pt-3 sm:max-w-2xl lg:grid lg:max-w-none lg:grid-cols-[minmax(0,1fr)_282px_282px] lg:items-start lg:gap-4 lg:px-9 lg:pt-6">
+        {!loading && data?.day && (
+          <>
+        {/* The day's hero (Apple polish 30/11/2026): where we are, which day
+            of the trip, both clocks and the trip's progress, white on
+            the postcard sage (deep in both themes). First on the phone, and
+            first across all three columns on a wide screen (tablet in
+            landscape, QA 30/11/2026: it sat in the middle under the queue). */}
+          <section className="ot-band relative overflow-hidden rounded-[26px] px-5 pt-4 pb-4 shadow-[var(--shadow-hero)] max-lg:-order-1 lg:col-span-3">
+          <span aria-hidden="true" className="pointer-events-none absolute -end-10 -top-12 h-40 w-40 rounded-full bg-white/10" />
+          <p className="relative text-[0.8125rem] font-medium text-white">
+            {position
+              ? strings.today.dayOf.replace("{n}", String(position.day)).replace("{total}", String(position.total))
+              : dayLine}
+          </p>
+          <p className="relative mt-0.5 flex items-center gap-1.5 text-[1.625rem] font-semibold leading-tight">
+            <PinIcon className="h-[22px] w-[22px] shrink-0 text-white/90" strokeWidth={2} />
+            <bdi className="min-w-0 truncate">{place}</bdi>
+          </p>
+          <div className="relative mt-3 flex items-baseline justify-between gap-3 text-[0.9375rem] text-white/90">
+            <span>
+              {strings.todayV2.localTime} <bdi className="text-[1.0625rem] font-semibold tabular-nums text-white">{hhmm(now)}</bdi>
+            </span>
+            {home && (
+              <span>
+                {strings.todayV2.israelTime} <bdi className="text-[1.0625rem] font-semibold tabular-nums text-white">{home}</bdi>
+              </span>
+            )}
+          </div>
+          {position && (
+            <div
+              role="progressbar"
+              aria-valuemin={1}
+              aria-valuemax={position.total}
+              aria-valuenow={position.day}
+              aria-label={dayLine}
+              className="relative mt-3 h-1.5 overflow-hidden rounded-full bg-white/25"
+            >
+              <div className="h-full rounded-full bg-white" style={{ width: `${Math.min(100, (position.day / Math.max(1, position.total)) * 100)}%` }} />
+            </div>
+          )}
+        </section>
+          </>
+        )}
         {v2 && (
           <div className="lg:col-span-3">
             <IosInstallHint />
@@ -395,43 +438,6 @@ export function TodayScreen() {
 
             {/* column 1: the day */}
             <div className="max-lg:contents lg:space-y-3">
-              {/* The day's hero (Apple polish 30/11/2026): where we are, which day
-                  of the trip, both clocks and the trip's progress, white on
-                  the postcard sage (deep in both themes). First on the phone. */}
-              <section className="ot-band relative overflow-hidden rounded-[26px] px-5 pt-4 pb-4 shadow-[var(--shadow-hero)] max-lg:-order-1">
-                <span aria-hidden="true" className="pointer-events-none absolute -end-10 -top-12 h-40 w-40 rounded-full bg-white/10" />
-                <p className="relative text-[0.8125rem] font-medium text-white">
-                  {position
-                    ? strings.today.dayOf.replace("{n}", String(position.day)).replace("{total}", String(position.total))
-                    : dayLine}
-                </p>
-                <p className="relative mt-0.5 flex items-center gap-1.5 text-[1.625rem] font-semibold leading-tight">
-                  <PinIcon className="h-[22px] w-[22px] shrink-0 text-white/90" strokeWidth={2} />
-                  <bdi className="min-w-0 truncate">{place}</bdi>
-                </p>
-                <div className="relative mt-3 flex items-baseline justify-between gap-3 text-[0.9375rem] text-white/90">
-                  <span>
-                    {strings.todayV2.localTime} <bdi className="text-[1.0625rem] font-semibold tabular-nums text-white">{hhmm(now)}</bdi>
-                  </span>
-                  {home && (
-                    <span>
-                      {strings.todayV2.israelTime} <bdi className="text-[1.0625rem] font-semibold tabular-nums text-white">{home}</bdi>
-                    </span>
-                  )}
-                </div>
-                {position && (
-                  <div
-                    role="progressbar"
-                    aria-valuemin={1}
-                    aria-valuemax={position.total}
-                    aria-valuenow={position.day}
-                    aria-label={dayLine}
-                    className="relative mt-3 h-1.5 overflow-hidden rounded-full bg-white/25"
-                  >
-                    <div className="h-full rounded-full bg-white" style={{ width: `${Math.min(100, (position.day / Math.max(1, position.total)) * 100)}%` }} />
-                  </div>
-                )}
-              </section>
 
               <div className="order-4 space-y-3 empty:hidden">
                 {/* rain alert: >50% chance + outdoor items today (Sprint 5) */}
