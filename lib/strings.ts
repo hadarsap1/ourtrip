@@ -1217,6 +1217,7 @@ export const strings = {
     nights: "{n} ימים",
     oneDay: "יום אחד",
     hereNow: "אנחנו כאן",
+    transit: "יום מעבר",
     photos: "{n} תמונות",
     onePhoto: "תמונה אחת",
     seePhotos: "לכל התמונות מכאן",

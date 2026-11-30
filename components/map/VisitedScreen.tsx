@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { flagEmoji } from "@/lib/countries";
 import { countryName } from "@/lib/data/emergency";
 import { listGuestPhotosWithAlbums, type GuestPhoto } from "@/lib/data/guests";
+import { listStoryPlaces } from "@/lib/data/stories";
 import { getActiveTrip, listVisitedDays } from "@/lib/data/trip";
 import { formatShortDate } from "@/lib/format";
 import { clusterPins } from "@/lib/mapCluster";
@@ -38,11 +39,12 @@ export function VisitedScreen() {
       setFailed(true);
       return;
     }
-    const [days, p] = await Promise.all([
+    const [days, p, places] = await Promise.all([
       listVisitedDays(trip.id),
       listGuestPhotosWithAlbums().catch(() => null),
+      listStoryPlaces(trip.id).catch(() => []),
     ]);
-    setStops(visitedStops(days));
+    setStops(visitedStops(days, places, countryName));
     setPhotos(p?.photos ?? []);
   }, []);
 
@@ -54,7 +56,7 @@ export function VisitedScreen() {
 
   const summary = stops ? visitedSummary(stops) : null;
   const newestFirst = useMemo(() => (stops ? [...stops].reverse() : []), [stops]);
-  const current = newestFirst[0] ?? null;
+  const current = newestFirst.find((s) => !s.transit) ?? null;
 
   return (
     <div className="mx-auto max-w-lg space-y-4 px-[18px] pt-6 pb-6">
@@ -108,13 +110,20 @@ export function VisitedScreen() {
                       className="ot-row items-start py-3"
                       aria-label={`${stopName(stop)} · ${t.seePhotos}`}
                     >
-                      <span
-                        className={`mt-0.5 grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full text-[0.875rem] font-bold tabular-nums ${
-                          stop === current ? "bg-coral text-on-coral" : "bg-green text-on-green"
-                        }`}
-                      >
-                        {stop.n}
-                      </span>
+                      {stop.transit ? (
+                        // a travel day: no number, it is not a place on the map
+                        <span aria-hidden="true" className="mt-0.5 grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full border-2 border-dashed border-line text-[0.875rem] text-muted">
+                          ···
+                        </span>
+                      ) : (
+                        <span
+                          className={`mt-0.5 grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full text-[0.875rem] font-bold tabular-nums ${
+                            stop === current ? "bg-coral text-on-coral" : "bg-green text-on-green"
+                          }`}
+                        >
+                          {stop.n}
+                        </span>
+                      )}
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-1.5 text-[1.0625rem] font-semibold text-ink">
                           <bdi className="truncate">{stopName(stop)}</bdi>
@@ -166,6 +175,7 @@ export function VisitedScreen() {
 }
 
 function stopName(stop: VisitedStop): string {
+  if (stop.transit) return t.transit;
   return stop.place ?? (stop.countryCode ? countryName(stop.countryCode) : "");
 }
 
@@ -179,7 +189,10 @@ function StopsMap({ stops }: { stops: VisitedStop[] }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [failed, setFailed] = useState(false);
   const points = useMemo(
-    () => stops.filter((s): s is VisitedStop & { lat: number; lng: number } => s.lat !== null && s.lng !== null),
+    () =>
+      stops.filter(
+        (s): s is VisitedStop & { lat: number; lng: number } => !s.transit && s.lat !== null && s.lng !== null
+      ),
     [stops]
   );
 
