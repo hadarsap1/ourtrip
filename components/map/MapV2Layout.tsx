@@ -63,7 +63,9 @@ export function MapV2Layout({
   );
 
   return (
-    <div className="relative h-[calc(100dvh-5rem)] overflow-hidden lg:h-dvh">
+    // fits above the floating bar (--nav-room) and under the SOS strip (44px)
+    // and the status bar - the sheet's peek used to sit behind the bar (QA 30/11/2026)
+    <div className="relative h-[calc(100dvh-var(--nav-room)-env(safe-area-inset-top)-44px)] overflow-hidden lg:h-dvh">
       {/* the map fills the screen; the page still needs a heading for a screen reader */}
       <h1 className="sr-only">{strings.map.title}</h1>
       {noKey ? (

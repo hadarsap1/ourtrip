@@ -44,6 +44,7 @@ import { VideoBadge, VideoFrame } from "./VideoFrame";
 import { usePhotoFeedback, type FeedbackBadge } from "./usePhotoFeedback";
 import { PhotoPlacesMap } from "./PhotoPlacesMap";
 import { PlaceHeader } from "./PlaceHeader";
+import { flagEmoji } from "@/lib/countries";
 import { FabPicker } from "@/components/ui/Fab";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SegmentedControl } from "@/components/SegmentedControl";
@@ -94,7 +95,21 @@ function scrollToPlace(key: string) {
   document.getElementById(sectionId(key))?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-/** The map, then a section per place; `tile` draws one photo. */
+/** ?from=YYYY-MM-DD&to=YYYY-MM-DD - a stop opened from "where we've been". */
+function rangeFromUrl(): { from: string; to: string } | null {
+  if (typeof window === "undefined") return null;
+  const q = new URLSearchParams(window.location.search);
+  const from = q.get("from");
+  const to = q.get("to");
+  return from && to && /^\d{4}-\d{2}-\d{2}$/.test(from) && /^\d{4}-\d{2}-\d{2}$/.test(to) ? { from, to } : null;
+}
+
+/**
+ * iOS-Photos style (decision 84): a row of places to jump to, the map, then
+ * a section per place - its heading stays at the top while its photos
+ * scroll - in a three-column grid of square tiles. `tile` draws one photo.
+ * Opened for one stop (?from&to), only that stop shows, with a way back.
+ */
 function PlaceSections<P extends { id: string }>({
   groups,
   tile,
@@ -102,13 +117,58 @@ function PlaceSections<P extends { id: string }>({
   groups: PlaceGroup<P>[];
   tile: (photo: P) => React.ReactNode;
 }) {
+  const [range, setRange] = useState(rangeFromUrl);
+  const shown = range ? groups.filter((g) => g.to >= range.from && g.from <= range.to) : groups;
+  // one button per place, newest first; it jumps to that place's newest section
+  const places: { key: string; label: string; flag: string | null }[] = [];
+  const seen = new Set<string>();
+  for (const g of shown) {
+    const label = g.place ?? strings.photos.noPlace;
+    if (seen.has(label)) continue;
+    seen.add(label);
+    places.push({ key: g.key, label, flag: g.country_code ? flagEmoji(g.country_code) : null });
+  }
   return (
     <>
-      <PhotoPlacesMap groups={groups} onPick={scrollToPlace} />
-      {groups.map((group) => (
-        <section key={group.key} id={sectionId(group.key)} className="scroll-mt-4">
-          <PlaceHeader group={group} />
-          <ul className="grid grid-cols-2 gap-2.5">{group.photos.map(tile)}</ul>
+      {range && (
+        <div className="flex items-center justify-between gap-2 rounded-[14px] bg-green-soft px-4 py-2 text-green">
+          <span className="min-w-0 truncate text-[15px] font-semibold">
+            {strings.photos.rangeShowing.replace("{place}", places.map((p) => p.label).join(", "))}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setRange(null);
+              window.history.replaceState(null, "", window.location.pathname);
+            }}
+            className="ot-press min-h-9 shrink-0 rounded-full bg-surface px-3 text-[13px] font-semibold text-green"
+          >
+            {strings.photos.rangeAll}
+          </button>
+        </div>
+      )}
+      {!range && places.length > 1 && (
+        <nav aria-label={strings.photos.jumpLabel} className="-mx-[18px] flex gap-1.5 overflow-x-auto px-[18px] pb-0.5">
+          {places.map((p) => (
+            <button
+              key={p.key}
+              type="button"
+              onClick={() => scrollToPlace(p.key)}
+              className="ot-press min-h-9 shrink-0 rounded-full bg-surface px-3.5 text-[15px] font-medium text-ink shadow-soft"
+            >
+              {p.flag && <span aria-hidden="true" className="me-1">{p.flag}</span>}
+              <bdi>{p.label}</bdi>
+            </button>
+          ))}
+        </nav>
+      )}
+      {!range && <PhotoPlacesMap groups={shown} onPick={scrollToPlace} />}
+      {shown.map((group) => (
+        <section key={group.key} id={sectionId(group.key)} className="scroll-mt-12">
+          <div className="sticky top-11 z-10 -mx-[18px] bg-bg/90 px-[18px] pt-1 backdrop-blur-md">
+            <PlaceHeader group={group} />
+          </div>
+          <ul className="-mx-[18px] grid grid-cols-3 gap-0.5 sm:mx-0 sm:grid-cols-4 sm:gap-1">{group.photos.map(tile)}</ul>
         </section>
       ))}
     </>
@@ -235,13 +295,9 @@ function GuestPhotosView() {
       <PlaceSections
         groups={groups}
         tile={(photo) => (
-          <li key={photo.id} className="overflow-hidden rounded-[22px] bg-surface shadow-soft">
+          // the text is in the viewer now (iOS Photos grid, decision 84)
+          <li key={photo.id} className="relative">
             {guestTile(photo)}
-            {photo.caption && (
-              <div className="px-3 py-2">
-                <PhotoCaption text={photo.caption} />
-              </div>
-            )}
           </li>
         )}
       />
@@ -284,6 +340,7 @@ function GuestPhotosView() {
       {viewing && tripId && member && (
         <PhotoView
           photo={viewing}
+          {...neighbours(groups.flatMap((g) => g.photos), viewing.id, setViewing)}
           tripId={tripId}
           member={member}
           members={feedback.members}
@@ -499,6 +556,87 @@ function FamilyPhotosView() {
   const albumPhotos = photos.filter((p) => p.album_id !== null && (isOwner ? p.status !== "rejected" : seenBy(p)));
   const visible = isOwner ? gridPhotos.filter((p) => p.status !== "pending") : gridPhotos.filter(seenBy);
   const albumById = new Map(albums.map((a) => [a.id, a]));
+  const orderedGroups = groupByPlace(visible, placeByDate(days));
+  const toggleShared = (photo: PhotoWithUrl, next: boolean) => {
+    setPhotos((prev) => prev.map((x) => (x.id === photo.id ? { ...x, shared_with_guests: next } : x)));
+    setViewing((v) => (v && v.id === photo.id ? { ...v, shared_with_guests: next } : v));
+    void setPhotoShared(photo.id, next).catch(() => showToast(strings.common.error));
+  };
+  // a photo's controls, in the viewer (they used to sit under every tile)
+  const manageOf = (photo: PhotoWithUrl) => (
+    <div className="space-y-2 text-sm">
+                {(isOwner || photo.uploaded_by === member?.id) && (
+                  <button
+                    type="button"
+                    onClick={() => setCaptionFor(photo)}
+                    // reads as the field it opens (the caption sheet keeps the
+                    // kid-edit-goes-back-to-approval rule in one place)
+                    className={`flex min-h-10 w-full items-center rounded-xl bg-bg px-3 text-start ot-press ${photo.caption ? "font-bold text-green" : "text-muted"}`}
+                  >
+                    {photo.caption ? strings.photos.editText : strings.photos.addText}
+                  </button>
+                )}
+                {photo.status === "pending" && (
+                  <span className="inline-block rounded-full bg-sun-tint px-2 py-0.5 font-semibold text-sun-deep">
+                    {strings.photos.pending}
+                  </span>
+                )}
+                {photo.status === "rejected" && (
+                  <span className="inline-block rounded-full bg-alert-tint px-2 py-0.5 font-semibold text-alert">
+                    {strings.photos.rejected}
+                  </span>
+                )}
+                {isOwner && photo.status === "approved" && (
+                  <label className="flex min-h-10 cursor-pointer items-center gap-2 font-bold text-ink">
+                    <input
+                      type="checkbox"
+                      checked={photo.shared_with_guests}
+                      onChange={(e) => {
+                        toggleShared(photo, e.target.checked);
+                      }}
+                      className="ot-check"
+                    />
+                    {strings.photos.shareToggle}
+                  </label>
+                )}
+                {isOwner && photo.status === "approved" && photo.shared_with_guests && groups.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setAudienceFor(photo)}
+                    className="block text-start font-semibold text-sea underline"
+                  >
+                    {photo.audience.length > 0
+                      ? strings.audience.onlyTo.replace("{to}", photo.audience.join(", "))
+                      : strings.audience.allGuests}
+                  </button>
+                )}
+                {/* kids: every photo of their own says where it stands - waiting
+                    (above), family only, or out to friends; never guessed */}
+                {!isOwner && photo.status === "approved" && photo.shared_with_guests && (
+                  <span className="inline-block rounded-full bg-sea-tint px-2 py-0.5 font-semibold text-sea">
+                    {photo.uploaded_by === member?.id ? strings.photos.sharedWithFriends : strings.photos.shared}
+                  </span>
+                )}
+                {!isOwner && photo.status === "approved" && !photo.shared_with_guests && photo.uploaded_by === member?.id && (
+                  <span className="inline-block rounded-full border border-line px-2 py-0.5 font-semibold text-ink-soft">
+                    {strings.photos.familyOnly}
+                  </span>
+                )}
+                {isOwner && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!(await askConfirm(strings.photos.deleteConfirm))) return;
+                      setViewing(null);
+                      void run(() => deletePhoto(photo));
+                    }}
+                    className="font-semibold text-alert"
+                  >
+                    {strings.common.delete}
+                  </button>
+                )}
+    </div>
+  );
 
   return (
     <div className="mx-auto max-w-lg space-y-3.5 px-[18px] pt-[26px] pb-6">
@@ -533,25 +671,27 @@ function FamilyPhotosView() {
 
       {/* owner approval queue (kid uploads land here - DECISIONS #4) */}
       {isOwner && pending.length > 0 && (
-        <section className="rounded-2xl border border-sun/30 bg-sun-tint p-3 shadow-sm">
-          <h2 className="mb-2 px-1 text-sm font-bold text-sun-deep">
+        // a strip that scrolls sideways (decision 84): seven waiting photos
+        // used to push the whole grid a few screens down
+        <section>
+          <h2 className="ot-section">
             {strings.photos.approvalQueue} ({pending.length})
           </h2>
-          <ul className="space-y-3">
+          <ul className="-mx-[18px] flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-[18px] pb-1">
             {pending.map((photo) => (
-              <li key={photo.id} className="overflow-hidden rounded-xl bg-surface shadow-sm">
+              <li key={photo.id} className="w-[72%] max-w-[300px] shrink-0 snap-start overflow-hidden rounded-[18px] bg-surface shadow-soft">
                 {photo.videoUrl ? (
                   // a parent watches a kid's video before approving it (00099)
                   <VideoFrame
                     poster={photo.url}
                     src={photo.videoUrl}
                     alt={photo.caption ?? ""}
-                    className="min-h-40 w-full"
-                    mediaClassName="max-h-72 w-full object-contain"
+                    className="aspect-[4/3] w-full"
+                    mediaClassName="h-full w-full object-contain"
                   />
                 ) : photo.url && (
                   // eslint-disable-next-line @next/next/no-img-element -- signed URL
-                  <img src={photo.url} alt={photo.caption ?? ""} className="max-h-72 w-full object-cover" />
+                  <img src={photo.url} alt={photo.caption ?? ""} className="aspect-[4/3] w-full object-cover" />
                 )}
                 {photo.caption && (
                   <div className="px-2 pt-2">
@@ -654,96 +794,40 @@ function FamilyPhotosView() {
         </div>
       ) : (
         <PlaceSections
-          groups={groupByPlace(visible, placeByDate(days))}
+          groups={orderedGroups}
           tile={(photo) => (
-            <li
-              key={photo.id}
-              className="overflow-hidden rounded-[22px] bg-surface shadow-soft"
-            >
+            // iOS Photos grid (decision 84): the photo, its counts, and for a
+            // parent the share check in the corner - one tap shares or
+            // unshares, as the checkbox under each photo did. Text, groups,
+            // date and delete are in the viewer.
+            <li key={photo.id} className="relative">
               <PhotoTile photo={photo} badge={feedback.photoBadge(photo.id)} onOpen={() => setViewing(photo)} />
-              <div className="space-y-2 p-2.5 text-sm">
-                <StoryFeedbackLink badge={feedback.storyBadge(photo.id)} />
-                {photo.caption && <PhotoCaption text={photo.caption} />}
-                {/* the uploader or a parent; a kid's edit of an approved photo goes
-                    back to a parent for approval (photos_guard_update, 00076) */}
-                {(isOwner || photo.uploaded_by === member?.id) && (
-                  <button
-                    type="button"
-                    onClick={() => setCaptionFor(photo)}
-                    // reads as the field it opens (the caption sheet keeps the
-                    // kid-edit-goes-back-to-approval rule in one place)
-                    className={`flex min-h-10 w-full items-center rounded-xl bg-bg px-3 text-start ot-press ${photo.caption ? "font-bold text-green" : "text-muted"}`}
+              {isOwner && photo.status === "approved" && (
+                <button
+                  type="button"
+                  aria-pressed={photo.shared_with_guests}
+                  aria-label={photo.shared_with_guests ? strings.photos.sharedOn : strings.photos.sharedOff}
+                  onClick={() => toggleShared(photo, !photo.shared_with_guests)}
+                  className="absolute end-0 top-0 grid h-11 w-11 place-items-center"
+                >
+                  <span
+                    className={`grid h-6 w-6 place-items-center rounded-full ring-2 ring-white shadow-[0_1px_3px_rgba(0,0,0,0.35)] ${
+                      photo.shared_with_guests ? "bg-green text-on-green" : "bg-black/25"
+                    }`}
                   >
-                    {photo.caption ? strings.photos.editText : strings.photos.addText}
-                  </button>
-                )}
-                {photo.status === "pending" && (
-                  <span className="inline-block rounded-full bg-sun-tint px-2 py-0.5 font-semibold text-sun-deep">
-                    {strings.photos.pending}
+                    {photo.shared_with_guests && <CheckIcon className="h-3.5 w-3.5" strokeWidth={3} />}
                   </span>
-                )}
-                {photo.status === "rejected" && (
-                  <span className="inline-block rounded-full bg-alert-tint px-2 py-0.5 font-semibold text-alert">
-                    {strings.photos.rejected}
-                  </span>
-                )}
-                {isOwner && photo.status === "approved" && (
-                  <label className="flex min-h-10 cursor-pointer items-center gap-2 font-bold text-ink">
-                    <input
-                      type="checkbox"
-                      checked={photo.shared_with_guests}
-                      onChange={(e) => {
-                        const next = e.target.checked;
-                        setPhotos((prev) =>
-                          prev.map((x) =>
-                            x.id === photo.id ? { ...x, shared_with_guests: next } : x
-                          )
-                        );
-                        void setPhotoShared(photo.id, next).catch(() =>
-                          showToast(strings.common.error)
-                        );
-                      }}
-                      className="ot-check"
-                    />
-                    {strings.photos.shareToggle}
-                  </label>
-                )}
-                {isOwner && photo.status === "approved" && photo.shared_with_guests && groups.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setAudienceFor(photo)}
-                    className="block text-start font-semibold text-sea underline"
-                  >
-                    {photo.audience.length > 0
-                      ? strings.audience.onlyTo.replace("{to}", photo.audience.join(", "))
-                      : strings.audience.allGuests}
-                  </button>
-                )}
-                {/* kids: every photo of their own says where it stands - waiting
-                    (above), family only, or out to friends; never guessed */}
-                {!isOwner && photo.status === "approved" && photo.shared_with_guests && (
-                  <span className="inline-block rounded-full bg-sea-tint px-2 py-0.5 font-semibold text-sea">
-                    {photo.uploaded_by === member?.id ? strings.photos.sharedWithFriends : strings.photos.shared}
-                  </span>
-                )}
-                {!isOwner && photo.status === "approved" && !photo.shared_with_guests && photo.uploaded_by === member?.id && (
-                  <span className="inline-block rounded-full border border-line px-2 py-0.5 font-semibold text-ink-soft">
-                    {strings.photos.familyOnly}
-                  </span>
-                )}
-                {isOwner && (
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      if (!(await askConfirm(strings.photos.deleteConfirm))) return;
-                      void run(() => deletePhoto(photo));
-                    }}
-                    className="font-semibold text-alert"
-                  >
-                    {strings.common.delete}
-                  </button>
-                )}
-              </div>
+                </button>
+              )}
+              {photo.status !== "approved" && (
+                <span
+                  className={`pointer-events-none absolute end-1.5 bottom-1.5 rounded-full px-2 py-0.5 text-[12px] font-semibold ${
+                    photo.status === "pending" ? "bg-sun-tint text-sun-deep" : "bg-alert-tint text-alert"
+                  }`}
+                >
+                  {photo.status === "pending" ? strings.photos.pending : strings.photos.rejected}
+                </span>
+              )}
             </li>
           )}
         />
@@ -781,6 +865,8 @@ function FamilyPhotosView() {
             // the current row, so "0 ראו" follows the share toggle (00085)
             sharedWithGuests: photos.some((p) => p.id === viewing.id && p.status === "approved" && p.shared_with_guests),
           }}
+          {...neighbours(orderedGroups.flatMap((g) => g.photos), viewing.id, setViewing)}
+          manage={manageOf(photos.find((p) => p.id === viewing.id) ?? viewing)}
           tripId={trip.id}
           member={member}
           members={feedback.members}
@@ -843,6 +929,17 @@ function FamilyPhotosView() {
 
 const NO_BADGE: FeedbackBadge = { comments: 0, likes: 0, isNew: false };
 
+/** The viewer's way to the photo before and after, in the grid's order. */
+function neighbours<P extends { id: string }>(list: P[], id: string, open: (p: P) => void) {
+  const i = list.findIndex((p) => p.id === id);
+  if (i === -1) return {};
+  return {
+    position: { index: i, total: list.length },
+    onPrev: i > 0 ? () => open(list[i - 1]) : undefined,
+    onNext: i < list.length - 1 ? () => open(list[i + 1]) : undefined,
+  };
+}
+
 /** A photo in the grid: tap to open it with its likes and comments (00077),
  *  counted over the picture with "new" for what came since I last looked. */
 function PhotoTile({
@@ -856,17 +953,17 @@ function PhotoTile({
 }) {
   if (!photo.url) return null;
   return (
-    <button type="button" onClick={onOpen} aria-label={strings.photos.open} className="relative block w-full">
+    <button type="button" onClick={onOpen} aria-label={strings.photos.open} className="relative block w-full active:opacity-80">
       <SignedImg
         photoId={photo.id}
         src={photo.thumbUrl ?? photo.url}
         thumb={Boolean(photo.thumbUrl)}
         alt={photo.caption ?? ""}
         loading="lazy"
-        className="aspect-square w-full bg-green-soft object-cover"
+        className="aspect-square w-full bg-surface-2 object-cover"
       />
-      {photo.videoUrl && <VideoBadge className="absolute start-2.5 top-2.5" />}
-      <span className="absolute bottom-2 start-2">
+      {photo.videoUrl && <VideoBadge className="absolute end-1.5 top-1.5" />}
+      <span className="absolute bottom-1.5 start-1.5">
         <FeedbackCount overlay comments={badge.comments} likes={badge.likes} isNew={badge.isNew} />
       </span>
     </button>

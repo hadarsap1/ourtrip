@@ -23,7 +23,8 @@ export function CompactTitle() {
     let watched: Element | null = null;
 
     const attach = () => {
-      const h1 = main.querySelector("h1");
+      // a visible title only: a full-screen map keeps its h1 for screen readers
+      const h1 = main.querySelector("h1:not(.sr-only)");
       if (h1 === watched) return;
       io?.disconnect();
       watched = h1;
