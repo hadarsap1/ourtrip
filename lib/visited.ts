@@ -30,7 +30,7 @@ export type VisitedStop = {
 export type StoryPlace = { day: string; place: string; created_at: string };
 
 /** A name the family typed as a stand-in, not a place (Hadar 30/11/2026). */
-function isPlaceholder(name: string | null): boolean {
+export function isPlaceholder(name: string | null): boolean {
   return !name || /טרם נקבע|לא נקבע|\bTBD\b/i.test(name);
 }
 

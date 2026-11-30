@@ -72,7 +72,9 @@ export function TripSummary({
             onOpen={onOpenLeg}
             legs={legs.map((leg) => ({
               key: leg.key,
-              label: leg.stretch.locationName ?? (leg.stretch.countryCode ? countryName(leg.stretch.countryCode) : ""),
+              label: leg.transitTo
+                ? strings.visited.transitTo.replace("{place}", leg.transitTo)
+                : (leg.stretch.locationName ?? (leg.stretch.countryCode ? countryName(leg.stretch.countryCode) : "")),
               countryCode: leg.stretch.countryCode,
               from: leg.stretch.from,
               to: leg.stretch.to,

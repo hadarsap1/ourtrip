@@ -18,6 +18,7 @@
 // leg whose label names no town the bank knows, a trip that has not started)
 // are worth asserting directly rather than eyeballing a list of fourteen rows.
 
+import { isPlaceholder } from "@/lib/visited";
 import { bookingDates } from "@/lib/bookingCalendar";
 import {
   areaChoicesForStretch,
@@ -64,6 +65,11 @@ export type LegOverview = {
   ideas: number;
   ideaScope: IdeaScope;
   phase: LegPhase;
+  /** A leg already lived whose name is a stand-in ("וייטנאם (מקום טרם נקבע)"):
+   *  a travel day, named after where it led - the next leg's place. Null
+   *  otherwise; a stand-in still ahead stays as typed, a reminder to plan it
+   *  (Hadar 30/11/2026, the same rule as "where we've been"). */
+  transitTo: string | null;
 };
 
 /**
@@ -110,7 +116,7 @@ export function buildLegOverviews(
     if (first !== undefined) bookingsPerLeg[legOfDate.get(first)!] += 1;
   }
 
-  return stretches.map((stretch, index) => {
+  const legs: LegOverview[] = stretches.map((stretch, index) => {
     let daysPlanned = 0;
     let itemCount = 0;
     let hasStay = false;
@@ -136,8 +142,15 @@ export function buildLegOverviews(
       ideas,
       ideaScope: areas.rule === "country" ? "country" : "area",
       phase: phaseOf(stretch, today),
+      transitTo: null,
     };
   });
+  legs.forEach((leg, index) => {
+    if (leg.phase !== "past" || !leg.stretch.locationName || !isPlaceholder(leg.stretch.locationName)) return;
+    const next = legs.slice(index + 1).find((l) => l.stretch.locationName && !isPlaceholder(l.stretch.locationName));
+    leg.transitTo = next?.stretch.locationName ?? null;
+  });
+  return legs;
 }
 
 function phaseOf(stretch: Stretch, today: string): LegPhase {
