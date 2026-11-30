@@ -20,7 +20,7 @@
 //   4. Navigations are network-first with a short timeout, so a slow mobile
 //      connection falls back to the cached shell instead of hanging.
 
-const SHELL_CACHE = "ourtrip-shell-v30";
+const SHELL_CACHE = "ourtrip-shell-v31";
 const ASSET_CACHE = "ourtrip-assets-v1"; // content-hashed URLs - safe to keep
 // Photos by storage path (rule 0). Same name as MEDIA_CACHE in
 // lib/supabase.ts, which deletes it on sign-out.
@@ -43,26 +43,21 @@ const MEDIA_PATH = /^\/storage\/v1\/object\/(?:sign\/(?:photos|map-photos|gphoto
 // page hydrate from IndexedDB rather than leaving the family staring at white.
 const NAV_TIMEOUT_MS = 4000;
 
-// Pages kept for offline use, by who uses them (perf review 24/11/2026). The
-// whole list used to be fetched on install, with every chunk it refers to:
-// up to ~1 MB in the background on a guest's phone, on their data plan, for
-// parent screens a guest can never open. Install now keeps only the core; the
-// app says who is signed in (RegisterSW posts { type: "precache", role }) and
-// the rest follows. The role is remembered (META_CACHE) so the next version
-// of this worker precaches the same set at install, before any page asks.
+// Pages kept for offline use, by who uses them (perf review 24/11/2026,
+// narrowed 30/11/2026). Only the offline-critical screens (CLAUDE.md #6) and
+// the budget are fetched ahead; every other screen is kept the first time it
+// is opened (navigateWithFallback). Warming ~25 screens and their chunks after
+// every deploy made each screen and its photos slow to open on an iPhone,
+// since all of it raced the screen being opened (Hadar 30/11/2026).
+// The role is remembered (META_CACHE) so the next version of this worker
+// precaches the same set at install, before any page asks.
 const CORE_URLS = ["/", "/offline", "/manifest.webmanifest"];
-// what a guest can open (RoleGate GUEST_ALLOWED)
-const GUEST_URLS = ["/stories", "/podcast", "/photos", "/messages", "/map", "/settings", "/jar"];
-// a kid: everything but the parents' screens (RoleGate OWNER_ONLY). Today's
-// itinerary, emergency and the phrasebook are offline-critical (CLAUDE.md #6).
-const KID_URLS = [
-  ...GUEST_URLS, "/itinerary", "/emergency", "/phrasebook", "/facts", "/pocket", "/more", "/stats",
-];
-// parents: the whole shell. Documents is offline-critical too.
-const OWNER_URLS = [
-  ...KID_URLS, "/budget", "/documents", "/checklists", "/recommend", "/notifications",
-  "/options", "/memory-book", "/ready", "/visas", "/learning",
-];
+// a guest: nothing beyond the core is offline-critical for them
+const GUEST_URLS = [];
+// a kid: today's itinerary, emergency and the phrasebook
+const KID_URLS = ["/itinerary", "/emergency", "/phrasebook"];
+// parents: the documents vault too, and the budget (Hadar 30/11/2026)
+const OWNER_URLS = [...KID_URLS, "/documents", "/budget"];
 const ROLE_URLS = { guest: GUEST_URLS, kid: KID_URLS, owner: OWNER_URLS };
 const ROLE_KEY = "/__ourtrip/role";
 
@@ -80,40 +75,52 @@ const STATIC_REF = /\/_next\/static\/[^"'\s)\\]+?\.(?:css|js)/g;
 // `onlyMissing`: keep what this version already holds. Install refetches
 // everything (a new deploy means new pages and chunks); the role message,
 // sent on every app open, only fills in what is not there yet.
+// A few at a time, never all at once: the warm-up runs while a screen is
+// opening, and a burst of parallel downloads starved that screen and its
+// photos of the connection (30/11/2026).
+const WARM_CONCURRENCY = 2;
+
+async function inBatches(items, worker) {
+  const queue = [...items];
+  const lanes = Array.from({ length: Math.min(WARM_CONCURRENCY, queue.length) }, async () => {
+    while (queue.length > 0) await worker(queue.shift());
+  });
+  await Promise.all(lanes);
+}
+
 async function precacheUrls(urls, onlyMissing) {
   const shell = await caches.open(SHELL_CACHE);
+  const assets = await caches.open(ASSET_CACHE);
   const refs = new Set();
   // Individually, not addAll: one failing URL used to abort the whole
   // install, leaving the app with no service worker at all.
-  await Promise.all(
-    urls.map(async (url) => {
-      try {
-        if (onlyMissing && (await shell.match(url))) return;
-        const res = await fetch(url, { credentials: "same-origin" });
-        if (!res.ok) return;
-        if ((res.headers.get("content-type") ?? "").includes("text/html")) {
-          for (const ref of (await res.clone().text()).match(STATIC_REF) ?? []) refs.add(ref);
-        }
-        await shell.put(url, res);
-      } catch {
-        // offline during install: the next visit caches it
+  await inBatches(urls, async (url) => {
+    try {
+      if (onlyMissing && (await shell.match(url))) return;
+      const res = await fetch(url, { credentials: "same-origin" });
+      if (!res.ok) return;
+      if ((res.headers.get("content-type") ?? "").includes("text/html")) {
+        for (const ref of (await res.clone().text()).match(STATIC_REF) ?? []) refs.add(ref);
       }
-    })
-  );
-  const assets = await caches.open(ASSET_CACHE);
-  await Promise.all(
-    [...refs].map(async (ref) => {
-      try {
-        const res = await fetch(ref);
-        if (!res.ok) return;
-        // delete + put moves it to the end, so trimCache keeps this build's files
-        await assets.delete(ref);
-        await assets.put(ref, res);
-      } catch {
-        // missing now; cached on first use instead
-      }
-    })
-  );
+      await shell.put(url, res);
+    } catch {
+      // offline during install: the next visit caches it
+    }
+  });
+  await inBatches([...refs], async (ref) => {
+    try {
+      // content-hashed: a chunk already kept is this build's chunk, so it is
+      // not downloaded again - only moved to the end (delete + put), so
+      // trimCache keeps this build's files
+      const kept = await assets.match(ref);
+      const res = kept ?? (await fetch(ref));
+      if (!res.ok) return;
+      await assets.delete(ref);
+      await assets.put(ref, res);
+    } catch {
+      // missing now; cached on first use instead
+    }
+  });
 }
 
 async function rememberedRole() {
@@ -130,18 +137,30 @@ async function precacheForRole(role, onlyMissing) {
   await precacheUrls(role ? [...CORE_URLS, ...ROLE_URLS[role]] : CORE_URLS, onlyMissing);
 }
 
+// Install warms the remembered role's screens and leaves a mark, so the app's
+// "precache" message a few seconds later does not fetch them all again.
+const WARM_KEY = "/__ourtrip/warm";
+const INSTALLED_MARK = "*";
 self.addEventListener("install", (event) => {
-  event.waitUntil(rememberedRole().then((role) => precacheForRole(role, false)));
+  event.waitUntil(
+    (async () => {
+      const role = await rememberedRole();
+      await precacheForRole(role, false);
+      if (role) {
+        const meta = await caches.open(META_CACHE);
+        await meta.put(WARM_KEY, new Response(`${SHELL_CACHE}|${role}|${INSTALLED_MARK}`)).catch(() => {});
+      }
+    })()
+  );
   self.skipWaiting();
 });
 
 // The app says who is signed in and which deploy it runs (RegisterSW). Once
-// per role + deploy, every screen of that role is fetched again with its
+// per role + deploy, that role's offline screens are fetched again with their
 // build's chunks, so switching tabs after an update finds its JS on the
 // phone. Fixes 24/11/2026: install had stopped warming anything but the core,
 // and each tab's new chunks then came over a slow line on first tap.
 // Otherwise only what is missing is filled in.
-const WARM_KEY = "/__ourtrip/warm";
 self.addEventListener("message", (event) => {
   const data = event.data;
   if (!data || data.type !== "precache" || !(data.role in ROLE_URLS)) return;
@@ -151,9 +170,11 @@ self.addEventListener("message", (event) => {
       const meta = await caches.open(META_CACHE);
       await meta.put(ROLE_KEY, new Response(data.role)).catch(() => {});
       const warmed = await meta.match(WARM_KEY).then((r) => (r ? r.text() : null)).catch(() => null);
-      const fresh = warmed !== stamp;
+      // just installed for this role: this build is already warm
+      const justInstalled = warmed === `${SHELL_CACHE}|${data.role}|${INSTALLED_MARK}`;
+      const fresh = warmed !== stamp && !justInstalled;
       await precacheForRole(data.role, !fresh);
-      if (fresh) await meta.put(WARM_KEY, new Response(stamp)).catch(() => {});
+      if (warmed !== stamp) await meta.put(WARM_KEY, new Response(stamp)).catch(() => {});
     })()
   );
 });

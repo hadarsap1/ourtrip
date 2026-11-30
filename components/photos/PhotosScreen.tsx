@@ -166,7 +166,9 @@ function PlaceSections<P extends { id: string }>({
       {!range && <PhotoPlacesMap groups={shown} onPick={scrollToPlace} />}
       {shown.map((group) => (
         <section key={group.key} id={sectionId(group.key)} className="scroll-mt-12">
-          <div className="sticky top-11 z-10 -mx-[18px] bg-bg/90 px-[18px] pt-1 backdrop-blur-md">
+          {/* opaque, not blurred: a blur layer per place over a grid of photos
+              made the screen slow to open on an iPhone (30/11/2026) */}
+          <div className="sticky top-11 z-10 -mx-[18px] bg-bg px-[18px] pt-1">
             <PlaceHeader group={group} />
           </div>
           <ul className="-mx-[18px] grid grid-cols-3 gap-0.5 sm:mx-0 sm:grid-cols-4 sm:gap-1">{group.photos.map(tile)}</ul>

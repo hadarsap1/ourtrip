@@ -71,6 +71,7 @@ export function SignedImg({
       </span>
     );
   }
+  // async decode: a grid of pictures does not hold up the screen while they decode
   // eslint-disable-next-line @next/next/no-img-element -- signed URL
-  return <img {...rest} ref={imgRef} src={current} alt={alt} onError={onError} className={className} />;
+  return <img decoding="async" {...rest} ref={imgRef} src={current} alt={alt} onError={onError} className={className} />;
 }
