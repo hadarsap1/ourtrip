@@ -17,6 +17,10 @@ scripts/uicrawl/up.sh        # prints the build, start and crawl commands
 scripts/uicrawl/up.sh down
 ```
 
+`writes.mjs` runs the same stack per role for reads and writes (94 cases:
+parent writes succeed, kid / guest / anonymous writes to protected tables
+fail, rule 3 approve-then-share). First used in `docs/QA-2026-11-30.md`.
+
 What it cannot show: edge functions (so a guest's photo grid, which arrives
 through `guest-photos`, appears only in its failed state), uploads, realtime,
 push, and Google Maps without a key. First used in `docs/QA-2026-11-15.md`.
