@@ -13,7 +13,7 @@ import type { Member } from "@/lib/types";
  * tab bar, the desktop rail and the kids' home tile - and, for a parent, the
  * chat tile on "עוד" and the dot on its tab (Hadar 04/11/2026: guests and kids
  * write too, and a parent had no sign of it without opening the chat).
- * Recounts on navigation, so the badge clears once the wall marks its reads.
+ * Recounts after the wall, so the badge clears once the wall marks its reads.
  *
  * One module-level store serves every consumer (like useMember): with a hook
  * each, three badges opened three realtime channels and ran three recounts on
@@ -28,6 +28,8 @@ const listeners = new Set<() => void>();
 let watching: { memberId: string; users: number; stop: () => void } | null = null;
 let onWall = false;
 let recountTimer: ReturnType<typeof setTimeout> | null = null;
+// the member the first count was made for
+let countedFor: string | null = null;
 
 function publish(next: number): void {
   if (next === unread) return;
@@ -108,12 +110,30 @@ export function useUnreadWall() {
     return watch(member);
   }, [member]);
 
-  // every consumer runs this on navigation; the shared timer makes it one count
+  // Count once per member, then only when it can have changed in a way the
+  // realtime events do not carry (30/11/2026: a count on every tab switch was
+  // two full reads of the wall, ~240 ms each from Asia, against the screen
+  // being opened): on, or right after leaving, the wall - where reads are
+  // marked - and on coming back to the app, when events may have been missed.
+  // The shared timer still makes many consumers one count.
   useEffect(() => {
+    const wasOnWall = onWall;
     onWall = pathname === WALL_PATH || pathname.startsWith(`${WALL_PATH}/`);
     if (!member) return;
-    scheduleRecount(member.id, 500);
+    if (countedFor !== member.id || onWall || wasOnWall) {
+      countedFor = member.id;
+      scheduleRecount(member.id, 500);
+    }
   }, [member, pathname]);
+
+  useEffect(() => {
+    if (!member) return;
+    const onVisible = () => {
+      if (document.visibilityState === "visible") scheduleRecount(member.id, 500);
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [member]);
 
   const count = useSyncExternalStore(subscribe, () => unread, () => 0);
   return member ? count : 0;

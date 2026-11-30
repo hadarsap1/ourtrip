@@ -13,10 +13,11 @@ import { useFeedbackSeen } from "@/lib/useFeedbackSeen";
  *
  * One module-level store for the tab and the screen. The likes and comments
  * reload on navigation and when the app comes back into view, at most every
- * 20 s - they are not realtime anywhere (see pollFeedback).
+ * 60 s (it was 20 s; 30/11/2026, fewer requests on a tab switch from Asia) -
+ * they are not realtime anywhere (see pollFeedback).
  */
 
-const MIN_GAP_MS = 20_000;
+const MIN_GAP_MS = 60_000;
 
 let stamps: FeedbackStamp[] = [];
 let loadedFor: string | null = null;

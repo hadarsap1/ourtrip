@@ -1,7 +1,7 @@
 "use client";
 
 import { SignedImg } from "@/components/photos/SignedImg";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Toast } from "@/components/Toast";
 import { useUndoToast } from "@/components/ui/UndoToast";
 import { getActiveTrip } from "@/lib/data/trip";
@@ -111,6 +111,12 @@ function rangeFromUrl(): { from: string; to: string } | null {
  * scroll - in a three-column grid of square tiles. `tile` draws one photo.
  * Opened for one stop (?from&to), only that stop shows, with a way back.
  */
+// The first rows of the grid load at once, not lazily (30/11/2026): from Asia
+// every picture takes about a second from the server, and iOS starts a lazy
+// one only when it is almost on screen, so the first screen filled slowly.
+const EAGER_TILES = 15;
+const EagerTiles = createContext<ReadonlySet<string>>(new Set());
+
 function PlaceSections<P extends { id: string }>({
   groups,
   tile,
@@ -120,6 +126,7 @@ function PlaceSections<P extends { id: string }>({
 }) {
   const [range, setRange] = useState(rangeFromUrl);
   const shown = range ? groups.filter((g) => g.to >= range.from && g.from <= range.to) : groups;
+  const eager = new Set(shown.flatMap((g) => g.photos).slice(0, EAGER_TILES).map((p) => p.id));
   // one button per place, newest first; it jumps to that place's newest section
   const places: { key: string; label: string; flag: string | null }[] = [];
   const seen = new Set<string>();
@@ -130,7 +137,7 @@ function PlaceSections<P extends { id: string }>({
     places.push({ key: g.key, label, flag: g.country_code ? flagEmoji(g.country_code) : null });
   }
   return (
-    <>
+    <EagerTiles.Provider value={eager}>
       {range && (
         <div className="flex items-center justify-between gap-2 rounded-[14px] bg-green-soft px-4 py-2 text-green">
           <span className="min-w-0 truncate text-[0.9375rem] font-semibold">
@@ -174,7 +181,7 @@ function PlaceSections<P extends { id: string }>({
           <ul className="-mx-[18px] grid grid-cols-3 gap-0.5 sm:mx-0 sm:grid-cols-4 sm:gap-1">{group.photos.map(tile)}</ul>
         </section>
       ))}
-    </>
+    </EagerTiles.Provider>
   );
 }
 
@@ -965,6 +972,7 @@ function PhotoTile({
   badge: FeedbackBadge;
   onOpen: () => void;
 }) {
+  const eager = useContext(EagerTiles).has(photo.id);
   if (!photo.url) return null;
   return (
     <button type="button" onClick={onOpen} aria-label={strings.photos.open} className="relative block w-full active:opacity-80">
@@ -973,7 +981,7 @@ function PhotoTile({
         src={photo.thumbUrl ?? photo.url}
         thumb={Boolean(photo.thumbUrl)}
         alt={photo.caption ?? ""}
-        loading="lazy"
+        loading={eager ? "eager" : "lazy"}
         className="aspect-square w-full bg-surface-2 object-cover"
       />
       {photo.videoUrl && <VideoBadge className="absolute start-1.5 top-1.5" />}
