@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { loadGoogleMaps } from "@/lib/places";
+import { clusterPins } from "@/lib/mapCluster";
 import { DAY_COLORS } from "@/lib/data/map";
 import { boundsOfPoints, legPoint, type LegPoint } from "@/lib/legGeo";
 import type { OptionForAreas } from "@/lib/data/segments";
@@ -130,10 +131,12 @@ export function TripMap({
     const map = mapRef.current;
     if (!ready || !map || !window.google) return;
 
-    for (const marker of markersRef.current) marker.setMap(null);
-    markersRef.current = [];
+    const clear = () => {
+      for (const marker of markersRef.current) marker.setMap(null);
+      markersRef.current = [];
+    };
 
-    for (const { leg, number, point } of placed) {
+    const legMarker = ({ leg, number, point }: (typeof placed)[number]) => {
       const marker = new google.maps.Marker({
         map,
         position: { lat: point.lat, lng: point.lng },
@@ -203,8 +206,61 @@ export function TripMap({
         infoRef.current?.open({ map, anchor: marker });
       });
 
-      markersRef.current.push(marker);
-    }
+      return marker;
+    };
+
+    // Legs that would overlap at this zoom (Hadar 30/11/2026: Sapa, Mai Chau
+    // and Moc Chau piled into one unreadable stack) become one bubble naming
+    // their range ("3-6"); tapping it zooms in. Redrawn whenever the zoom
+    // settles (lib/mapCluster, as on the photos and "where we've been" maps).
+    let drawnZoom: number | null = null;
+    const draw = () => {
+      const zoom = map.getZoom() ?? 4;
+      if (zoom === drawnZoom) return;
+      drawnZoom = zoom;
+      clear();
+      const pins = placed.map((row) => ({ lat: row.point.lat, lng: row.point.lng, n: 1, row }));
+      for (const c of clusterPins(pins, zoom, 26)) {
+        if (c.pins.length === 1) {
+          markersRef.current.push(legMarker(c.pins[0].row));
+          continue;
+        }
+        const rows = c.pins.map((p) => p.row);
+        const nums = rows.map((r) => r.number);
+        const text = `${Math.min(...nums)}-${Math.max(...nums)}`;
+        const countries = new Set(rows.map((r) => r.leg.stretch.countryCode));
+        const current = rows.some((r) => r.leg.phase === "current");
+        const marker = new google.maps.Marker({
+          map,
+          position: { lat: c.lat, lng: c.lng },
+          title: rows.map((r) => r.leg.stretch.locationName ?? "").filter(Boolean).join(" · "),
+          label: { text, color: "#ffffff", fontSize: text.length > 3 ? "11px" : "12px", fontWeight: "700" },
+          icon: {
+            path: google.maps.SymbolPath.CIRCLE,
+            scale: text.length > 3 ? 14 : 12.5,
+            fillColor: countries.size === 1 ? colorOf(rows[0].leg.stretch.countryCode) : DAY_COLORS[DAY_COLORS.length - 1],
+            fillOpacity: 1,
+            strokeColor: current ? "#3a2c24" : "#ffffff",
+            strokeWeight: current ? 3 : 2,
+          },
+          zIndex: current ? 4 : 3,
+        });
+        marker.addListener("click", () => {
+          const b = new google.maps.LatLngBounds();
+          rows.forEach((r) => b.extend({ lat: r.point.lat, lng: r.point.lng }));
+          google.maps.event.addListenerOnce(map, "idle", () => {
+            const z = map.getZoom() ?? zoom;
+            if (z <= zoom) map.setZoom(zoom + 2);
+            else if (z > 14) map.setZoom(14);
+          });
+          map.fitBounds(b, 40);
+        });
+        markersRef.current.push(marker);
+      }
+    };
+    const idle = map.addListener("idle", draw);
+    // the map outlives a change of legs, and an unchanged view fires no idle
+    draw();
 
     const box = boundsOfPoints(placed.map((p) => p.point));
     if (box) {
@@ -219,6 +275,10 @@ export function TripMap({
       );
       if (placed.length === 1) map.setZoom(9);
     }
+    return () => {
+      idle.remove();
+      clear();
+    };
   }, [placed, ready, s, colorOf]);
 
   // The info window's "open this leg" is plain HTML, so its click is caught
