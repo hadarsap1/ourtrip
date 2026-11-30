@@ -25,7 +25,7 @@ export function PageHeader({
       <div className="min-w-0 flex-1">
         {eyebrow && <div className="ot-eyebrow mb-0.5">{eyebrow}</div>}
         <h1 className="ot-h1">{title}</h1>
-        {subtitle && <div className="mt-1 text-[15px] font-medium leading-snug text-muted">{subtitle}</div>}
+        {subtitle && <div className="mt-1 text-[0.9375rem] font-medium leading-snug text-muted">{subtitle}</div>}
       </div>
       {end && <div className="shrink-0">{end}</div>}
     </header>

@@ -97,7 +97,7 @@ export function StatsScreen() {
             {tiles.map((k) => (
               <div key={k.label} className="rounded-2xl bg-surface px-3 py-2.5 shadow-soft">
                 <p className="text-xs font-bold text-ink-soft">{k.label}</p>
-                <p className="mt-0.5 text-[22px] font-extrabold leading-7 tabular-nums text-ink">{k.value}</p>
+                <p className="mt-0.5 text-[1.375rem] font-extrabold leading-7 tabular-nums text-ink">{k.value}</p>
                 <p className="text-xs text-ink-soft">{k.sub}</p>
               </div>
             ))}

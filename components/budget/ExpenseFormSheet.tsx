@@ -16,6 +16,7 @@ import { addReceiptOrQueue } from "@/lib/data/receipts";
 import { ReceiptsField, type PendingReceipt } from "./ReceiptsField";
 import { askConfirm } from "@/components/ConfirmSheet";
 import { strings } from "@/lib/strings";
+import { useDiscardGuard } from "@/lib/useDiscardGuard";
 import { findCountry, flagEmoji } from "@/lib/countries";
 import type { BudgetCategory, Expense, ExpenseReceipt } from "@/lib/types";
 
@@ -138,6 +139,11 @@ function ExpenseForm({
   );
   const [payment, setPayment] = useState<Payment>(() =>
     expense?.is_cash_withdrawal ? "withdrawal" : expense?.paid_in_cash ? "cash" : "regular"
+  );
+  // a close with unsaved changes asks first (lib/useDiscardGuard.ts)
+  const close = useDiscardGuard(
+    JSON.stringify([amount, currency, categoryId, description, spentOn, countryCode, payment, pendingReceipts.length]),
+    onClose
   );
   const isWithdrawal = payment === "withdrawal";
   const paidInCash = payment === "cash";
@@ -285,7 +291,7 @@ function ExpenseForm({
   return (
     <Sheet
       open
-      onClose={onClose}
+      onClose={close}
       title={isNew ? strings.budget.addExpense : strings.budget.editExpense}
     >
       <div className="space-y-4">
@@ -306,7 +312,7 @@ function ExpenseForm({
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="0"
-              className="min-w-0 flex-1 bg-transparent text-[40px] font-extrabold leading-none text-ink placeholder:text-ink-faint focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent text-[2.5rem] font-extrabold leading-none text-ink placeholder:text-ink-faint focus:outline-none"
               dir="ltr"
             />
             <span className="shrink-0 rounded-xl bg-paper-deep px-2 py-1.5 text-xs font-extrabold text-sea-deep">

@@ -112,7 +112,7 @@ export function PhotoView({
             <CloseIcon className="h-4 w-4" />
           </span>
         </button>
-        <span className="min-w-0 truncate text-center text-[15px] font-semibold">
+        <span className="min-w-0 truncate text-center text-[0.9375rem] font-semibold">
           <bdi dir="ltr">{formatDate(photo.taken_on)}</bdi>
           {position && position.total > 1 && (
             <span className="ms-2 font-normal text-white/70">

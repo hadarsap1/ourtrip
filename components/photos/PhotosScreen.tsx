@@ -132,7 +132,7 @@ function PlaceSections<P extends { id: string }>({
     <>
       {range && (
         <div className="flex items-center justify-between gap-2 rounded-[14px] bg-green-soft px-4 py-2 text-green">
-          <span className="min-w-0 truncate text-[15px] font-semibold">
+          <span className="min-w-0 truncate text-[0.9375rem] font-semibold">
             {strings.photos.rangeShowing.replace("{place}", places.map((p) => p.label).join(", "))}
           </span>
           <button
@@ -141,7 +141,7 @@ function PlaceSections<P extends { id: string }>({
               setRange(null);
               window.history.replaceState(null, "", window.location.pathname);
             }}
-            className="ot-press min-h-9 shrink-0 rounded-full bg-surface px-3 text-[13px] font-semibold text-green"
+            className="ot-press min-h-9 shrink-0 rounded-full bg-surface px-3 text-[0.8125rem] font-semibold text-green"
           >
             {strings.photos.rangeAll}
           </button>
@@ -154,7 +154,7 @@ function PlaceSections<P extends { id: string }>({
               key={p.key}
               type="button"
               onClick={() => scrollToPlace(p.key)}
-              className="ot-press min-h-9 shrink-0 rounded-full bg-surface px-3.5 text-[15px] font-medium text-ink shadow-soft"
+              className="ot-press min-h-9 shrink-0 rounded-full bg-surface px-3.5 text-[0.9375rem] font-medium text-ink shadow-soft"
             >
               {p.flag && <span aria-hidden="true" className="me-1">{p.flag}</span>}
               <bdi>{p.label}</bdi>
@@ -648,7 +648,7 @@ function FamilyPhotosView() {
           isOwnerRole && trip ? (
             <label
               aria-busy={uploading}
-              className={`inline-flex min-h-11 items-center gap-1 rounded-full bg-coral px-4 text-[15px] font-bold text-on-coral ${uploading ? "opacity-70" : "cursor-pointer active:opacity-90"}`}
+              className={`inline-flex min-h-11 items-center gap-1 rounded-full bg-coral px-4 text-[0.9375rem] font-bold text-on-coral ${uploading ? "opacity-70" : "cursor-pointer active:opacity-90"}`}
             >
               <input
                 type="file"
@@ -821,7 +821,7 @@ function FamilyPhotosView() {
               )}
               {photo.status !== "approved" && (
                 <span
-                  className={`pointer-events-none absolute end-1.5 bottom-1.5 rounded-full px-2 py-0.5 text-[12px] font-semibold ${
+                  className={`pointer-events-none absolute end-1.5 bottom-1.5 rounded-full px-2 py-0.5 text-[0.75rem] font-semibold ${
                     photo.status === "pending" ? "bg-sun-tint text-sun-deep" : "bg-alert-tint text-alert"
                   }`}
                 >

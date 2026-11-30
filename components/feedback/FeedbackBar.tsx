@@ -194,7 +194,7 @@ export function FeedbackBar({
                 setReplyTo(c);
                 inputRef.current?.focus();
               }}
-              className="min-h-10 px-1 text-[15px] font-bold text-green underline underline-offset-2"
+              className="min-h-10 px-1 text-[0.9375rem] font-bold text-green underline underline-offset-2"
             >
               {strings.feedback.reply}
             </button>
@@ -242,7 +242,7 @@ export function FeedbackBar({
             aria-label={`${LABELS[t.kind]}${t.count ? ` (${t.count})` : ""}`}
             // segments of the capsule; mine is lifted onto surface, coral,
             // with a filled icon, so the state is never colour alone
-            className={`ot-press flex h-11 min-w-12 items-center justify-center gap-1.5 rounded-full px-3 text-[15px] font-semibold [&>svg]:h-[21px] [&>svg]:w-[21px] ${
+            className={`ot-press flex h-11 min-w-12 items-center justify-center gap-1.5 rounded-full px-3 text-[0.9375rem] font-semibold [&>svg]:h-[21px] [&>svg]:w-[21px] ${
               t.mineId
                 ? "bg-surface text-coral shadow-[0_1px_3px_rgba(0,0,0,0.1)]"
                 : "text-muted"
@@ -368,7 +368,7 @@ export function FeedbackBar({
             </p>
           )}
           {member.role === "guest" && (
-            <p className="text-[13px] font-medium text-muted">{strings.feedback.commentsHint}</p>
+            <p className="text-[0.8125rem] font-medium text-muted">{strings.feedback.commentsHint}</p>
           )}
         </div>
       )}

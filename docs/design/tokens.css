@@ -22,7 +22,7 @@
   --surface: #FFFFFF;
   --surface-2: #E5E5EA; /* = track */
   --text: #000000;
-  --text-muted: #6C6C70;
+  --text-muted: #5E5E63; /* 5.8:1 on bg, 5.1:1 on surface-2 (was #6C6C70, 4.2:1 on surface-2) */
   --border: #D1D1D6;
 
   /* brand: green */
@@ -77,7 +77,7 @@
   /* type (Rubik since 24/11/2026) */
   --font-family-base: "Rubik", system-ui, sans-serif; /* app uses next/font --font-rubik */
   --fs-caption: 12px;  --lh-caption: 16px;   /* the floor; nothing smaller */
-  --fs-body: 14px;     --lh-body: 20px;
+  --fs-body: 17px;     --lh-body: 22px;   /* iOS body; text-base */
   --fs-label-lg: 16px; --lh-label-lg: 24px;  /* buttons, sheet titles, 600 */
   --fs-input: 16px;    --lh-input: 24px;     /* every input, prevents iOS zoom */
   --fs-title: 20px;    --lh-title: 28px;     /* 700 */

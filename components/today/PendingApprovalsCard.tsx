@@ -50,7 +50,7 @@ export function PendingApprovalsCard({ tripId }: { tripId: string }) {
                 <span className={`ot-tile ${tone}`}>
                   <Icon strokeWidth={2.1} />
                 </span>
-                <span className="min-w-0 flex-1 truncate text-[17px] text-ink">{row.label}</span>
+                <span className="min-w-0 flex-1 truncate text-[1.0625rem] text-ink">{row.label}</span>
                 {row.count !== null && (
                   <span className={row.tone === "waiting" ? "ot-badge" : "ot-badge bg-surface-2! text-muted!"}>
                     <bdi>{row.count}</bdi>

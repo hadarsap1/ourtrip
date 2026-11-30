@@ -66,7 +66,7 @@ export function PreTripHome({
         <div className="relative flex h-[200px] flex-col items-center overflow-hidden rounded-3xl bg-sea-tint pt-5">
           {first && (
             <>
-              <span aria-hidden="true" className="text-[72px] leading-none">
+              <span aria-hidden="true" className="text-[4.5rem] leading-none">
                 {flagEmoji(first.countryCode)}
               </span>
               <p className="mt-2 text-sm font-bold text-sea-deep">
@@ -79,7 +79,7 @@ export function PreTripHome({
           <div className="min-w-0">
             <p className="ot-kicker">{trip.name}</p>
             <p className="flex items-baseline gap-2">
-              <span className="text-[40px] font-extrabold leading-[44px] tabular-nums text-ink">
+              <span className="text-[2.5rem] font-extrabold leading-[44px] tabular-nums text-ink">
                 <bdi>{left ?? "-"}</bdi>
               </span>
               <span className="text-xl font-bold text-ink">{left === 0 ? r.countdownToday : t.daysToGo}</span>
@@ -108,7 +108,7 @@ export function PreTripHome({
         <Link href="/budget" className="block rounded-2xl bg-surface p-4 shadow-soft">
           <p className="ot-kicker">{strings.nav.budget}</p>
           <p className="mt-1 text-sm text-ink-soft">{t.leftWholeTrip}</p>
-          <p className={`text-[36px] font-extrabold leading-[42px] tabular-nums ${progress.remaining < 0 ? "text-alert" : "text-ink"}`}>
+          <p className={`text-[2.25rem] font-extrabold leading-[42px] tabular-nums ${progress.remaining < 0 ? "text-alert" : "text-ink"}`}>
             <bdi>{money(progress.remaining)}</bdi>
           </p>
           {/* One number + a thin bar of what is used (a ring said the same twice). */}
@@ -200,7 +200,7 @@ function SegmentCard({ stretch, today }: { stretch: TimelineStretch; today: stri
     <article className={`flex w-[248px] shrink-0 flex-col gap-3 rounded-2xl border bg-surface p-4 ${stretch.isCurrent || stretch.isNext ? "border-sea" : "border-line"}`}>
       <div className="flex items-center gap-3">
         {/* The flag itself, not a full country colour (Hadar, 06/10/2026). */}
-        <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-paper-deep text-[30px] leading-none">
+        <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-paper-deep text-[1.875rem] leading-none">
           {flagEmoji(stretch.countryCode)}
         </span>
         <span className="min-w-0">

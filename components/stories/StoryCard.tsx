@@ -118,7 +118,7 @@ export function StoryCard({
 
         {(headline || story.mood) && (
           <div className="flex items-start justify-between gap-2">
-            {headline && <h2 className="text-[21px] font-semibold leading-[1.25] text-ink">{headline}</h2>}
+            {headline && <h2 className="text-[1.3125rem] font-semibold leading-[1.25] text-ink">{headline}</h2>}
             {story.mood && (
               <span className="ms-auto shrink-0 rounded-full bg-sun-tint px-2 py-0.5 text-base leading-6">
                 {story.mood}
@@ -130,7 +130,7 @@ export function StoryCard({
         {body && (
           <div>
             <p
-              className={`whitespace-pre-wrap text-[17px] leading-[1.5] text-ink [text-wrap:pretty] ${
+              className={`whitespace-pre-wrap text-[1.0625rem] leading-[1.5] text-ink [text-wrap:pretty] ${
                 folds && !open ? "line-clamp-3" : ""
               }`}
             >
@@ -140,7 +140,7 @@ export function StoryCard({
               <button
                 type="button"
                 onClick={() => setOpen(!open)}
-                className="mt-1 flex min-h-9 items-center text-[15px] font-medium text-green"
+                className="mt-1 flex min-h-9 items-center text-[0.9375rem] font-medium text-green"
               >
                 {open ? strings.stories.readLess : strings.stories.readMore}
               </button>

@@ -325,10 +325,10 @@ export function PhrasebookScreen() {
                       onClick={() => setShowEntry(entry)}
                       className="ot-row flex-col items-start! gap-0.5! py-2.5"
                     >
-                      <span className="block text-[17px] text-ink">
+                      <span className="block text-[1.0625rem] text-ink">
                         {entry.phrase_he}
                       </span>
-                      <span className="block text-[15px] font-medium text-green" dir="auto">
+                      <span className="block text-[0.9375rem] font-medium text-green" dir="auto">
                         {entry.phrase_local}
                       </span>
                       {entry.phonetic_he && (

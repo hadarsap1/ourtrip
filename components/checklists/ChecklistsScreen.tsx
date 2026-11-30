@@ -327,8 +327,8 @@ export function ChecklistsScreen() {
                     <span className={`ot-tile ${listItems.length > 0 && checkedCount === listItems.length ? "bg-success" : "bg-cat-transport"}`}>
                       <ChecklistIcon strokeWidth={2.1} />
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-[17px] text-ink">{list.title}</span>
-                    <span className="shrink-0 text-[15px] tabular-nums text-muted" dir="ltr">
+                    <span className="min-w-0 flex-1 truncate text-[1.0625rem] text-ink">{list.title}</span>
+                    <span className="shrink-0 text-[0.9375rem] tabular-nums text-muted" dir="ltr">
                       {checkedCount}/{listItems.length}
                     </span>
                     <ChevronForwardIcon className="h-4 w-4 shrink-0 text-ink-faint" />
@@ -357,7 +357,7 @@ export function ChecklistsScreen() {
                   <button
                     type="button"
                     onClick={() => setOpenListId(template.id)}
-                    className="min-w-0 flex-1 text-start text-[17px] text-ink"
+                    className="min-w-0 flex-1 text-start text-[1.0625rem] text-ink"
                   >
                     {template.title}
                     <span className="ms-2 text-xs font-normal text-ink-soft" dir="ltr">
@@ -372,7 +372,7 @@ export function ChecklistsScreen() {
                         strings.checklists.listCreated
                       )
                     }
-                    className="ot-press shrink-0 rounded-full bg-green-soft px-3.5 py-1.5 text-[13px] font-semibold text-green"
+                    className="ot-press shrink-0 rounded-full bg-green-soft px-3.5 py-1.5 text-[0.8125rem] font-semibold text-green"
                   >
                     {strings.checklists.useTemplate}
                   </button>

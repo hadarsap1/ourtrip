@@ -94,15 +94,15 @@ export function EpisodeCard({
           <span className="rounded-full bg-alert-tint px-2 py-0.5 font-bold text-alert">{strings.podcast.rejected}</span>
         )}
       </div>
-      <h2 className="text-[22px] font-extrabold leading-[1.2] text-ink">{episode.title}</h2>
-      {by && <p className="text-[15px] text-muted">{strings.podcast.narrators.replace("{names}", by)}</p>}
+      <h2 className="text-[1.375rem] font-extrabold leading-[1.2] text-ink">{episode.title}</h2>
+      {by && <p className="text-[0.9375rem] text-muted">{strings.podcast.narrators.replace("{names}", by)}</p>}
       {episode.description && (
         <p className="whitespace-pre-wrap text-base leading-[1.45] text-ink">{episode.description}</p>
       )}
       {url ? (
         <AudioPlayer src={url} audioRef={audioRef} durationSeconds={episode.duration_seconds} />
       ) : (
-        <p className="text-[13px] text-muted">{strings.podcast.playError}</p>
+        <p className="text-[0.8125rem] text-muted">{strings.podcast.playError}</p>
       )}
 
       {onApprove && onReject && (

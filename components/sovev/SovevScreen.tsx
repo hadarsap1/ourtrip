@@ -24,7 +24,7 @@ export function SovevBrand({
 }) {
   const badge = size === "lg" ? 72 : size === "md" ? 48 : 32;
   const word =
-    size === "lg" ? "text-[40px] leading-[48px]" : size === "md" ? "text-[26px] leading-[34px]" : "text-xl leading-[28px]";
+    size === "lg" ? "text-[2.5rem] leading-[48px]" : size === "md" ? "text-[1.625rem] leading-[34px]" : "text-xl leading-[28px]";
   return (
     <div className="flex items-center gap-3">
       {/* decorative: the wordmark beside it carries the name */}

@@ -1401,6 +1401,8 @@ export const strings = {
     signInAgain: "התחברות מחדש",
     confirmTitle: "רק לוודא",
     confirmYes: "כן, ממשיכים",
+    discardQuestion: "לסגור בלי לשמור? מה שמילאתם עוד לא נשמר.",
+    discardYes: "סגירה בלי שמירה",
     save: "שמירה",
     cancel: "ביטול",
     delete: "מחיקה",

@@ -80,37 +80,37 @@ export function NotificationsScreen() {
             <span className="ot-tile bg-cat-ins">
               <RainIcon strokeWidth={2.1} />
             </span>
-            <span className="min-w-0 flex-1 text-[15px] leading-snug text-ink">{s.whatWeather}</span>
+            <span className="min-w-0 flex-1 text-[0.9375rem] leading-snug text-ink">{s.whatWeather}</span>
           </li>
           <li className="ot-row min-h-[52px]">
             <span className="ot-tile bg-cat-flight">
               <PlaneIcon strokeWidth={2.1} />
             </span>
-            <span className="min-w-0 flex-1 text-[15px] leading-snug text-ink">{s.whatCheckin}</span>
+            <span className="min-w-0 flex-1 text-[0.9375rem] leading-snug text-ink">{s.whatCheckin}</span>
           </li>
           <li className="ot-row min-h-[52px]">
             <span className="ot-tile bg-cat-food">
               <CalendarIcon strokeWidth={2.1} />
             </span>
-            <span className="min-w-0 flex-1 text-[15px] leading-snug text-ink">{s.whatTomorrow}</span>
+            <span className="min-w-0 flex-1 text-[0.9375rem] leading-snug text-ink">{s.whatTomorrow}</span>
           </li>
           <li className="ot-row min-h-[52px]">
             <span className="ot-tile bg-cat-transport">
               <MessagesIcon strokeWidth={2.1} />
             </span>
-            <span className="min-w-0 flex-1 text-[15px] leading-snug text-ink">{s.whatWall}</span>
+            <span className="min-w-0 flex-1 text-[0.9375rem] leading-snug text-ink">{s.whatWall}</span>
           </li>
           <li className="ot-row min-h-[52px]">
             <span className="ot-tile bg-cat-shop">
               <CameraIcon strokeWidth={2.1} />
             </span>
-            <span className="min-w-0 flex-1 text-[15px] leading-snug text-ink">{s.whatPhoto}</span>
+            <span className="min-w-0 flex-1 text-[0.9375rem] leading-snug text-ink">{s.whatPhoto}</span>
           </li>
           <li className="ot-row min-h-[52px]">
             <span className="ot-tile bg-cat-activity">
               <HeartIcon strokeWidth={2.1} />
             </span>
-            <span className="min-w-0 flex-1 text-[15px] leading-snug text-ink">{s.whatFeedback}</span>
+            <span className="min-w-0 flex-1 text-[0.9375rem] leading-snug text-ink">{s.whatFeedback}</span>
           </li>
         </ul>
       </section>

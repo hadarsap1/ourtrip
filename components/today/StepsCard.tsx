@@ -79,8 +79,8 @@ export function StepsCard({ tripId }: { tripId: string }) {
   return (
     <section className="rounded-card bg-surface px-4 py-3.5 shadow-soft">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <h2 className="text-[17px] font-semibold text-ink">{t.title}</h2>
-        <ul className="flex flex-wrap gap-3 text-[13px] text-muted">
+        <h2 className="text-[1.0625rem] font-semibold text-ink">{t.title}</h2>
+        <ul className="flex flex-wrap gap-3 text-[0.8125rem] text-muted">
           {data.parents.map((p, i) => {
             const n = stepsOn(data.rows, p.id, today);
             return (
@@ -107,15 +107,15 @@ export function StepsCard({ tripId }: { tripId: string }) {
                     />
                   ))}
                 </div>
-                <span className="text-[13px] text-muted">{formatWeekdayNarrow(d.date)}</span>
+                <span className="text-[0.8125rem] text-muted">{formatWeekdayNarrow(d.date)}</span>
               </div>
             ))}
           </div>
         </figure>
       )}
-      {!anyToday && <p className="mt-2 text-[13px] text-muted">{t.notReportedToday}</p>}
+      {!anyToday && <p className="mt-2 text-[0.8125rem] text-muted">{t.notReportedToday}</p>}
       {stay && place && (
-        <p className="mt-1 text-[13px] text-muted">
+        <p className="mt-1 text-[0.8125rem] text-muted">
           {data.parents
             .map((p) => `${p.name}: ${fmt(totalBetween(data.rows, p.id, stay.from, today))}`)
             .join(" · ")}{" "}

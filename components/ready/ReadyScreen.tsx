@@ -102,7 +102,7 @@ export function ReadyScreen() {
         <h1 className="text-xs font-bold uppercase tracking-[0.08em] text-white/70">
           {s.title}
         </h1>
-        <p className="mt-1 text-[26px] font-extrabold leading-tight">
+        <p className="mt-1 text-[1.625rem] font-extrabold leading-tight">
           {left == null
             ? s.noDate
             : left > 0

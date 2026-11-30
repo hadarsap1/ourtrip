@@ -780,7 +780,7 @@ export function ItineraryScreen() {
                     <button
                       type="button"
                       onClick={() => setDayForm({ day: null })}
-                      className="ot-press rounded-[14px] bg-sea py-3 text-[15px] font-semibold text-on-sea"
+                      className="ot-press rounded-[14px] bg-sea py-3 text-[0.9375rem] font-semibold text-on-sea"
                     >
                       {strings.itinerary.addDay}
                     </button>
