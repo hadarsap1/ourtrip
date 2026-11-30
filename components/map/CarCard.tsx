@@ -115,7 +115,7 @@ export function CarCard({
     : null;
 
   return (
-    <section className="rounded-2xl border border-line bg-surface p-3 shadow-sm">
+    <section className="rounded-2xl bg-surface p-3 shadow-sm shadow-soft">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-bold text-ink">
           <CarIcon className="inline-block h-4 w-4 align-text-bottom" /> {strings.map.car}
@@ -175,7 +175,7 @@ export function CarCard({
         type="button"
         onClick={() => void handleSave()}
         disabled={busy}
-        className="mt-3 w-full rounded-xl border border-sea py-2.5 text-sm font-semibold text-sea hover:bg-sea-tint disabled:opacity-50"
+        className="mt-3 w-full rounded-xl py-2.5 text-sm font-semibold hover:bg-sea-tint disabled:opacity-50 bg-green-soft text-green ot-press"
       >
         {strings.map.carSave}
       </button>

@@ -62,7 +62,7 @@ export function PreviewCard() {
     setChosen((prev) => (prev.includes(label) ? prev.filter((l) => l !== label) : [...prev, label]));
 
   return (
-    <section id="preview" className="scroll-mt-4 rounded-card border border-line bg-surface px-3.5 py-3">
+    <section id="preview" className="scroll-mt-4 rounded-card bg-surface px-3.5 py-3 shadow-soft">
       <h2 className="text-sm font-bold text-ink">{t.title}</h2>
       <p className="mt-1 text-xs text-ink-soft">{t.hint}</p>
 
@@ -103,7 +103,7 @@ export function PreviewCard() {
               type="button"
               disabled={busy !== null}
               onClick={() => setPicking(false)}
-              className="min-h-[44px] rounded-xl border border-line px-4 text-sm font-bold text-ink-soft"
+              className="min-h-[44px] rounded-xl px-4 text-sm font-bold text-ink-soft bg-track ot-press"
             >
               {t.cancel}
             </button>
@@ -123,7 +123,7 @@ export function PreviewCard() {
             type="button"
             disabled={busy !== null}
             onClick={() => void go("kid")}
-            className="min-h-[44px] rounded-xl border border-sea text-sm font-bold text-sea disabled:opacity-60"
+            className="min-h-[44px] rounded-xl text-sm font-bold disabled:opacity-60 bg-green-soft text-green ot-press"
           >
             {busy === "kid" ? t.starting : t.asKid}
           </button>

@@ -253,7 +253,7 @@ export function JarScreen() {
           {quotes.map((q) => {
             const who = speakers(q);
             return (
-              <li key={q.id} className="rounded-2xl border border-line bg-surface p-4 shadow-sm">
+              <li key={q.id} className="rounded-2xl bg-surface p-4 shadow-sm shadow-soft">
                 <p className="text-lg font-semibold leading-relaxed text-ink">״{q.quote}״</p>
                 {q.meant && (
                   <p className="mt-1 text-sm text-ink-soft">
@@ -275,7 +275,7 @@ export function JarScreen() {
                   <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink-soft">{q.background}</p>
                 )}
                 {isOwner && (
-                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-2.5 text-xs">
+                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-hairline pt-2.5 text-xs">
                     <label className="flex min-h-[44px] items-center gap-2 font-semibold text-ink">
                       <input
                         type="checkbox"
@@ -374,7 +374,7 @@ export function JarScreen() {
                 type="button"
                 onClick={addOther}
                 disabled={otherName.trim() === ""}
-                className="min-h-[44px] shrink-0 rounded-xl border border-line px-3 text-sm font-semibold text-sea disabled:opacity-40"
+                className="min-h-[44px] shrink-0 rounded-xl px-3 text-sm font-semibold text-sea disabled:opacity-40 bg-track ot-press"
               >
                 {s.otherAdd}
               </button>

@@ -399,14 +399,14 @@ export function OptionsScreen() {
         <button
           type="button"
           onClick={() => setExtracting(true)}
-          className="rounded-2xl border border-sea bg-surface py-3 font-semibold text-sea shadow-sm"
+          className="rounded-2xl py-3 font-semibold shadow-sm bg-green-soft text-green ot-press"
         >
           <ClipboardIcon className="inline-block h-4 w-4 align-text-bottom" /> {s.importTitle}
         </button>
       </div>
 
       {options.length > 0 && (
-        <div className="flex rounded-2xl border border-line bg-surface p-1">
+        <div className="flex rounded-2xl bg-surface p-1 shadow-soft">
           {(["list", "map"] as const).map((mode) => (
             <button
               key={mode}
@@ -558,7 +558,7 @@ export function OptionsScreen() {
                         return (
                           <li
                             key={o.id}
-                            className="rounded-2xl border border-line bg-surface p-3 shadow-sm"
+                            className="rounded-2xl bg-surface p-3 shadow-sm shadow-soft"
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div className="min-w-0 flex-1">
@@ -635,7 +635,7 @@ export function OptionsScreen() {
                               </div>
                             </div>
 
-                            <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-2 text-xs">
+                            <div className="mt-3 flex flex-wrap gap-2 border-t border-hairline pt-2 text-xs">
                               {status !== "shortlist" && status !== "booked" && (
                                 <button
                                   type="button"

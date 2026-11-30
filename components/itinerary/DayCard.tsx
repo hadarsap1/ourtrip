@@ -99,7 +99,7 @@ export function DayCard({
   const isToday = day.date === todayISO();
 
   return (
-    <section className="overflow-hidden rounded-card border border-line bg-surface">
+    <section className="overflow-hidden rounded-card bg-surface shadow-soft">
       {/* Day header on paper-deep rather than sea-tint: the tint now means
           "happening now" and shouldn't mark every day on the screen. */}
       <div className="flex items-center gap-1 bg-paper-deep pe-1.5">
@@ -190,7 +190,7 @@ export function DayCard({
             items={items.map((i) => i.id)}
             strategy={verticalListSortingStrategy}
           >
-            <ul className="divide-y divide-line">
+            <ul className="divide-y divide-hairline">
               {items.map((item, index) => (
                 <SortableItem
                   key={item.id}
@@ -215,7 +215,7 @@ export function DayCard({
       {/* Two ways to fill a day: type something new, or take one of the
           places already collected in the bank. Before the second button
           existed, 343 options had no way onto a day at all. */}
-      <div className="grid grid-cols-2 border-t border-line">
+      <div className="grid grid-cols-2 border-t border-hairline">
         <button
           type="button"
           onClick={onAddItem}

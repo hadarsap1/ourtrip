@@ -141,7 +141,7 @@ function ExpensePrompt({
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="min-h-[44px] rounded-xl border border-line px-4 py-3 font-semibold text-ink-soft hover:bg-paper-deep"
+            className="min-h-[44px] rounded-xl px-4 py-3 font-semibold text-ink-soft bg-track ot-press"
           >
             {strings.bookings.expenseSkip}
           </button>

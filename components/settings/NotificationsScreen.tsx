@@ -72,7 +72,7 @@ export function NotificationsScreen() {
       </header>
 
       {/* what we send */}
-      <section className="rounded-2xl border border-line bg-surface p-4 shadow-sm">
+      <section className="rounded-2xl bg-surface p-4 shadow-sm shadow-soft">
         <h2 className="mb-2 text-sm font-bold text-ink">{s.whatTitle}</h2>
         <ul className="space-y-1.5 text-sm text-ink-soft">
           <li className="flex items-center gap-2">
@@ -129,7 +129,7 @@ export function NotificationsScreen() {
             type="button"
             onClick={onDisable}
             disabled={busy}
-            className="w-full rounded-2xl border border-line bg-surface py-3 font-medium text-ink-soft disabled:opacity-50"
+            className="w-full rounded-2xl bg-surface py-3 font-medium text-ink-soft disabled:opacity-50 shadow-soft ot-press"
           >
             {s.disable}
           </button>

@@ -260,7 +260,7 @@ export function FactsScreen() {
             {facts.map((fact) => (
               <li
                 key={fact.id}
-                className="flex items-start gap-3 rounded-2xl border border-line bg-surface p-4 shadow-sm"
+                className="flex items-start gap-3 rounded-2xl bg-surface p-4 shadow-sm shadow-soft"
               >
                 <span className="text-2xl leading-none" aria-hidden="true">
                   {fact.emoji ?? "✨"}
@@ -321,7 +321,7 @@ export function FactsScreen() {
               setDraft({ fact: "", emoji: "" });
             }}
             disabled={busy}
-            className="rounded-2xl border border-line bg-surface py-3 text-sm font-bold text-sea disabled:opacity-60"
+            className="rounded-2xl bg-surface py-3 text-sm font-bold text-sea disabled:opacity-60 shadow-soft ot-press"
           >
             {s.addFact}
           </button>

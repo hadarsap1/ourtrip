@@ -65,7 +65,7 @@ export function EditTextSheet({
             type="button"
             onClick={onClose}
             disabled={busy}
-            className="rounded-xl border border-line px-4 py-3 font-semibold text-ink-soft"
+            className="rounded-xl px-4 py-3 font-semibold text-ink-soft bg-track ot-press"
           >
             {strings.common.cancel}
           </button>

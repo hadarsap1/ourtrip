@@ -285,9 +285,9 @@ export function MessagesScreen() {
     return (
       <div
         key={message.id}
-        className={`flex flex-col gap-1.5 rounded-3xl px-4 py-3.5 text-ink shadow-card ${
-          mine ? "bg-green-soft" : "bg-surface"
-        } ${pending ? "border-2 border-dashed border-sun-deep" : "border border-line"}`}
+        className={`flex flex-col gap-1.5 rounded-3xl px-4 py-3.5 text-ink ${
+          mine ? "bg-green-soft" : "bg-surface shadow-soft"
+        } ${pending ? "border-2 border-dashed border-sun-deep" : ""}`}
       >
         {/* name on the start side, date on the end side, with a real gap
             between them (it read "Asaf Lotan31/10") */}
@@ -391,7 +391,7 @@ export function MessagesScreen() {
                     if (!(await askConfirm(strings.wall.rejectConfirm))) return;
                     act(() => deleteMessage(message.id));
                   }}
-                  className="min-h-9 rounded-full border border-line bg-surface px-3 font-bold text-ink-soft"
+                  className="ot-press min-h-9 rounded-full bg-surface px-3 font-semibold text-ink-soft shadow-soft"
                 >
                   {strings.wall.reject}
                 </button>

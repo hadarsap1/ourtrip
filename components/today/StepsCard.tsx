@@ -77,7 +77,7 @@ export function StepsCard({ tripId }: { tripId: string }) {
   const anyToday = ids.some((id) => stepsOn(data.rows, id, today) !== null);
 
   return (
-    <section className="rounded-card border border-line bg-surface px-4 py-3.5 shadow-card">
+    <section className="rounded-card bg-surface px-4 py-3.5 shadow-soft">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h2 className="text-base font-extrabold text-ink">{t.title}</h2>
         <ul className="flex flex-wrap gap-3 text-[13px] text-muted">

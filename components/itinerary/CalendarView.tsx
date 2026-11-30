@@ -74,7 +74,7 @@ export function CalendarView({
       <button
         type="button"
         onClick={() => setMonthsBefore((n) => n + 6)}
-        className="w-full rounded-xl border border-line bg-surface py-2 text-xs font-medium text-ink-soft"
+        className="w-full rounded-xl bg-surface py-2 text-xs font-medium text-ink-soft shadow-soft ot-press"
       >
         {strings.itinerary.calendarEarlier}
       </button>
@@ -205,7 +205,7 @@ export function CalendarView({
       <button
         type="button"
         onClick={() => setMonthsAfter((n) => n + 6)}
-        className="w-full rounded-xl border border-line bg-surface py-2 text-xs font-medium text-ink-soft"
+        className="w-full rounded-xl bg-surface py-2 text-xs font-medium text-ink-soft shadow-soft ot-press"
       >
         {strings.itinerary.calendarLater}
       </button>

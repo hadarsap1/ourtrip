@@ -26,7 +26,7 @@ export function SosStrip() {
   if (pathname === "/" || HIDDEN_ON.some((p) => pathname.startsWith(p))) return null;
 
   return (
-    <div className="flex h-11 shrink-0 items-center justify-end border-b border-line bg-paper px-3 lg:hidden">
+    <div className="flex h-11 shrink-0 items-center justify-end border-b border-hairline bg-paper px-3 lg:hidden">
       <Link
         href="/emergency"
         aria-label={strings.emergency.sosStripLabel}

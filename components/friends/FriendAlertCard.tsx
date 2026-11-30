@@ -42,7 +42,7 @@ export function FriendAlertCard({ tripId }: { tripId: string }) {
   }
 
   return (
-    <section className="space-y-2 rounded-card border border-line bg-surface p-4 shadow-card">
+    <section className="space-y-2 rounded-card bg-surface p-4 shadow-soft">
       <h2 className="text-lg font-bold text-ink">{f.alertTitle}</h2>
       <p className="text-sm text-ink-soft">{f.alertHint}</p>
       <fieldset>

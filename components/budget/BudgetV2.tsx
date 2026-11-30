@@ -70,7 +70,7 @@ export function BudgetV2({
       {/* hero: one number (what is left), and the two it comes from. The
           14-day sparkline and "today" line went: Sivan could not read the
           screen (17/11/2026), and neither answered a question she asks. */}
-      <section className="rounded-card border border-line bg-surface px-4 py-4 shadow-[var(--e1)]">
+      <section className="rounded-card bg-surface px-4 py-4 shadow-soft">
         {/* What was spent and how much of it in cash (Hadar 24/11/2026). No
             "what is left"; the target only as a quiet line below, and it is
             set in Settings. */}
@@ -89,7 +89,7 @@ export function BudgetV2({
           </div>
         </dl>
         {totalBudget != null && totalBudget > 0 && (
-          <p className="mt-2.5 border-t border-line pt-2 text-sm text-ink-soft">
+          <p className="mt-2.5 border-t border-hairline pt-2 text-sm text-ink-soft">
             {t.targetLine.split("{amount}")[0]}
             <bdi>{ils(totalBudget)}</bdi>
           </p>
@@ -107,9 +107,9 @@ export function BudgetV2({
       />
 
       {tab === "categories" ? (
-        <ul className="overflow-hidden rounded-card border border-line bg-surface">
+        <ul className="overflow-hidden rounded-card bg-surface shadow-soft">
           {categories.map((c) => (
-            <li key={c.id} className="border-t border-line first:border-t-0">
+            <li key={c.id} className="border-t border-hairline first:border-t-0">
               <button
                 type="button"
                 onClick={() => onPickCategory(c)}

@@ -134,7 +134,7 @@ export function PlanMyDaySheet({
                       </span>
                     </p>
                   )}
-                  <div className="flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2">
+                  <div className="flex items-center gap-3 rounded-xl bg-surface px-3 py-2 shadow-soft">
                     <bdi className="w-12 shrink-0 text-sm font-extrabold tabular-nums text-sea">{hhmm(s.start)}</bdi>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-bold text-ink">{s.option.title}</span>
@@ -144,7 +144,7 @@ export function PlanMyDaySheet({
                       type="button"
                       onClick={() => setEdited({ key: input, plan: swapStop(plan, i, input) })}
                       aria-label={t.swapLabel.replace("{title}", s.option.title)}
-                      className="shrink-0 rounded-lg border border-line px-3 text-sm font-semibold text-ink"
+                      className="shrink-0 rounded-lg px-3 text-sm font-semibold text-ink bg-track ot-press"
                     >
                       {t.swap}
                     </button>
@@ -170,7 +170,7 @@ export function PlanMyDaySheet({
               type="button"
               onClick={() => setSeed((n) => n + 1)}
               disabled={plan.length === 0}
-              className="rounded-xl border border-line bg-surface py-3 text-base font-bold text-ink disabled:opacity-50"
+              className="rounded-xl bg-surface py-3 text-base font-bold text-ink disabled:opacity-50 shadow-soft ot-press"
             >
               {t.regenerate}
             </button>

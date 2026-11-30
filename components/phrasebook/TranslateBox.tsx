@@ -25,7 +25,7 @@ export function TranslateBox({
 }) {
   const s = strings.phrasebook;
   return (
-    <section className="rounded-2xl border border-line bg-surface p-3.5">
+    <section className="rounded-2xl bg-surface p-3.5 shadow-soft">
       <h2 className="text-sm font-bold text-ink">{s.translateTitle}</h2>
       <p className="mt-0.5 text-xs text-ink-soft">{s.translateHint}</p>
 

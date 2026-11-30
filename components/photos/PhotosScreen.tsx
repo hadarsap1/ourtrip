@@ -235,7 +235,7 @@ function GuestPhotosView() {
       <PlaceSections
         groups={groups}
         tile={(photo) => (
-          <li key={photo.id} className="overflow-hidden rounded-[22px] border border-line bg-surface shadow-card">
+          <li key={photo.id} className="overflow-hidden rounded-[22px] bg-surface shadow-soft">
             {guestTile(photo)}
             {photo.caption && (
               <div className="px-3 py-2">
@@ -247,7 +247,7 @@ function GuestPhotosView() {
       />
 
       {googlePhotos.length > 0 && (
-        <div className="space-y-3 border-t border-line pt-4">
+        <div className="space-y-3 border-t border-hairline pt-4">
           <h2 className="text-lg font-bold text-ink">
             {strings.googlePhotos.title}
           </h2>
@@ -658,7 +658,7 @@ function FamilyPhotosView() {
           tile={(photo) => (
             <li
               key={photo.id}
-              className="overflow-hidden rounded-[22px] border border-line bg-surface shadow-card"
+              className="overflow-hidden rounded-[22px] bg-surface shadow-soft"
             >
               <PhotoTile photo={photo} badge={feedback.photoBadge(photo.id)} onOpen={() => setViewing(photo)} />
               <div className="space-y-2 p-2.5 text-sm">
@@ -672,7 +672,7 @@ function FamilyPhotosView() {
                     onClick={() => setCaptionFor(photo)}
                     // reads as the field it opens (the caption sheet keeps the
                     // kid-edit-goes-back-to-approval rule in one place)
-                    className={`flex min-h-10 w-full items-center rounded-xl border border-line bg-bg px-3 text-start ${photo.caption ? "font-bold text-green" : "text-muted"}`}
+                    className={`flex min-h-10 w-full items-center rounded-xl bg-bg px-3 text-start ot-press ${photo.caption ? "font-bold text-green" : "text-muted"}`}
                   >
                     {photo.caption ? strings.photos.editText : strings.photos.addText}
                   </button>
@@ -751,7 +751,7 @@ function FamilyPhotosView() {
 
       {/* Google Photos: owner imports, family (owner + kids) views */}
       {trip && view === "places" && (
-        <div className="border-t border-line pt-4">
+        <div className="border-t border-hairline pt-4">
           <GooglePhotosSection tripId={trip.id} isOwner={isOwner} />
         </div>
       )}

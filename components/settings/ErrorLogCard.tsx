@@ -57,7 +57,7 @@ export function ErrorLogCard() {
   }
 
   return (
-    <section className="rounded-card border border-line bg-surface px-3.5 py-3">
+    <section className="rounded-card bg-surface px-3.5 py-3 shadow-soft">
       <h2 className="text-sm font-bold text-ink">{t.logTitle}</h2>
       <p className="mt-1 text-xs text-ink-soft">{t.logCount.replace("{n}", String(entries.length))}</p>
       <ul className="mt-2 space-y-2">
@@ -80,14 +80,14 @@ export function ErrorLogCard() {
         <button
           type="button"
           onClick={() => void copy()}
-          className="min-h-[44px] rounded-xl border border-line bg-surface text-sm font-bold text-ink active:bg-paper-deep"
+          className="min-h-[44px] rounded-xl bg-surface text-sm font-bold text-ink shadow-soft ot-press"
         >
           {copied ? t.logCopied : t.logCopy}
         </button>
         <button
           type="button"
           onClick={() => void clear()}
-          className="min-h-[44px] rounded-xl border border-line bg-surface text-sm font-bold text-ink active:bg-paper-deep"
+          className="min-h-[44px] rounded-xl bg-surface text-sm font-bold text-ink shadow-soft ot-press"
         >
           {t.logClear}
         </button>

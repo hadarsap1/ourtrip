@@ -11,7 +11,7 @@
   --sun-deep: #875a0a;   /* text on sun-tint, 4.9:1 */
   --postcard-from: #4e6b45;
   --postcard-to: #3b5234;
-  --shadow-card-value: 0 4px 14px rgba(43, 33, 24, 0.06);
+  --shadow-card-value: 0 1px 2px rgba(43, 33, 24, 0.05), 0 6px 18px rgba(43, 33, 24, 0.06);
   --shadow-hero-value: 0 12px 28px rgba(43, 33, 24, 0.18);
   --shadow-nav-value: 0 8px 24px rgba(43, 33, 24, 0.14);
   /* Placeholder hero (no cover image) and the scrim under text on a photo.
@@ -166,9 +166,9 @@ body {
    utility ordering, and can be dropped onto any screen for a consistent look. */
 .ot-card {
   border-radius: var(--radius-stamp);
-  border: 1px solid var(--color-line);
+  border: 0.5px solid var(--glass-line);
   background: var(--surface);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-soft);
 }
 
 /* Small colored label that sits above a section title - a travel-log "eyebrow". */
@@ -312,9 +312,12 @@ h1 {
   font-weight: 600;
 }
 .ot-title {
-  font-size: 1.5rem;
-  line-height: 2rem;
+  /* Apple polish (30/11/2026): a large title on every screen, a step under
+     .ot-h1 so the header rows that carry buttons beside it still fit. */
+  font-size: 30px;
+  line-height: 1.15;
   font-weight: 600;
+  letter-spacing: -0.4px;
   color: var(--text);
 }
 .ot-h1 {
@@ -412,4 +415,179 @@ body[data-chat] main {
     text-align: -webkit-match-parent;
     text-align: match-parent;
   }
+}
+
+/* ---------------------------------------------------------------------------
+   Apple polish (30/11/2026, Hadar approved the mockup): an HIG layer over
+   "קרם חם". Same palette and faces; what changes is material, hierarchy and
+   touch. Pieces:
+   - .ot-glass: the translucent bar material (bottom bar, compact title bar).
+   - .ot-large / .ot-eyebrow / .ot-section: the iOS type roles.
+   - .ot-group + .ot-row: inset grouped lists with hairline separators.
+   - .ot-tile: the colored rounded-square icon of a list row.
+   - .ot-press: a 0.97 spring on tap for cards and buttons.
+   - .ot-surface: a card set off by fill and a soft shadow, no border.
+--------------------------------------------------------------------------- */
+:root {
+  --glass-bg: color-mix(in srgb, var(--surface) 74%, transparent);
+  --glass-line: rgba(43, 33, 24, 0.1);
+  --hairline: rgba(43, 33, 24, 0.12);
+  --shadow-soft: 0 1px 2px rgba(43, 33, 24, 0.05), 0 6px 18px rgba(43, 33, 24, 0.06);
+  --spring: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:root[data-theme="dark"] {
+  --glass-bg: color-mix(in srgb, var(--surface) 76%, transparent);
+  --glass-line: rgba(241, 230, 210, 0.1);
+  --hairline: rgba(241, 230, 210, 0.12);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+@theme inline {
+  --color-hairline: var(--hairline);
+  --shadow-soft: var(--shadow-soft);
+}
+
+.ot-glass {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 0.5px solid var(--glass-line);
+}
+/* No blur support (older Android WebView): a near-opaque bar instead, so text
+   behind it never fights the labels. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ot-glass {
+    background: color-mix(in srgb, var(--surface) 96%, transparent);
+  }
+}
+
+/* Type roles. Large title is .ot-h1 (36, Rubik 600); these sit around it. */
+.ot-eyebrow {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.ot-section {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--text-muted);
+  padding-inline: 16px;
+  margin-bottom: 7px;
+}
+.ot-title2 {
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ot-surface {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+}
+
+/* Inset grouped list. Rows separate by a hairline that starts after the icon
+   tile (56px in from the start edge), the way iOS Settings does. */
+.ot-group {
+  background: var(--surface);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+}
+.ot-group > li,
+.ot-group > .ot-row {
+  position: relative;
+}
+.ot-group > li + li::before,
+.ot-group > .ot-row + .ot-row::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: var(--row-inset, 56px);
+  inset-inline-end: 0;
+  height: 0.5px;
+  background: var(--hairline);
+  z-index: 1;
+}
+.ot-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  width: 100%;
+  padding: 6px 14px;
+  text-align: start;
+  transition: background-color 0.15s;
+}
+:where(a, button).ot-row:active {
+  background: var(--surface-2);
+}
+.ot-tile {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: var(--cat-on);
+}
+.ot-tile > svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Count on a row or a tab: the iOS red-dot number. */
+.ot-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding-inline: 7px;
+  border-radius: 11px;
+  background: var(--coral);
+  color: var(--coral-contrast);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ot-press {
+    transition: transform 0.28s var(--spring), background-color 0.15s, box-shadow 0.2s;
+  }
+  .ot-press:active {
+    transform: scale(0.97);
+    transition-duration: 0.12s;
+  }
+}
+
+/* The reactions capsule (tapback): one track, the chosen one lifted. */
+.ot-tapback {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--surface-2) 70%, var(--surface));
+}
+
+/* Sheets slide up on a spring; the backdrop fades. */
+@media (prefers-reduced-motion: no-preference) {
+  .ot-sheet-in {
+    animation: ot-sheet-in 0.38s var(--spring) both;
+  }
+  .ot-fade-in {
+    animation: ot-fade-in 0.25s ease-out both;
+  }
+}
+@keyframes ot-sheet-in {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes ot-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }

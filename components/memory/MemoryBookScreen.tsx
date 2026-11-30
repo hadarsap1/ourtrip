@@ -90,7 +90,7 @@ export function MemoryBookScreen() {
       ) : (
         <article className="space-y-8 rounded-2xl bg-surface p-6 shadow-sm print:p-0 print:shadow-none">
           {/* cover */}
-          <header className="border-b border-line pb-6 text-center">
+          <header className="border-b border-hairline pb-6 text-center">
             <p className="text-sm text-ink-soft">{s.coverPrefix}</p>
             <h2 className="mt-1 text-3xl font-bold text-ink">{book!.tripName}</h2>
             <p className="mt-2 text-sm text-ink-soft">

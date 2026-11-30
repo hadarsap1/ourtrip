@@ -66,7 +66,7 @@ export function EpisodeCard({
   return (
     <article
       id={`episode-${episode.id}`}
-      className="scroll-mt-4 flex flex-col gap-2.5 rounded-[26px] border border-line bg-surface p-4 shadow-card"
+      className="scroll-mt-4 flex flex-col gap-2.5 rounded-[26px] bg-surface p-4 shadow-soft"
     >
       <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-sm text-muted">
         {approved && (
@@ -113,7 +113,7 @@ export function EpisodeCard({
           <button
             type="button"
             onClick={onReject}
-            className="min-h-12 rounded-full border border-line font-bold text-muted"
+            className="min-h-12 rounded-full font-bold text-muted bg-surface shadow-soft ot-press"
           >
             {strings.podcast.reject}
           </button>
@@ -151,7 +151,7 @@ export function EpisodeCard({
             <button
               type="button"
               onClick={onShare}
-              className="flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-sm font-bold text-ink"
+              className="flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-bold text-ink bg-surface shadow-soft ot-press"
             >
               <ShareIcon className="h-4 w-4" /> {strings.share.whatsapp}
             </button>
@@ -160,7 +160,7 @@ export function EpisodeCard({
             <button
               type="button"
               onClick={onEdit}
-              className="flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-sm font-bold text-ink"
+              className="flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-bold text-ink bg-surface shadow-soft ot-press"
             >
               <EditIcon className="h-4 w-4" /> {strings.podcastEdit.open}
             </button>
@@ -170,7 +170,7 @@ export function EpisodeCard({
               type="button"
               onClick={onDelete}
               aria-label={strings.common.delete}
-              className="ms-auto grid place-items-center rounded-full border border-line text-muted"
+              className="ms-auto grid place-items-center rounded-full text-muted bg-surface shadow-soft ot-press"
             >
               <TrashIcon className="h-4 w-4" />
             </button>

@@ -76,7 +76,7 @@ export function BookingFactsStrip({ booking }: { booking: Booking }) {
   }
 
   return (
-    <div className="mt-2.5 space-y-2 border-t border-line pt-2.5">
+    <div className="mt-2.5 space-y-2 border-t border-hairline pt-2.5">
       {f.timesKind && (
         <div className="flex items-end justify-between gap-3">
           <span>
@@ -102,7 +102,7 @@ export function BookingFactsStrip({ booking }: { booking: Booking }) {
               type="button"
               onClick={() => void copy()}
               aria-label={t.copy}
-              className="ms-auto flex items-center gap-1.5 rounded-lg border border-line px-2.5 text-sm font-bold text-ink"
+              className="ms-auto flex items-center gap-1.5 rounded-lg px-2.5 text-sm font-bold text-ink bg-track ot-press"
             >
               {copied ? <CheckIcon className="h-4 w-4 text-success" /> : <ClipboardIcon className="h-4 w-4" />}
               <bdi className="tabular-nums">{copied ? t.copied : booking.confirmation_code}</bdi>

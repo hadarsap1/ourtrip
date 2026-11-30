@@ -371,7 +371,7 @@ export function JoinScreen({ token }: { token: string }) {
 function JoinAbout() {
   const j = strings.join;
   return (
-    <div className="space-y-2.5 rounded-card border border-line bg-surface px-4 py-3.5 text-start shadow-card">
+    <div className="space-y-2.5 rounded-card bg-surface px-4 py-3.5 text-start shadow-soft">
       <div className="space-y-1">
         <p className="sovev-display text-2xl leading-7 text-sea">{j.hello}</p>
         <p className="text-sm leading-6 text-ink">{j.aboutIntro}</p>

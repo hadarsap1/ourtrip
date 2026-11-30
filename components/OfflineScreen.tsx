@@ -48,9 +48,9 @@ export function OfflineScreen() {
         <p className="mt-1 text-sm text-ink-soft">{s.body}</p>
       </header>
 
-      <ul className="overflow-hidden rounded-card border border-line bg-surface">
+      <ul className="overflow-hidden rounded-card bg-surface shadow-soft">
         {LIFELINES.map((row, i) => (
-          <li key={row.href} className={i > 0 ? "border-t border-line" : ""}>
+          <li key={row.href} className={i > 0 ? "border-t border-hairline" : ""}>
             <Link
               href={row.href}
               className="flex items-center gap-3 px-3.5 py-3 active:bg-paper-deep"
@@ -71,7 +71,7 @@ export function OfflineScreen() {
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="w-full rounded-2xl border border-line bg-surface py-3 text-sm font-medium text-ink-soft active:bg-paper-deep"
+        className="w-full rounded-2xl bg-surface py-3 text-sm font-medium text-ink-soft shadow-soft ot-press"
       >
         {s.retry}
       </button>

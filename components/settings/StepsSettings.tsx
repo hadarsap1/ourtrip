@@ -87,7 +87,7 @@ export function StepsSettings() {
   }
 
   return (
-    <section className="rounded-card border border-line bg-surface px-3.5 py-3">
+    <section className="rounded-card bg-surface px-3.5 py-3 shadow-soft">
       <h2 className="text-sm font-bold text-ink">{t.settingsTitle}</h2>
       <p className="mt-1 text-xs text-ink-soft">{t.settingsHint}</p>
 
@@ -100,7 +100,7 @@ export function StepsSettings() {
           </button>
           <p className="text-xs font-semibold text-ink">{t.urlLabel}</p>
           <code className="block break-all rounded-lg bg-surface p-2 text-xs text-ink" dir="ltr">{stepsIngestUrl()}</code>
-          <button type="button" onClick={() => void copy("url", stepsIngestUrl())} className="w-full rounded-lg border border-line bg-surface text-sm font-bold text-ink">
+          <button type="button" onClick={() => void copy("url", stepsIngestUrl())} className="w-full rounded-lg bg-surface text-sm font-bold text-ink shadow-soft ot-press">
             {copied === "url" ? t.copied : t.copyUrl}
           </button>
 
@@ -189,7 +189,7 @@ export function StepsSettings() {
       {tokens.length > 0 && (
         <div className="mt-3">
           <p className="mb-1 text-xs font-semibold text-ink-soft">{t.tokens}</p>
-          <ul className="divide-y divide-line">
+          <ul className="divide-y divide-hairline">
             {tokens.map((tok) => (
               <li key={tok.id} className="flex items-center justify-between gap-2 py-1.5">
                 <span className="min-w-0">
@@ -206,7 +206,7 @@ export function StepsSettings() {
                       await revokeStepToken(tok.id).catch(() => {});
                       setTokens(await listStepTokens().catch(() => tokens));
                     }}
-                    className="shrink-0 rounded-lg border border-line px-3 text-sm font-semibold text-danger"
+                    className="shrink-0 rounded-lg px-3 text-sm font-semibold text-danger bg-track ot-press"
                   >
                     {t.revoke}
                   </button>

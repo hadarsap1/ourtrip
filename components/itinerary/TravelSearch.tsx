@@ -543,7 +543,7 @@ export function TravelSearch({
                   )}
                 </div>
               </div>
-              <div className="flex gap-2 border-t border-line p-2">
+              <div className="flex gap-2 border-t border-hairline p-2">
                 <button
                   type="button"
                   onClick={() => void handleSave(r)}
@@ -559,7 +559,7 @@ export function TravelSearch({
                     href={r.link_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-lg border border-line px-4 py-2 text-sm font-semibold text-ink-soft"
+                    className="rounded-lg px-4 py-2 text-sm font-semibold text-ink-soft bg-track ot-press"
                   >
                     {strings.travelSearch.openLink}
                   </a>

@@ -172,7 +172,7 @@ export function KidHome({
         <Link
           href={passportHref}
           aria-label={k.passportOpen}
-          className="block rounded-card border border-line bg-paper-deep p-4 active:opacity-90"
+          className="block rounded-card bg-paper-deep p-4 active:opacity-90 ot-press"
         >
           <div className="flex items-baseline justify-between gap-2">
             <p className="text-lg font-bold text-ink">{k.passport}</p>
@@ -281,7 +281,7 @@ export function KidHome({
             <Link
               key={tile.href}
               href={tile.href}
-              className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink active:bg-sea-tint/50"
+              className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-ink active:bg-sea-tint/50 bg-surface shadow-soft ot-press"
             >
               <tile.Icon className="h-5 w-5 text-sea" />
               {tile.label}

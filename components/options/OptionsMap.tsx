@@ -164,7 +164,7 @@ export function OptionsMap({
           coordinates, so say how many are missing rather than quietly
           showing a partial map. */}
       {unlocatedCount > 0 && (
-        <div className="rounded-2xl border border-line bg-surface p-3">
+        <div className="rounded-2xl bg-surface p-3 shadow-soft">
           <p className="text-xs text-ink-soft">
             {s.mapUnlocated.replace("{n}", String(unlocatedCount))}
           </p>

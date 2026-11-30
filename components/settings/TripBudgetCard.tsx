@@ -53,13 +53,13 @@ export function TripBudgetCard() {
   if (!isOwner || !trip) return null;
 
   return (
-    <section className="rounded-card border border-line bg-surface p-4">
+    <section className="rounded-card bg-surface p-4 shadow-soft">
       <h2 className="text-base font-bold text-ink">{t.title}</h2>
       <p className="mt-1 text-sm text-ink-soft">{t.hint}</p>
       <button
         type="button"
         onClick={() => setEditing(true)}
-        className="mt-3 flex min-h-[44px] w-full items-baseline justify-between gap-3 rounded-xl border border-line px-3 py-2.5 text-start"
+        className="mt-3 flex min-h-[44px] w-full items-baseline justify-between gap-3 rounded-xl px-3 py-2.5 text-start bg-track ot-press"
       >
         <span className="text-base font-medium text-ink">{strings.budget.target}</span>
         <span className="shrink-0 text-sm text-ink-soft">

@@ -190,13 +190,13 @@ export function ChecklistsScreen() {
           )}
         </div>
 
-        <section className="rounded-2xl border border-line bg-surface shadow-sm">
+        <section className="rounded-2xl bg-surface shadow-sm shadow-soft">
           {listItems.length === 0 ? (
             <p className="px-4 py-4 text-sm text-ink-soft">
               {strings.checklists.emptyItems}
             </p>
           ) : (
-            <ul className="divide-y divide-line">
+            <ul className="divide-y divide-hairline">
               {listItems.map((item) => {
                 const assignee = memberName(item.assigned_to);
                 return (
@@ -242,7 +242,7 @@ export function ChecklistsScreen() {
           )}
 
           <form
-            className="flex gap-2 border-t border-line p-3"
+            className="flex gap-2 border-t border-hairline p-3"
             onSubmit={(e) => {
               e.preventDefault();
               const label = newItemLabel.trim();
@@ -321,7 +321,7 @@ export function ChecklistsScreen() {
                   <button
                     type="button"
                     onClick={() => setOpenListId(list.id)}
-                    className="flex w-full items-center justify-between gap-2 rounded-2xl border border-line bg-surface px-4 py-3 text-start shadow-sm"
+                    className="flex w-full items-center justify-between gap-2 rounded-2xl bg-surface px-4 py-3 text-start shadow-sm shadow-soft ot-press"
                   >
                     <span className="font-semibold text-ink">{list.title}</span>
                     <span className="text-sm font-semibold text-ink-soft" dir="ltr">
@@ -346,7 +346,7 @@ export function ChecklistsScreen() {
             {templates.map((template) => (
               <li
                 key={template.id}
-                className="rounded-2xl border border-line bg-surface px-4 py-3 shadow-sm"
+                className="rounded-2xl bg-surface px-4 py-3 shadow-sm shadow-soft"
               >
                 <div className="flex items-center justify-between gap-2">
                   <button
@@ -389,7 +389,7 @@ export function ChecklistsScreen() {
         <button
           type="button"
           onClick={() => setImporting(true)}
-          className="rounded-2xl border border-line bg-surface px-4 py-3 font-semibold text-ink-soft shadow-sm"
+          className="rounded-2xl bg-surface px-4 py-3 font-semibold text-ink-soft shadow-sm shadow-soft ot-press"
         >
           ⤓ {strings.checklists.importList}
         </button>

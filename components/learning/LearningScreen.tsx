@@ -63,7 +63,7 @@ function DayChart({
   );
 }
 
-const card = "space-y-3 rounded-card bg-surface p-4 shadow-card";
+const card = "space-y-3 rounded-card bg-surface p-4 shadow-soft";
 
 function ChildReport({ child }: { child: LearningChild }) {
   const rows = dayRows(child.days, todayISO());

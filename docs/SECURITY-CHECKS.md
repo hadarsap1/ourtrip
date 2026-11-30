@@ -3616,3 +3616,14 @@ says so; the games work offline on their own. The weekly backup does not cover
 | Full RLS suite (778 PASS, 0 FAIL) | ✅ local |
 | 00113 applied to production | ✅ 30/11/2026 (Supabase migration `kids_learning`): report executable by authenticated only, `kids_push` by anon only |
 
+## Apple polish (30/11/2026, decision 82)
+
+Visual only: CSS classes, component markup and two new presentational components (`components/ui/Group.tsx`, the compact title bar in `PageHeader`). No query, policy, migration or role check changed; every screen still reads through the same data functions and RLS.
+
+| Check | Result |
+|---|---|
+| No change under `supabase/`, `lib/data/`, `lib/approvals.ts`, RoleGate or AuthGate | ✅ `git diff --stat` |
+| Owner, kid and guest screens render with their own rows through real RLS (local PostgREST + seed, `scripts/uicrawl`) | ✅ screenshots, light and dark |
+| Guest still sees no budget, documents or "מחכה לך" (owner-only branches untouched) | ✅ same render paths as before |
+| tsc, lint, vitest (860), build, quality gates (32), e2e smoke (69) | ✅ local |
+| On a real iPhone / Android tablet (blur, spring, safe areas) | ❌ not verified: needs the family's devices after deploy |

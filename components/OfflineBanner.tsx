@@ -45,7 +45,7 @@ export function OfflineBanner() {
     <div
       role="status"
       aria-live="polite"
-      className={`offline-banner sticky top-0 z-50 flex items-center gap-3 border-b border-line px-4 py-2 ${
+      className={`offline-banner sticky top-0 z-50 flex items-center gap-3 border-b border-hairline px-4 py-2 ${
         online ? "bg-info-soft text-info" : "bg-warning-soft text-warning"
       }`}
     >

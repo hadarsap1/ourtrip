@@ -112,7 +112,7 @@ export function KidsAdminScreen() {
         return (
           <section
             key={kid.id}
-            className="rounded-2xl border border-line bg-surface p-4 shadow-sm"
+            className="rounded-2xl bg-surface p-4 shadow-sm shadow-soft"
           >
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-lg font-bold text-ink">
@@ -206,7 +206,7 @@ export function KidsAdminScreen() {
 
       <Link
         href="/friends"
-        className="flex min-h-14 items-center justify-between gap-2 rounded-2xl border border-line bg-surface px-4 py-3 font-bold text-ink shadow-sm active:bg-paper-deep"
+        className="flex min-h-14 items-center justify-between gap-2 rounded-2xl bg-surface px-4 py-3 font-bold text-ink shadow-sm active:bg-paper-deep shadow-soft"
       >
         <span>{strings.friends.manage}</span>
         <ChevronForwardIcon className="h-4 w-4 shrink-0" />

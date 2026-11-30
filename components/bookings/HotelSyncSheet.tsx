@@ -179,7 +179,7 @@ function HotelSyncForm({
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="rounded-xl border border-line px-4 py-3 font-semibold text-ink-soft hover:bg-paper-deep"
+            className="rounded-xl px-4 py-3 font-semibold text-ink-soft bg-track ot-press"
           >
             {s.expenseSkip}
           </button>

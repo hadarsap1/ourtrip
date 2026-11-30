@@ -6,8 +6,9 @@ import { SendIcon } from "@/components/icons";
 import { strings } from "@/lib/strings";
 
 /**
- * The pill composer (קרם חם): a 52px field on surface with a line border and
- * a 52px coral send circle. The arrow mirrors in RTL (SendIcon).
+ * The pill composer. Apple polish (30/11/2026): one capsule on surface with
+ * the send circle inside it, as in Messages. The arrow mirrors in RTL
+ * (SendIcon).
  */
 export function Composer({
   value,
@@ -38,7 +39,7 @@ export function Composer({
   return (
     <form onSubmit={onSubmit} className="space-y-2">
       {above}
-      <div className="flex items-end gap-2">
+      <div className="flex items-end gap-1.5 rounded-[24px] bg-surface p-1.5 ps-1 shadow-soft focus-within:ring-2 focus-within:ring-green/40">
         <label className="sr-only" htmlFor={id}>
           {label}
         </label>
@@ -57,15 +58,15 @@ export function Composer({
             }
           }}
           placeholder={placeholder}
-          className="max-h-32 min-h-[52px] min-w-0 flex-1 resize-none rounded-[26px] border border-line bg-surface px-[18px] py-[13px] leading-6 text-ink shadow-card placeholder:text-muted focus:border-green focus:outline-none"
+          className="max-h-32 min-h-[40px] min-w-0 flex-1 resize-none bg-transparent px-3 py-[8px] leading-6 text-ink placeholder:text-muted focus:outline-none"
         />
         <button
           type="submit"
           disabled={disabled || !value.trim()}
           aria-label={strings.composer.send}
-          className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-full bg-coral text-on-coral shadow-card disabled:opacity-50"
+          className="ot-press grid h-10 w-10 shrink-0 place-items-center rounded-full bg-green text-on-green disabled:bg-track disabled:text-ink-faint"
         >
-          <SendIcon className="h-[22px] w-[22px]" strokeWidth={2.4} />
+          <SendIcon className="h-[19px] w-[19px]" strokeWidth={2.4} />
         </button>
       </div>
     </form>
@@ -77,10 +78,13 @@ export function ComposerLink({ href, label, cta }: { href: string; label: string
   return (
     <Link
       href={href}
-      className="flex min-h-[52px] items-center justify-between gap-3 rounded-full border border-line bg-surface py-1.5 pe-1.5 ps-[18px] shadow-card"
+      className="ot-press flex min-h-[52px] items-center justify-between gap-3 rounded-full bg-surface py-1.5 pe-1.5 ps-[18px] shadow-soft"
     >
       <span className="min-w-0 truncate text-base text-muted">{label}</span>
-      <span className="flex min-h-10 shrink-0 items-center rounded-full bg-coral px-5 font-bold text-on-coral">{cta}</span>
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-green text-on-green">
+        <SendIcon className="h-[19px] w-[19px]" strokeWidth={2.4} />
+        <span className="sr-only">{cta}</span>
+      </span>
     </Link>
   );
 }

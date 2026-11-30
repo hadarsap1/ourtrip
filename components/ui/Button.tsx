@@ -1,13 +1,15 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 // Design system v2 buttons (docs/design/REDESIGN-HANDOFF.md). 48px tall,
-// r-md, label 16/600. The CSS floor in globals.css guarantees 44×44 anyway.
+// label 16/600. The CSS floor in globals.css guarantees 44×44 anyway.
+// Apple polish (30/11/2026): secondary is the iOS "tinted" style (soft brand
+// fill, no outline), every variant takes the 0.97 spring on tap.
 
 type Variant = "primary" | "secondary" | "ghost" | "destructive";
 
 const VARIANT: Record<Variant, string> = {
   primary: "bg-sea text-on-sea active:bg-sea-deep",
-  secondary: "border-[1.5px] border-sea bg-surface text-sea active:bg-sea-tint",
+  secondary: "bg-green-soft text-green active:brightness-95",
   ghost: "bg-transparent text-sea active:bg-sea-tint",
   destructive: "bg-alert text-on-alert active:opacity-90",
 };
@@ -39,7 +41,7 @@ export function Button({
       {...rest}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-4 text-base font-semibold transition-transform active:scale-[.98] motion-reduce:transform-none ${look} ${className}`}
+      className={`ot-press inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[14px] px-4 text-base font-semibold ${look} ${className}`}
     >
       {loading ? <Spinner /> : icon}
       {children}
@@ -65,13 +67,13 @@ export function IconButton({
       ? "bg-sea text-on-sea"
       : variant === "ghost"
         ? "bg-transparent text-ink"
-        : "border border-line bg-surface text-ink";
+        : "bg-surface text-ink shadow-soft";
   return (
     <button
       type="button"
       aria-label={badge ? `${label} (${badge})` : label}
       {...rest}
-      className={`relative inline-flex h-11 w-11 items-center justify-center rounded-full ${look} ${className}`}
+      className={`ot-press relative inline-flex h-11 w-11 items-center justify-center rounded-full ${look} ${className}`}
     >
       {children}
       {badge ? (

@@ -81,14 +81,14 @@ export function BackupCard() {
   const diffs = result?.rows.filter((r) => r.wouldRestore || r.changed || r.onlyNow) ?? [];
 
   return (
-    <section className="rounded-card border border-line bg-surface px-3.5 py-3">
+    <section className="rounded-card bg-surface px-3.5 py-3 shadow-soft">
       <h2 className="text-sm font-bold text-ink">{t.title}</h2>
       <p className="mt-1 text-xs text-ink-soft">{t.hint}</p>
       <button type="button" onClick={() => void exportNow()} disabled={busy !== null} className="mt-3 w-full rounded-xl bg-sea text-sm font-bold text-on-sea disabled:opacity-60">
         {busy === "export" ? t.exporting : t.export}
       </button>
 
-      <div className="mt-3 border-t border-line pt-3">
+      <div className="mt-3 border-t border-hairline pt-3">
         <p className="text-sm font-semibold text-ink">{t.dryRun}</p>
         <p className="text-xs text-ink-soft">{t.dryRunHint}</p>
         <label className="mt-2 flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-xl border border-line bg-surface text-sm font-bold text-ink">
@@ -117,7 +117,7 @@ export function BackupCard() {
               </thead>
               <tbody>
                 {diffs.map((d) => (
-                  <tr key={d.table} className="border-t border-line text-ink">
+                  <tr key={d.table} className="border-t border-hairline text-ink">
                     <td className="py-1.5">{(t.tables as Record<string, string>)[d.table] ?? d.table}</td>
                     <td className="py-1.5 text-center tabular-nums">{d.wouldRestore}</td>
                     <td className="py-1.5 text-center tabular-nums">{d.changed}</td>

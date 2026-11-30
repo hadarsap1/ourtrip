@@ -169,7 +169,7 @@ export function BudgetInsights({
             <p className="mt-1 text-[26px] font-extrabold leading-8 tabular-nums text-ink">
               <bdi>{ils(ins.total)}</bdi>
             </p>
-            <dl className="mt-2.5 grid grid-cols-3 gap-2 border-t border-line pt-2.5">
+            <dl className="mt-2.5 grid grid-cols-3 gap-2 border-t border-hairline pt-2.5">
               <Stat label={t.used} value={ils(ins.used)} />
               <Stat label={t.prepaid} value={ils(ins.prepaid)} />
               <Stat label={t.days} value={t.daysValue.replace("{n}", String(ins.daysSoFar)).replace("{total}", String(ins.daysPlanned))} />
@@ -244,7 +244,7 @@ export function BudgetInsights({
               <h2 className="text-sm font-bold text-ink">{t.prepaidTitle}</h2>
               <ul className="mt-1.5">
                 {prepaid.map((p) => (
-                  <li key={p.code ?? "none"} className="flex items-center justify-between gap-2 border-t border-line py-2 text-sm first:border-t-0">
+                  <li key={p.code ?? "none"} className="flex items-center justify-between gap-2 border-t border-hairline py-2 text-sm first:border-t-0">
                     <span className="flex items-center gap-1.5 text-ink">
                       {p.code && <span aria-hidden="true">{flagEmoji(p.code)}</span>}
                       {countryName(p.code)}
@@ -271,7 +271,7 @@ export function BudgetInsights({
                 </thead>
                 <tbody>
                   {compare.map((c) => (
-                    <tr key={c.scope} className="border-t border-line">
+                    <tr key={c.scope} className="border-t border-hairline">
                       <th scope="row" className="py-2 text-start font-semibold text-ink">
                         <button type="button" onClick={() => setPicked(c.scope)} className="flex items-center gap-1.5 text-start">
                           <span aria-hidden="true">{flagEmoji(c.scope!)}</span>

@@ -43,7 +43,7 @@ export function SharePrompt({
               .then(() => onToast(strings.share.copied))
               .catch(() => {});
           }}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-line py-3 font-semibold text-ink-soft"
+          className="flex w-full items-center justify-center gap-2 rounded-xl py-3 font-semibold text-ink-soft bg-track ot-press"
         >
           <ClipboardIcon className="h-4 w-4" /> {strings.share.copyLink}
         </button>

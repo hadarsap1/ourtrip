@@ -144,7 +144,7 @@ export function FriendsAdmin({ tripId, onChange }: { tripId: string; onChange: (
 
   return (
     <>
-      <section className="space-y-3 rounded-card border border-line bg-surface p-4 shadow-card">
+      <section className="space-y-3 rounded-card bg-surface p-4 shadow-soft">
         <h2 className="text-lg font-bold text-ink">{f.newTitle}</h2>
         <p className="text-sm text-ink-soft">{f.newHint}</p>
         <form onSubmit={(e) => void handleCreate(e)} className="space-y-3">
@@ -214,7 +214,7 @@ export function FriendsAdmin({ tripId, onChange }: { tripId: string; onChange: (
               return (
                 <li
                   key={key}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-2.5"
+                  className="flex items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-2.5 shadow-soft"
                 >
                   <span className="min-w-0">
                     <span className="block truncate font-bold text-ink">
@@ -238,7 +238,7 @@ export function FriendsAdmin({ tripId, onChange }: { tripId: string; onChange: (
             const open = chats.filter((c) => !c.revoked_at);
             const missing = open.length > 0 ? kids.filter((k) => !open.some((c) => c.kid_member_id === k.id)) : [];
             return (
-              <li key={key} className="space-y-2 rounded-2xl border border-line bg-surface px-4 py-3">
+              <li key={key} className="space-y-2 rounded-2xl bg-surface px-4 py-3 shadow-soft">
                 <div className="flex items-center justify-between gap-3">
                   <span className="min-w-0">
                     <span className="block truncate font-bold text-ink">{first.friend_name}</span>
@@ -256,7 +256,7 @@ export function FriendsAdmin({ tripId, onChange }: { tripId: string; onChange: (
                     </button>
                   )}
                 </div>
-                <ul className="space-y-1 border-t border-line pt-2">
+                <ul className="space-y-1 border-t border-hairline pt-2">
                   {chats.map((c) => (
                     <li key={c.id} className="flex min-h-11 items-center justify-between gap-3 text-sm">
                       <span className="min-w-0 truncate">
@@ -277,7 +277,7 @@ export function FriendsAdmin({ tripId, onChange }: { tripId: string; onChange: (
                   ))}
                 </ul>
                 {missing.length > 0 && (
-                  <div className="space-y-1.5 border-t border-line pt-2">
+                  <div className="space-y-1.5 border-t border-hairline pt-2">
                     <div className="flex flex-wrap gap-1.5">
                       {missing.map((k) => (
                         <button

@@ -144,7 +144,7 @@ function LegLocationForm({
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="rounded-xl border border-line px-5 py-3 font-semibold text-ink-soft active:bg-paper-deep disabled:opacity-60"
+            className="rounded-xl px-5 py-3 font-semibold text-ink-soft disabled:opacity-60 bg-track ot-press"
           >
             {strings.common.cancel}
           </button>

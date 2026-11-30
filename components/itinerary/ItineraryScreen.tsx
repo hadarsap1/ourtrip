@@ -572,7 +572,7 @@ export function ItineraryScreen() {
   }
 
   return (
-    <div className="mx-auto max-w-lg px-4 pt-6 sm:max-w-2xl lg:max-w-4xl">
+    <div className="mx-auto max-w-lg px-[18px] pt-6 sm:max-w-2xl lg:max-w-4xl">
       <header className="mb-3 flex items-center justify-between gap-2">
         <h1 className="ot-title">
           {strings.nav.itinerary}
@@ -587,10 +587,10 @@ export function ItineraryScreen() {
               searching ? strings.itinerary.closeSearch : strings.itinerary.tabSearch
             }
             aria-pressed={searching}
-            className={`grid h-11 w-11 place-items-center rounded-xl transition-colors ${
+            className={`ot-press grid h-11 w-11 place-items-center rounded-full transition-colors ${
               searching
                 ? "bg-sea text-on-sea"
-                : "bg-paper-deep text-ink-soft active:bg-line"
+                : "bg-green-soft text-green"
             }`}
           >
             {searching ? (
@@ -611,7 +611,7 @@ export function ItineraryScreen() {
               type="button"
               onClick={() => setSegmenting(true)}
               aria-label={strings.segments.open}
-              className="grid h-11 w-11 place-items-center rounded-xl bg-paper-deep text-ink-soft active:bg-line"
+              className="ot-press grid h-11 w-11 place-items-center rounded-full bg-green-soft text-green"
             >
               <PinIcon className="h-[17px] w-[17px]" />
             </button>
@@ -620,7 +620,7 @@ export function ItineraryScreen() {
             type="button"
             onClick={() => setDayForm({ day: null })}
             aria-label={strings.itinerary.addDay}
-            className="grid h-11 w-11 place-items-center rounded-xl bg-sea text-on-sea active:bg-sea-deep"
+            className="ot-press grid h-11 w-11 place-items-center rounded-full bg-sea text-on-sea"
           >
             <PlusIcon className="h-[17px] w-[17px]" />
           </button>
@@ -769,7 +769,7 @@ export function ItineraryScreen() {
                     <button
                       type="button"
                       onClick={jumpToToday}
-                      className="fixed bottom-[calc(8.5rem+env(safe-area-inset-bottom))] start-4 z-30 flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-sm font-bold text-sea shadow-[var(--e2)] lg:bottom-6"
+                      className="fixed bottom-[calc(8.5rem+env(safe-area-inset-bottom))] start-4 z-30 flex items-center gap-1.5 rounded-full px-4 text-sm font-bold text-sea shadow-[var(--e2)] lg:bottom-6 bg-surface shadow-soft ot-press"
                     >
                       <CalendarIcon className="h-4 w-4" />
                       {strings.itinerary.jumpToday}
@@ -790,7 +790,7 @@ export function ItineraryScreen() {
                     <button
                       type="button"
                       onClick={() => setImporting(true)}
-                      className="flex items-center justify-center gap-2 rounded-2xl border border-line bg-surface py-3 text-sm font-bold text-ink-soft active:bg-paper-deep"
+                      className="flex items-center justify-center gap-2 rounded-2xl bg-surface py-3 text-sm font-bold text-ink-soft shadow-soft ot-press"
                     >
                       <FileIcon className="h-[17px] w-[17px]" />
                       {strings.itinerary.importFromFile}

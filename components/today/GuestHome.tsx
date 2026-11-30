@@ -13,7 +13,7 @@ import { listQuotes } from "@/lib/data/jar";
 import { listEpisodes } from "@/lib/data/podcast";
 import { latestStory, listStoryStamps } from "@/lib/data/stories";
 import { listMembers } from "@/lib/data/trip";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatWeekday, todayISO } from "@/lib/format";
 import { isFriendEmail } from "@/lib/friends";
 import { countSince, newLabel, pickQuote, takeLastVisit } from "@/lib/guestVisit";
 import { familyClock } from "@/lib/inTrip";
@@ -146,6 +146,7 @@ export function GuestHome({
       <div className="mx-auto flex max-w-lg flex-col gap-4 px-[18px] pt-[26px] sm:max-w-2xl">
         <PageHeader
           title={g.hello.replace("{name}", member.display_name)}
+          eyebrow={`${formatWeekday(todayISO())} ${formatDate(todayISO())}`}
           subtitle={
             time && countryCode ? (
               <span className="flex items-center gap-2">
@@ -164,7 +165,7 @@ export function GuestHome({
               alt=""
               width={56}
               height={56}
-              className="h-14 w-14 rounded-full border-2 border-line bg-surface object-cover"
+              className="h-14 w-14 rounded-full bg-surface object-cover shadow-soft"
             />
           }
         />
@@ -173,9 +174,9 @@ export function GuestHome({
           <Link
             key={c.link_id}
             href="/friends"
-            className="flex min-h-16 items-center justify-between gap-3 rounded-[20px] bg-green px-4 py-3 text-on-green shadow-card active:opacity-90"
+            className="ot-press flex min-h-16 items-center justify-between gap-3 rounded-[20px] bg-green px-4 py-3 text-on-green shadow-soft"
           >
-            <span className="min-w-0 truncate text-lg font-extrabold">
+            <span className="min-w-0 truncate text-[17px] font-semibold">
               {strings.friends.guestHomeCta.replace("{name}", c.kid_name)}
             </span>
             {c.unread > 0 && (
@@ -192,8 +193,9 @@ export function GuestHome({
               <Link
                 key={f.href}
                 href={f.href}
-                className="inline-flex min-h-[44px] items-center rounded-full bg-green-soft px-4 text-[15px] font-bold text-green"
+                className="ot-press inline-flex min-h-[40px] items-center gap-2 rounded-full bg-green-soft px-4 text-[15px] font-medium text-green"
               >
+                {i === 0 && <span aria-hidden="true" className="h-[7px] w-[7px] shrink-0 rounded-full bg-coral" />}
                 {i === 0 ? g.sinceSuffix.replace("{what}", f.label) : f.label}
               </Link>
             ))}
@@ -205,22 +207,22 @@ export function GuestHome({
         ) : story ? (
           // 4:3 like a phone photo, so a landscape shot is not cut at the
           // sides (Hadar 24/11/2026: the 330px frame of the redesign cropped it)
-          <article className="ot-hero aspect-[4/3]">
-            <Link href={`/stories#story-${story.id}`} className="absolute inset-0 block active:opacity-95">
+          <article className="ot-hero aspect-[4/3] rounded-story!">
+            <Link href={`/stories#story-${story.id}`} className="ot-press absolute inset-0 block">
               {loaded.photoUrl && (
                 // eslint-disable-next-line @next/next/no-img-element -- signed storage URL
                 <img src={loaded.photoUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
               )}
               <div className="ot-scrim absolute inset-x-0 bottom-0 px-5 pb-[18px] pt-[70px]">
-                <p className="text-[13px] font-bold text-[#ffd6a8]">
+                <p className="text-[13px] font-medium text-white/80">
                   {[author ? g.by.replace("{name}", author) : null, story.place_label, formatDate(story.entry_date)]
                     .filter(Boolean)
                     .join(" · ")}
                 </p>
-                <h2 className="mb-1.5 mt-1 line-clamp-2 text-[28px] font-extrabold leading-[1.15] text-white">
+                <h2 className="mb-1 mt-1 line-clamp-2 text-[24px] font-semibold leading-[1.2] text-white">
                   {story.title || g.latestNoTitle}
                 </h2>
-                {story.body && <p className="line-clamp-2 text-base leading-snug text-[#eef2ef]">{story.body}</p>}
+                {story.body && <p className="line-clamp-2 text-[15px] leading-snug text-white/90">{story.body}</p>}
               </div>
             </Link>
             {/* the heart stays on the card, above the link (it is not part of it) */}
@@ -230,8 +232,9 @@ export function GuestHome({
               disabled={hearting}
               aria-pressed={mine !== null}
               aria-label={mine ? g.hearted : g.heart}
-              className={`absolute end-3 top-3 inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold shadow-card ${
-                mine ? "bg-coral-soft text-coral" : "bg-surface/90 text-ink"
+              // a glass chip over the photo (Apple polish)
+              className={`ot-press absolute end-3 top-3 inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold backdrop-blur-md ${
+                mine ? "bg-coral-soft text-coral" : "bg-white/25 text-white"
               }`}
             >
               <HeartIcon className="h-5 w-5" fill={mine ? "currentColor" : "none"} />
@@ -240,11 +243,11 @@ export function GuestHome({
           </article>
         ) : story === null && loaded.story === null ? (
           // nothing shared yet: the family on the path, and a line in our own voice
-          <div className="overflow-hidden rounded-[30px] border border-line bg-surface shadow-card">
+          <div className="overflow-hidden rounded-[30px] bg-surface shadow-soft">
             {/* eslint-disable-next-line @next/next/no-img-element -- static brand illustration */}
             <img src="/sovev/scene.webp" alt="" className="aspect-[2/1] w-full object-cover" />
             <div className="px-5 py-4">
-              <p className="text-[22px] font-extrabold leading-tight text-ink">{g.emptyTitle}</p>
+              <p className="ot-title2 text-[22px]!">{g.emptyTitle}</p>
               <p className="mt-1 text-[15px] text-muted">{g.emptyBody}</p>
             </div>
           </div>
@@ -273,19 +276,19 @@ export function GuestHome({
         {loaded && loaded.photos.length > 0 && (
           <section className="flex flex-col gap-2.5">
             <div className="flex items-baseline justify-between gap-2">
-              <h2 className="text-lg font-bold text-ink">{g.photosTitle}</h2>
-              <Link href="/photos" className="inline-flex min-h-8 items-center text-[15px] font-bold text-green">
-                {g.photosAll} ←
+              <h2 className="ot-title2">{g.photosTitle}</h2>
+              <Link href="/photos" className="inline-flex min-h-8 items-center text-[15px] font-medium text-green">
+                {g.photosAll}
               </Link>
             </div>
-            <Link href="/photos" className="grid grid-cols-4 gap-2">
+            <Link href="/photos" className="ot-press grid grid-cols-4 gap-2.5">
               {loaded.photos.map((p) => (
                 // eslint-disable-next-line @next/next/no-img-element -- signed storage URL
                 <img
                   key={p.id}
                   src={p.thumbUrl ?? p.url ?? ""}
                   alt={p.caption ?? ""}
-                  className="aspect-square w-full rounded-2xl bg-green-soft object-cover"
+                  className="aspect-square w-full rounded-[16px] bg-green-soft object-cover"
                 />
               ))}
             </Link>
@@ -294,8 +297,8 @@ export function GuestHome({
 
         {/* the quiet row: the jar and "whose parents are you" */}
         {quote ? (
-          <Link href="/jar" className="block rounded-[20px] border border-line bg-surface px-4 py-3 shadow-card active:opacity-90">
-            <p className="text-[13px] font-bold text-muted">{g.quoteTitle}</p>
+          <Link href="/jar" className="ot-press block rounded-[20px] bg-surface px-4 py-3.5 shadow-soft">
+            <p className="text-[13px] font-medium text-muted">{g.quoteTitle}</p>
             <p className="mt-1 line-clamp-3 text-lg font-medium leading-snug text-ink">״{quote.quote}״</p>
             {speakers.length > 0 && <p className="mt-1 text-sm font-medium text-muted">{speakers.join(", ")}</p>}
           </Link>
@@ -307,7 +310,7 @@ export function GuestHome({
               className="flex min-h-11 items-center justify-between gap-2 px-1 text-[15px] font-medium text-muted"
             >
               <span>{g.jarTile}</span>
-              <span className="shrink-0 font-bold text-green">{g.jarOpen} ←</span>
+              <span className="shrink-0 font-medium text-green">{g.jarOpen}</span>
             </Link>
           )
         )}

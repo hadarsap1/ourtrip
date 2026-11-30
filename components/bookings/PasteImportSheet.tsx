@@ -177,7 +177,7 @@ export function PasteImportSheet({
             >
               {t.save}
             </button>
-            <button type="button" onClick={reset} className="rounded-xl border border-line bg-surface py-3 text-base font-bold text-ink">
+            <button type="button" onClick={reset} className="rounded-xl bg-surface py-3 text-base font-bold text-ink shadow-soft ot-press">
               {t.again}
             </button>
           </div>

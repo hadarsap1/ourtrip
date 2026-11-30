@@ -101,7 +101,7 @@ export function TotalBudgetSheet({
             type="button"
             disabled={busy}
             onClick={() => void submit(null)}
-            className="w-full rounded-2xl border border-line py-2.5 text-sm font-medium text-ink-soft"
+            className="w-full rounded-2xl py-2.5 text-sm font-medium text-ink-soft bg-track ot-press"
           >
             {s.clearTotalBudget}
           </button>

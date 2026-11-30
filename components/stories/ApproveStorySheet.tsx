@@ -99,7 +99,7 @@ export function ApproveStorySheet({
           type="button"
           disabled={busy}
           onClick={() => void run(() => returnStoryToDraft(story.id), strings.stories.returned, false)}
-          className="w-full rounded-xl border border-line py-3 font-semibold text-ink-soft disabled:opacity-60"
+          className="w-full rounded-xl py-3 font-semibold text-ink-soft disabled:opacity-60 bg-track ot-press"
         >
           {strings.stories.returnToDraft}
         </button>

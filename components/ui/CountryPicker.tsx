@@ -48,7 +48,7 @@ export function CountryPicker({
           setOpen((o) => !o);
           requestAnimationFrame(() => inputRef.current?.focus());
         }}
-        className="flex min-h-[48px] w-full items-center gap-3 rounded-xl border border-line bg-surface px-3 text-start text-base text-ink"
+        className="flex min-h-[48px] w-full items-center gap-3 rounded-xl bg-surface px-3 text-start text-base text-ink shadow-soft ot-press"
       >
         {current ? (
           <>
@@ -62,7 +62,7 @@ export function CountryPicker({
       </button>
 
       {open && (
-        <div className="rounded-xl border border-line bg-surface p-2 shadow-card">
+        <div className="rounded-xl bg-surface p-2 shadow-soft">
           <input
             ref={inputRef}
             type="search"

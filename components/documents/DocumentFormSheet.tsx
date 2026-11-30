@@ -153,19 +153,19 @@ function DocumentForm({
       {doc && (onShare || onCopy) && (
         <div className="mb-4 grid grid-cols-2 gap-2">
           {onShare && (
-            <button type="button" onClick={() => onShare(doc)} className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-line bg-surface text-sm font-bold text-ink">
+            <button type="button" onClick={() => onShare(doc)} className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-surface text-sm font-bold text-ink shadow-soft ot-press">
               {strings.documents.share}
             </button>
           )}
           {onCopy && (
-            <button type="button" onClick={() => onCopy(doc)} className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-line bg-surface text-sm font-bold text-ink">
+            <button type="button" onClick={() => onCopy(doc)} className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-surface text-sm font-bold text-ink shadow-soft ot-press">
               {strings.documents.copyDetails}
             </button>
           )}
         </div>
       )}
       {doc && (
-        <h3 className="mb-3 border-t border-line pt-4 text-sm font-bold text-ink">
+        <h3 className="mb-3 border-t border-hairline pt-4 text-sm font-bold text-ink">
           {strings.documents.detailsSection}
         </h3>
       )}

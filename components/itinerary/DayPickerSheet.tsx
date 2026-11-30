@@ -28,7 +28,7 @@ export function DayPickerSheet({
           {strings.itinerary.noDaysToPick}
         </p>
       )}
-      <ul className="divide-y divide-line">
+      <ul className="divide-y divide-hairline">
         {days.map((day) => (
           <li key={day.id}>
             <button

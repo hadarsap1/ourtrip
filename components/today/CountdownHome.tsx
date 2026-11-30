@@ -151,12 +151,12 @@ export function CountdownHome({ trip }: { trip: Trip }) {
       {checks !== null && checks.length > 0 && (
         <section>
           <p className="ot-kicker mb-2 px-0.5">{r.nextUp}</p>
-          <ul className="overflow-hidden rounded-card border border-line bg-surface">
+          <ul className="overflow-hidden rounded-card bg-surface shadow-soft">
             {checks.map((check, i) => {
               const text = r.checks[check.key];
               if (!text) return null;
               return (
-                <li key={check.key} className={i > 0 ? "border-t border-line" : ""}>
+                <li key={check.key} className={i > 0 ? "border-t border-hairline" : ""}>
                   <Link
                     href={check.href ?? "/ready"}
                     className="flex items-center gap-3 px-3.5 py-3 active:bg-paper-deep"
@@ -193,7 +193,7 @@ export function CountdownHome({ trip }: { trip: Trip }) {
 
       <Link
         href="/ready"
-        className="flex items-center gap-2.5 rounded-card border border-line bg-surface px-3.5 py-3 active:bg-paper-deep"
+        className="flex items-center gap-2.5 rounded-card bg-surface px-3.5 py-3 active:bg-paper-deep shadow-soft"
       >
         <span className="min-w-0 flex-1 text-sm font-bold text-ink">
           {r.seeAll}

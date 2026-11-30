@@ -93,7 +93,7 @@ export function FriendsScreen() {
               <button
                 type="button"
                 onClick={() => setOpenId(c.link_id)}
-                className="flex min-h-16 w-full items-center justify-between gap-3 rounded-card border border-line bg-surface px-4 py-3 text-start shadow-card active:bg-paper-deep"
+                className="flex min-h-16 w-full items-center justify-between gap-3 rounded-card bg-surface px-4 py-3 text-start shadow-soft active:bg-paper-deep"
               >
                 <span className="min-w-0">
                   <span className="block truncate text-lg font-bold text-ink">
