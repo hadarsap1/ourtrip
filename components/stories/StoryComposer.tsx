@@ -1,6 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  DndContext,
+  KeyboardSensor,
+  MouseSensor,
+  TouchSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  arrayMove,
+  rectSortingStrategy,
+  sortableKeyboardCoordinates,
+  useSortable,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { Sheet } from "@/components/Sheet";
 import { CameraIcon, CheckIcon, CloseIcon, PhotosIcon, StarIcon } from "@/components/icons";
 import { VideoBadge } from "@/components/photos/VideoFrame";
@@ -104,6 +122,24 @@ export function StoryComposer({
   // then it uploads ("up") - a minute's video takes a while, so it says so
   const [videoStage, setVideoStage] = useState<number | "up" | null>(null);
   const [galleryOpen, setGalleryOpen] = useState(false);
+
+  // drag a picture to its place among the others, whenever it was added
+  // (Hadar 30/11/2026): a long press on a phone, so the sheet still scrolls
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
+
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    setPhotos((prev) => {
+      const from = prev.findIndex((p) => p.id === active.id);
+      const to = prev.findIndex((p) => p.id === over.id);
+      return from < 0 || to < 0 ? prev : arrayMove(prev, from, to);
+    });
+  }
 
   const options = audienceOptions(authorRole);
   const choice = audienceText(audience, isKid);
@@ -328,44 +364,22 @@ export function StoryComposer({
         <fieldset>
           <legend className="mb-1 text-sm font-medium text-ink-soft">{s.photosLabel}</legend>
           {photos.length > 0 && (
-            <ul className="mb-2 grid grid-cols-3 gap-2">
-              {photos.map((p, i) => (
-                <li key={p.id} className="relative aspect-square overflow-hidden rounded-xl bg-paper-deep">
-                  {p.url && (
-                    // eslint-disable-next-line @next/next/no-img-element -- signed / object URL
-                    <img src={p.url} alt="" className="h-full w-full object-cover" />
-                  )}
-                  {p.video && <VideoBadge className="absolute start-1 top-1" />}
-                  <button
-                    type="button"
-                    onClick={() => setPhotos((prev) => prev.filter((x) => x.id !== p.id))}
-                    aria-label={s.removePhoto}
-                    className="absolute end-1 top-1 grid place-items-center rounded-full bg-ink/70 text-paper"
-                  >
-                    <CloseIcon className="h-4 w-4" />
-                  </button>
-                  {i === 0 ? (
-                    photos.length > 1 && (
-                      <span className="absolute bottom-1 start-1 flex items-center gap-1 rounded-full bg-sun-tint px-2 py-0.5 text-xs font-semibold text-ink">
-                        <StarIcon className="h-3 w-3" />
-                        {s.coverBadge}
-                      </span>
-                    )
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setPhotos((prev) => [p, ...prev.filter((x) => x.id !== p.id)])
-                      }
-                      aria-label={s.makeCover}
-                      className="absolute bottom-1 start-1 grid h-8 w-8 place-items-center rounded-full bg-ink/70 text-paper"
-                    >
-                      <StarIcon className="h-4 w-4" />
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
+            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+              <SortableContext items={photos.map((p) => p.id)} strategy={rectSortingStrategy}>
+                <ul className="mb-2 grid grid-cols-3 gap-2">
+                  {photos.map((p, i) => (
+                    <SortableThumb
+                      key={p.id}
+                      photo={p}
+                      cover={i === 0}
+                      many={photos.length > 1}
+                      onRemove={() => setPhotos((prev) => prev.filter((x) => x.id !== p.id))}
+                      onMakeCover={() => setPhotos((prev) => [p, ...prev.filter((x) => x.id !== p.id)])}
+                    />
+                  ))}
+                </ul>
+              </SortableContext>
+            </DndContext>
           )}
           {photos.length > 1 && <p className="mb-2 text-xs text-ink-soft">{s.coverHint}</p>}
           <div className="grid grid-cols-2 gap-2">
@@ -513,6 +527,68 @@ export function StoryComposer({
         />
       )}
     </Sheet>
+  );
+}
+
+/** One picture of the update, moved by a long press and a drag. */
+function SortableThumb({
+  photo,
+  cover,
+  many,
+  onRemove,
+  onMakeCover,
+}: {
+  photo: Picked;
+  cover: boolean;
+  many: boolean;
+  onRemove: () => void;
+  onMakeCover: () => void;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: photo.id,
+  });
+  return (
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      {...attributes}
+      {...listeners}
+      aria-roledescription={s.dragPhoto}
+      className={`relative aspect-square select-none overflow-hidden rounded-xl bg-paper-deep [-webkit-touch-callout:none] ${
+        isDragging ? "z-10 scale-105 opacity-90 shadow-lg ring-2 ring-sea" : ""
+      }`}
+    >
+      {photo.url && (
+        // eslint-disable-next-line @next/next/no-img-element -- signed / object URL
+        <img src={photo.url} alt="" draggable={false} className="pointer-events-none h-full w-full object-cover" />
+      )}
+      {photo.video && <VideoBadge className="absolute start-1 top-1" />}
+      <button
+        type="button"
+        onClick={onRemove}
+        aria-label={s.removePhoto}
+        className="absolute end-1 top-1 grid place-items-center rounded-full bg-ink/70 text-paper"
+      >
+        <CloseIcon className="h-4 w-4" />
+      </button>
+      {cover ? (
+        many && (
+          <span className="absolute bottom-1 start-1 flex items-center gap-1 rounded-full bg-sun-tint px-2 py-0.5 text-xs font-semibold text-ink">
+            <StarIcon className="h-3 w-3" />
+            {s.coverBadge}
+          </span>
+        )
+      ) : (
+        <button
+          type="button"
+          onClick={onMakeCover}
+          aria-label={s.makeCover}
+          className="absolute bottom-1 start-1 grid h-8 w-8 place-items-center rounded-full bg-ink/70 text-paper"
+        >
+          <StarIcon className="h-4 w-4" />
+        </button>
+      )}
+    </li>
   );
 }
 
