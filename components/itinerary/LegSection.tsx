@@ -82,8 +82,10 @@ export function LegSection({
 
   return (
     <section
-      className={`rounded-card border border-s-4 bg-surface ${COUNTRY_EDGE[stretch.countryCode ?? ""] ?? "border-s-line"} ${
-        phase === "current" ? "border-sea" : "border-line"
+      // Apple polish: fill and a soft shadow, the country colour as the start
+      // edge only; the current stay gets a brand ring instead of a border
+      className={`overflow-hidden rounded-[20px] border-s-4 bg-surface shadow-soft ${COUNTRY_EDGE[stretch.countryCode ?? ""] ?? "border-s-line"} ${
+        phase === "current" ? "ring-2 ring-green/60" : ""
       } ${phase === "past" ? "opacity-70" : ""}`}
     >
       <button
@@ -91,23 +93,23 @@ export function LegSection({
         onClick={onToggle}
         aria-expanded={open}
         aria-label={open ? strings.itinerary.legCollapse : strings.itinerary.legExpand}
-        className={`w-full rounded-t-[18px] px-3 py-2.5 text-start active:bg-paper ${
+        className={`w-full px-3.5 py-3 text-start active:bg-surface-2 ${
           open && v2 ? "sticky top-0 z-10 bg-surface shadow-sm" : ""
         }`}
       >
         <div className="flex items-start justify-between gap-2">
           <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
             {stretch.countryCode && (
-              <span className="flex items-center gap-1 rounded bg-sea-tint px-1.5 py-px text-xs font-bold text-sea-deep">
+              <span className="flex items-center gap-1 rounded-md bg-surface-2 px-1.5 py-px text-xs font-semibold text-ink-soft">
                 {v2 && <span aria-hidden="true">{flagEmoji(stretch.countryCode)}</span>}
                 {stretch.countryCode}
               </span>
             )}
-            <span className="truncate text-sm font-extrabold text-ink">
+            <span className="truncate text-[17px] font-semibold text-ink">
               {label}
             </span>
             {phase === "current" && (
-              <span className="rounded-full bg-sea px-2 py-0.5 text-xs font-bold text-on-sea">
+              <span className="rounded-full bg-green px-2 py-0.5 text-xs font-semibold text-on-green">
                 {strings.itinerary.legHere}
               </span>
             )}
@@ -118,7 +120,7 @@ export function LegSection({
             )}
           </span>
           <span className="flex shrink-0 items-center gap-1.5 text-ink-soft">
-            <span className="text-xs font-semibold" dir="ltr">
+            <span className="text-[13px] font-medium tabular-nums" dir="ltr">
               {formatShortDate(stretch.from)}
               {stretch.to !== stretch.from && ` - ${formatShortDate(stretch.to)}`}
             </span>

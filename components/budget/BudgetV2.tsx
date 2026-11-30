@@ -7,6 +7,7 @@ import { readFxStore } from "@/lib/fxCache";
 import { strings } from "@/lib/strings";
 import type { Booking, BudgetCategory, Expense, ItineraryDay } from "@/lib/types";
 import { BudgetInsights, type PaceInfo } from "./BudgetInsights";
+import { categoryLook } from "./categoryLook";
 
 const t = strings.budgetV2;
 const ils = (n: number) => formatMoney(Math.round(n), "ILS");
@@ -70,26 +71,25 @@ export function BudgetV2({
       {/* hero: one number (what is left), and the two it comes from. The
           14-day sparkline and "today" line went: Sivan could not read the
           screen (17/11/2026), and neither answered a question she asks. */}
-      <section className="rounded-card bg-surface px-4 py-4 shadow-soft">
-        {/* What was spent and how much of it in cash (Hadar 24/11/2026). No
-            "what is left"; the target only as a quiet line below, and it is
-            set in Settings. */}
-        <dl className="grid grid-cols-2 gap-3 text-base">
-          <div>
-            <dt className="text-ink-soft">{t.spentTotal}</dt>
-            <dd className="text-xl font-extrabold tabular-nums text-ink">
-              <bdi>{ils(spentTotal)}</bdi>
-            </dd>
-          </div>
-          <div>
-            <dt className="text-ink-soft">{t.cashTotal}</dt>
-            <dd className="text-xl font-extrabold tabular-nums text-ink">
+      {/* Apple polish (30/11/2026): the hero on the postcard sage - what was
+          spent as the one big number, the cash part beside it, the target as
+          a quiet line. Still no "what is left" (Hadar 24/11/2026). */}
+      <section className="ot-band relative overflow-hidden rounded-[26px] px-5 pt-4 pb-4 shadow-[var(--shadow-hero)]">
+        <span aria-hidden="true" className="pointer-events-none absolute -end-10 -top-12 h-40 w-40 rounded-full bg-white/10" />
+        <dl className="relative">
+          <dt className="text-[13px] font-medium text-white/80">{t.spentTotal}</dt>
+          <dd className="mt-0.5 text-[40px] font-semibold leading-none tracking-tight tabular-nums">
+            <bdi>{ils(spentTotal)}</bdi>
+          </dd>
+          <div className="mt-3 flex items-baseline justify-between gap-3 text-[15px] text-white/90">
+            <dt>{t.cashTotal}</dt>
+            <dd className="text-[17px] font-semibold tabular-nums text-white">
               <bdi>{ils(cashTotal)}</bdi>
             </dd>
           </div>
         </dl>
         {totalBudget != null && totalBudget > 0 && (
-          <p className="mt-2.5 border-t border-hairline pt-2 text-sm text-ink-soft">
+          <p className="relative mt-2.5 border-t border-white/20 pt-2 text-[13px] text-white/80">
             {t.targetLine.split("{amount}")[0]}
             <bdi>{ils(totalBudget)}</bdi>
           </p>
@@ -107,22 +107,39 @@ export function BudgetV2({
       />
 
       {tab === "categories" ? (
-        <ul className="overflow-hidden rounded-card bg-surface shadow-soft">
-          {categories.map((c) => (
-            <li key={c.id} className="border-t border-hairline first:border-t-0">
-              <button
-                type="button"
-                onClick={() => onPickCategory(c)}
-                aria-pressed={selectedId === c.id}
-                className={`flex w-full items-baseline justify-between gap-3 px-4 py-3.5 text-start ${selectedId === c.id ? "bg-sea-tint" : ""}`}
-              >
-                <span className="min-w-0 truncate text-base font-bold text-ink">{c.label_he}</span>
-                <span className="shrink-0 text-base font-extrabold tabular-nums text-ink">
-                  <bdi>{ils(spentBy.get(c.id) ?? 0)}</bdi>
-                </span>
-              </button>
-            </li>
-          ))}
+        // an inset grouped list: icon tile, name, its share of the spending
+        // as a thin bar, the sum (Apple polish). Tapping still filters.
+        <ul className="ot-group">
+          {categories.map((c) => {
+            const { Icon, tone } = categoryLook(c.key);
+            const sum = spentBy.get(c.id) ?? 0;
+            const share = spentTotal > 0 ? Math.max(0, Math.min(1, sum / spentTotal)) : 0;
+            return (
+              <li key={c.id}>
+                <button
+                  type="button"
+                  onClick={() => onPickCategory(c)}
+                  aria-pressed={selectedId === c.id}
+                  className={`ot-row min-h-[60px] ${selectedId === c.id ? "bg-green-soft" : ""}`}
+                >
+                  <span className={`ot-tile ${tone}`}>
+                    <Icon strokeWidth={2.1} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-baseline justify-between gap-3">
+                      <span className="min-w-0 truncate text-[17px] text-ink">{c.label_he}</span>
+                      <span className="shrink-0 text-[17px] font-semibold tabular-nums text-ink">
+                        <bdi>{ils(sum)}</bdi>
+                      </span>
+                    </span>
+                    <span aria-hidden="true" className="mt-1.5 block h-1 overflow-hidden rounded-full bg-track">
+                      <span className={`block h-full rounded-full ${tone}`} style={{ width: `${share * 100}%` }} />
+                    </span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <BudgetInsights categories={categories} expenses={rawExpenses} days={days} bookings={bookings} pace={pace} />

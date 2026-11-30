@@ -78,6 +78,15 @@ const TAG_ICON: Record<string, ComponentType<IconProps>> = {
   other: DocumentIcon,
 };
 
+// each kind's icon tile colour (Apple polish 30/11/2026); expiring ones turn sun
+const TAG_TONE: Record<string, string> = {
+  passport: "bg-cat-flight",
+  insurance: "bg-cat-ins",
+  vaccine: "bg-cat-food",
+  visa: "bg-cat-lodging",
+  other: "bg-cat-other",
+};
+
 const NETWORK_MS = 8000;
 
 export function DocumentsScreen() {
@@ -609,7 +618,7 @@ export function DocumentsScreen() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={s.searchFull}
-          className="w-full rounded-xl border border-line bg-surface py-[11px] pe-3.5 ps-10 text-base placeholder:text-ink-faint focus:border-sea focus:outline-none"
+          className="w-full rounded-[12px] bg-track/70 py-[10px] pe-3.5 ps-10 text-base placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-green/40"
         />
       </div>
 
@@ -617,10 +626,10 @@ export function DocumentsScreen() {
         <button
           type="button"
           onClick={() => setTagFilter(null)}
-          className={`min-h-[44px] shrink-0 rounded-full px-3 py-1.5 text-xs font-bold ${
+          className={`ot-press min-h-[44px] shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold ${
             tagFilter === null
-              ? "bg-sea-deep text-on-sea"
-              : "bg-paper-deep text-ink-soft"
+              ? "bg-green text-on-green"
+              : "bg-surface text-ink shadow-soft"
           }`}
         >
           {s.allTags} {docs.length}
@@ -632,10 +641,10 @@ export function DocumentsScreen() {
               key={tag}
               type="button"
               onClick={() => setTagFilter(tagFilter === tag ? null : tag)}
-              className={`min-h-[44px] shrink-0 rounded-full px-3 py-1.5 text-xs font-bold ${
+              className={`ot-press min-h-[44px] shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold ${
                 tagFilter === tag
-                  ? "bg-sea-deep text-on-sea"
-                  : "bg-paper-deep text-ink-soft"
+                  ? "bg-green text-on-green"
+                  : "bg-surface text-ink shadow-soft"
               }`}
             >
               {s.tags[tag]}
@@ -682,12 +691,12 @@ export function DocumentsScreen() {
           {docs.length === 0 ? (isKid ? s.kidEmpty : s.empty) : s.noResults}
         </p>
       ) : (
-        <ul className="overflow-hidden rounded-card bg-surface shadow-soft">
-          {visible.map((doc, i) => {
+        <ul className="ot-group">
+          {visible.map((doc) => {
             const expires = Boolean(doc.expires_at && trip?.end_date && doc.expires_at <= trip.end_date);
             const TagIcon = TAG_ICON[doc.tag] ?? DocumentIcon;
             return (
-              <li key={doc.id} className={`flex items-center gap-1 ps-3.5 pe-1 ${i > 0 ? "border-t border-hairline" : ""}`}>
+              <li key={doc.id} className="flex items-center gap-1 ps-3.5 pe-1">
                 {/* The whole row opens the document; everything else about it
                     lives one tap away, in its sheet. */}
                 <button
@@ -696,21 +705,17 @@ export function DocumentsScreen() {
                   aria-label={`${s.open}: ${doc.title}`}
                   className="flex min-h-[64px] min-w-0 flex-1 items-center gap-2.5 py-2.5 text-start"
                 >
-                  <span
-                    className={`grid h-[34px] w-[34px] shrink-0 place-items-center rounded-xl ${
-                      expires ? "bg-sun-tint text-sun-deep" : "bg-paper-deep text-ink-soft"
-                    }`}
-                  >
-                    <TagIcon className="h-[17px] w-[17px]" strokeWidth={1.7} />
+                  <span className={`ot-tile ${expires ? "bg-sun" : (TAG_TONE[doc.tag] ?? "bg-cat-other")}`}>
+                    <TagIcon strokeWidth={2.1} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-ink">{doc.title}</span>
+                    <span className="block truncate text-[17px] text-ink">{doc.title}</span>
                     {openingId === doc.id && (
                       <span className="block text-xs font-semibold text-sea" role="status">
                         {s.opening}
                       </span>
                     )}
-                    <span className={`block truncate text-xs ${expires ? "font-semibold text-sun-deep" : "text-ink-soft"}`}>
+                    <span className={`block truncate text-[13px] ${expires ? "font-semibold text-sun-deep" : "text-ink-soft"}`}>
                       {s.tags[doc.tag] ?? doc.tag}
                       {doc.expires_at && (
                         <span
@@ -740,7 +745,7 @@ export function DocumentsScreen() {
                     type="button"
                     onClick={() => setForm({ doc })}
                     aria-label={`${s.details}: ${doc.title}`}
-                    className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-ink-soft hover:bg-paper-deep"
+                    className="ot-press grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink-faint"
                   >
                     <MoreIcon className="h-5 w-5" />
                   </button>
@@ -962,18 +967,19 @@ function VaultStatusCard({
     <section
       role="status"
       aria-live="polite"
-      className={`rounded-card p-4 ${status.ready ? "bg-success-soft" : "bg-surface shadow-soft"}`}
+      // Apple polish: a tinted widget - green when ready, warm while not
+      className={`rounded-[22px] bg-gradient-to-b to-surface to-80% p-4 shadow-soft ${status.ready ? "from-success-soft" : "from-sun-tint"}`}
     >
       <div className="flex items-start gap-3">
         <span
-          className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${
-            status.ready ? "bg-success text-on-sea" : "bg-sun-tint text-sun-deep"
+          className={`grid h-11 w-11 shrink-0 place-items-center rounded-[12px] text-on-cat ${
+            status.ready ? "bg-success" : "bg-sun"
           }`}
         >
-          {status.ready ? <CheckIcon className="h-5 w-5" /> : <WarningIcon className="h-5 w-5" />}
+          {status.ready ? <CheckIcon className="h-6 w-6" strokeWidth={2.4} /> : <WarningIcon className="h-6 w-6" strokeWidth={2.2} />}
         </span>
         <div className="min-w-0">
-          <h2 className="text-lg font-bold text-ink">
+          <h2 className="text-[20px] font-semibold text-ink">
             {status.ready ? s.statusReadyTitle : s.statusTodoTitle}
           </h2>
           <p className="text-sm text-ink-soft">{status.ready ? s.statusReadyBody : s.statusTodoBody}</p>

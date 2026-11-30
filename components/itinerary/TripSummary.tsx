@@ -31,36 +31,42 @@ export function TripSummary({
   ).size;
   const current = legs.find((leg) => leg.phase === "current");
 
+  const pct = days === 0 ? 0 : Math.round((planned / days) * 100);
+  const metro = onOpenLeg && isEnabled("tripOverview");
+
+  // Apple polish (30/11/2026): the trip as a hero card on the postcard sage
+  // (span, how much is planned, the jump), the metro line in its own card.
   return (
-    <section className="rounded-card bg-surface p-3 shadow-soft">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold text-ink-soft">
-          {strings.itinerary.tripSpan
-            .replace("{days}", String(days))
-            .replace("{legs}", String(legs.length))
-            .replace("{countries}", String(countries))}
-        </p>
-        <button
-          type="button"
-          onClick={onJump}
-          className="shrink-0 rounded-lg bg-sea-tint px-2.5 py-1 text-xs font-bold text-sea-deep active:bg-sea-tint/70"
-        >
-          {current ? strings.itinerary.jumpToday : strings.itinerary.jumpNext}
-        </button>
-      </div>
-      <div className="mt-2 flex items-center gap-2">
-        <span className="h-2 flex-1 overflow-hidden rounded-full bg-paper-deep">
-          <span
-            className="block h-full rounded-full bg-sea"
-            style={{ width: `${days === 0 ? 0 : Math.round((planned / days) * 100)}%` }}
-          />
-        </span>
-        <span className="shrink-0 text-xs font-bold text-ink">
+    <div className="space-y-3">
+      <section className="ot-band relative overflow-hidden rounded-[26px] px-5 pt-4 pb-4 shadow-[var(--shadow-hero)]">
+        <span aria-hidden="true" className="pointer-events-none absolute -end-10 -top-12 h-40 w-40 rounded-full bg-white/10" />
+        <div className="relative flex items-start justify-between gap-3">
+          <p className="min-w-0 text-[13px] font-medium text-white/80">
+            {strings.itinerary.tripSpan
+              .replace("{days}", String(days))
+              .replace("{legs}", String(legs.length))
+              .replace("{countries}", String(countries))}
+          </p>
+          <button
+            type="button"
+            onClick={onJump}
+            className="ot-press -mt-1 min-h-9 shrink-0 rounded-full bg-white/20 px-3.5 text-[15px] font-semibold text-white backdrop-blur-md"
+          >
+            {current ? strings.itinerary.jumpToday : strings.itinerary.jumpNext}
+          </button>
+        </div>
+        <p className="relative mt-1 text-[26px] font-semibold leading-tight">
           {strings.itinerary.tripPlanned.replace("{done}", String(planned))}
-        </span>
-      </div>
-      {onOpenLeg && isEnabled("tripOverview") && (
-        <div className="mt-3 border-t border-hairline pt-2">
+        </p>
+        <div className="relative mt-3 flex items-center gap-2.5">
+          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/25">
+            <span className="block h-full rounded-full bg-white" style={{ width: `${pct}%` }} />
+          </span>
+          <bdi className="shrink-0 text-[15px] font-semibold tabular-nums text-white/90">{pct}%</bdi>
+        </div>
+      </section>
+      {metro && (
+        <section className="ot-surface px-3 pt-2 pb-1">
           <MetroLine
             onOpen={onOpenLeg}
             legs={legs.map((leg) => ({
@@ -73,8 +79,8 @@ export function TripSummary({
               phase: leg.phase,
             }))}
           />
-        </div>
+        </section>
       )}
-    </section>
+    </div>
   );
 }
