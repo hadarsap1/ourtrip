@@ -71,6 +71,12 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         {/* ?test=flagA,flagB - per-device feature testing (lib/flags.ts). */}
         <script dangerouslySetInnerHTML={{ __html: FLAG_BOOT_SCRIPT }} />
+        {/* The first data and photo requests start their connection while the
+            page loads (30/11/2026). Anonymous: supabase-js and the service
+            worker's photo fetches both go without credentials. */}
+        {process.env.NEXT_PUBLIC_SUPABASE_URL && (
+          <link rel="preconnect" href={process.env.NEXT_PUBLIC_SUPABASE_URL} crossOrigin="anonymous" />
+        )}
       </head>
       {/* The body never scrolls: it is exactly one screen tall and <main> is
           the only scroller. With the document scrolling and the bottom bar
