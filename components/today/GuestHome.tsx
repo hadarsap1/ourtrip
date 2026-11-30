@@ -5,7 +5,24 @@ import { useCallback, useEffect, useState } from "react";
 import { ComposerLink } from "@/components/ui/Composer";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { GuestPushInvite } from "@/components/settings/GuestPushCard";
-import { HeartIcon } from "@/components/icons";
+import {
+  CameraIcon,
+  ChevronForwardIcon,
+  HeartIcon,
+  JournalIcon,
+  MessagesIcon,
+  MicIcon,
+  type IconProps,
+} from "@/components/icons";
+import type { ComponentType } from "react";
+
+// the icon tile of each "new since you were here" row
+const FRESH_LOOK: Record<string, { Icon: ComponentType<IconProps>; tone: string }> = {
+  "/stories": { Icon: JournalIcon, tone: "bg-cat-food" },
+  "/photos": { Icon: CameraIcon, tone: "bg-cat-shop" },
+  "/podcast": { Icon: MicIcon, tone: "bg-cat-lodging" },
+  "/messages": { Icon: MessagesIcon, tone: "bg-cat-flight" },
+};
 import { inCountry } from "@/components/today/FamilyClock";
 import { addReaction, listReactions, removeReaction } from "@/lib/data/feedback";
 import { latestGuestPhotos, type GuestPhoto } from "@/lib/data/guests";
@@ -187,19 +204,28 @@ export function GuestHome({
           </Link>
         ))}
 
+        {/* iOS look (30/11/2026): what is new since the last visit as an
+            inset grouped list, a colored icon per kind */}
         {fresh.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {fresh.map((f, i) => (
-              <Link
-                key={f.href}
-                href={f.href}
-                className="ot-press inline-flex min-h-[40px] items-center gap-2 rounded-full bg-green-soft px-4 text-[15px] font-medium text-green"
-              >
-                {i === 0 && <span aria-hidden="true" className="h-[7px] w-[7px] shrink-0 rounded-full bg-coral" />}
-                {i === 0 ? g.sinceSuffix.replace("{what}", f.label) : f.label}
-              </Link>
-            ))}
-          </div>
+          <section>
+            <h2 className="ot-section">{g.sinceTitle}</h2>
+            <ul className="ot-group">
+              {fresh.map((f) => {
+                const { Icon, tone } = FRESH_LOOK[f.href] ?? FRESH_LOOK["/stories"];
+                return (
+                  <li key={f.href}>
+                    <Link href={f.href} className="ot-row">
+                      <span className={`ot-tile ${tone}`}>
+                        <Icon strokeWidth={2.1} />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-[17px] text-ink">{f.label}</span>
+                      <ChevronForwardIcon className="h-4 w-4 shrink-0 text-ink-faint" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
         )}
 
         {loaded === null ? (

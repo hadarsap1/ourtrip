@@ -761,7 +761,7 @@ export function DocumentsScreen() {
           type="button"
           onClick={() => setForm({ doc: null })}
           className="ot-press w-full rounded-[14px] bg-sea py-3 text-[15px] font-semibold text-on-sea"
-          style={{ boxShadow: "0 10px 22px -14px rgba(78,107,69,.7)" }}
+
         >
           {s.upload}
         </button>

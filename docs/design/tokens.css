@@ -4,6 +4,11 @@
  * Intended destination: app/globals.css. Map into tailwind.config theme.extend
  * as var() references (e.g. colors.surface = "var(--surface)").
  * Theme: follows the OS; data-theme="light" | "dark" on <html> overrides it.
+ *
+ * iOS look (Hadar 30/11/2026, decision 82): the surfaces, text and status
+ * colours below are the iOS system ones - grouped gray background, white
+ * cards (black and #1C1C1E in dark) - with the brand green as the one tint
+ * and red only for SOS, alerts and counts. Country and category colours stay.
  */
 
 :root {
@@ -13,39 +18,39 @@
      farewell-invitation illustration (docs/DESIGN-sharing.md). */
   /* "קרם חם" redesign (24/11/2026): a warmer cream, a deeper green and a
      coral for primary actions. Muted text holds 4.5:1 on bg; do not lighten. */
-  --bg: #FAF1E0;
-  --surface: #FFFAF0;
-  --surface-2: #EFE2C6; /* = track */
-  --text: #2B2118;
-  --text-muted: #6B5A4A;
-  --border: #E3D4B6;
+  --bg: #F2F2F7;
+  --surface: #FFFFFF;
+  --surface-2: #E5E5EA; /* = track */
+  --text: #000000;
+  --text-muted: #6C6C70;
+  --border: #D1D1D6;
 
   /* brand: green */
-  --brand: #3D6A3A;
+  --brand: #2F6B3A;
   --brand-contrast: #FFFFFF;
-  --brand-soft: #E3EAD0;
-  --brand-pressed: #2F552D;
+  --brand-soft: #E3F0E4;
+  --brand-pressed: #24552D;
 
   /* coral: primary actions, unread dots, active reactions, SOS */
-  --coral: #C4471F;
+  --coral: #D92D20;
   --coral-contrast: #FFFFFF;
-  --coral-soft: #FBE0CF;
-  --coral-ink: #A8381A; /* text on coral-soft */
-  --nav-idle: #5A4A3C;
+  --coral-soft: #FDE7E5;
+  --coral-ink: #B42318; /* text on coral-soft */
+  --nav-idle: #6C6C70;
   --accent-gold: #8A6114;      /* labels; 5.1:1 on bg */
   --accent-gold-deco: #B8862B; /* decorative strokes only, never text (about 3:1) */
 
   /* status */
-  --success: #1F7A3A;
-  --success-soft: #E1F2E6;
-  --warning: #9A5B00;
-  --warning-soft: #FCEFD8;
-  --danger: #B42318;
-  --danger-soft: #FBE4E1;
+  --success: #248A3D;
+  --success-soft: #E3F5E7;
+  --warning: #A05A00;
+  --warning-soft: #FFF2DC;
+  --danger: #D70015;
+  --danger-soft: #FDE7E5;
   --danger-contrast: #FFFFFF;
-  --info: #1F5FA8;
-  --info-soft: #E3EDF9;
-  --scrim: rgba(36, 29, 23, .45);
+  --info: #0A63C9;
+  --info-soft: #E5F0FD;
+  --scrim: rgba(0, 0, 0, .4);
 
   /* country: base / soft / on. Always paired with flag + 2-letter code. */
   --country-vn: #C42B3A; --country-vn-soft: #FBE5E7; --country-vn-on: #FFFFFF;
@@ -109,27 +114,27 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #241D17;
-  --surface: #2F261F;
-  --surface-2: #3A3027;
-  --text: #F1E6D2;
-  --text-muted: #C9B9A3;
-  --border: #4A3D31;
-  --brand: #A9C49B;
-  --brand-contrast: #1D2618;
-  --brand-soft: #2F3A28;
-  --brand-pressed: #C8DBBD;
+  --bg: #000000;
+  --surface: #1C1C1E;
+  --surface-2: #2C2C2E;
+  --text: #FFFFFF;
+  --text-muted: #AEAEB2;
+  --border: #38383A;
+  --brand: #6FCF7C;
+  --brand-contrast: #08210E;
+  --brand-soft: #1D3322;
+  --brand-pressed: #8EDB98;
   /* dark coral is a light fill under dark text, as brand is */
-  --coral: #F0936D;
-  --coral-contrast: #2A0F05;
-  --coral-soft: #4A2418;
-  --coral-ink: #F7B497;
-  --nav-idle: #C9B9A3;
+  --coral: #FF6B5E;
+  --coral-contrast: #2A0603;
+  --coral-soft: #3A1715;
+  --coral-ink: #FF9C93;
+  --nav-idle: #98989F;
   --accent-gold: #E2B65E;
-  --success: #6BCB86; --success-soft: #18321F;
-  --warning: #F2AE55; --warning-soft: #3A2A12;
-  --danger: #F4877A;  --danger-soft: #3D1D19; --danger-contrast: #2A0A06;
-  --info: #86B6F2;    --info-soft: #172A42;
+  --success: #30D158; --success-soft: #0F2E17;
+  --warning: #FF9F0A; --warning-soft: #33240A;
+  --danger: #FF6B5E;  --danger-soft: #3A1715; --danger-contrast: #2A0603;
+  --info: #64B5FF;    --info-soft: #0E2440;
   --scrim: rgba(0, 0, 0, .6);
   --country-vn: #F06A76; --country-vn-soft: #3B1C20; --country-vn-on: #111816;
   --country-kh: #E59A3C; --country-kh-soft: #3A2814; --country-kh-on: #111816;
@@ -158,27 +163,27 @@
    head script always sets data-theme, so this block only matters without JS. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #241D17;
-    --surface: #2F261F;
-    --surface-2: #3A3027;
-    --text: #F1E6D2;
-    --text-muted: #C9B9A3;
-    --border: #4A3D31;
-    --brand: #A9C49B;
-    --brand-contrast: #1D2618;
-    --brand-soft: #2F3A28;
-    --brand-pressed: #C8DBBD;
+    --bg: #000000;
+    --surface: #1C1C1E;
+    --surface-2: #2C2C2E;
+    --text: #FFFFFF;
+    --text-muted: #AEAEB2;
+    --border: #38383A;
+    --brand: #6FCF7C;
+    --brand-contrast: #08210E;
+    --brand-soft: #1D3322;
+    --brand-pressed: #8EDB98;
     /* dark coral is a light fill under dark text, as brand is */
-    --coral: #F0936D;
-    --coral-contrast: #2A0F05;
-    --coral-soft: #4A2418;
-    --coral-ink: #F7B497;
-    --nav-idle: #C9B9A3;
+    --coral: #FF6B5E;
+    --coral-contrast: #2A0603;
+    --coral-soft: #3A1715;
+    --coral-ink: #FF9C93;
+    --nav-idle: #98989F;
     --accent-gold: #E2B65E;
-    --success: #6BCB86; --success-soft: #18321F;
-    --warning: #F2AE55; --warning-soft: #3A2A12;
-    --danger: #F4877A;  --danger-soft: #3D1D19; --danger-contrast: #2A0A06;
-    --info: #86B6F2;    --info-soft: #172A42;
+    --success: #30D158; --success-soft: #0F2E17;
+    --warning: #FF9F0A; --warning-soft: #33240A;
+    --danger: #FF6B5E;  --danger-soft: #3A1715; --danger-contrast: #2A0603;
+    --info: #64B5FF;    --info-soft: #0E2440;
     --scrim: rgba(0, 0, 0, .6);
     --country-vn: #F06A76; --country-vn-soft: #3B1C20; --country-vn-on: #111816;
     --country-kh: #E59A3C; --country-kh-soft: #3A2814; --country-kh-on: #111816;

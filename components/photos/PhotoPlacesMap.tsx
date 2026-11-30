@@ -64,7 +64,7 @@ export function PhotoPlacesMap<P>({
           icon: {
             path: google.maps.SymbolPath.CIRCLE,
             scale: Math.min(23, 18 + Math.log2(pin.n + 1)),
-            fillColor: i === 0 ? "#3d6a3a" : "#c4471f",
+            fillColor: i === 0 ? "#2f6b3a" : "#d92d20",
             fillOpacity: 1,
             strokeColor: "#ffffff",
             strokeWeight: 3,

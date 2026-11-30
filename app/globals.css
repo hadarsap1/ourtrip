@@ -6,14 +6,14 @@
 
 /* App-only tokens that tokens.css does not carry. */
 :root {
-  --text-faint: #75624f; /* 4.6:1 on parchment */
+  --text-faint: #737378; /* 4.5:1 on white */
   --sun: #d9931e;        /* warm accent fills; never small text */
   --sun-deep: #875a0a;   /* text on sun-tint, 4.9:1 */
-  --postcard-from: #4e6b45;
-  --postcard-to: #3b5234;
-  --shadow-card-value: 0 1px 2px rgba(43, 33, 24, 0.05), 0 6px 18px rgba(43, 33, 24, 0.06);
-  --shadow-hero-value: 0 12px 28px rgba(43, 33, 24, 0.18);
-  --shadow-nav-value: 0 8px 24px rgba(43, 33, 24, 0.14);
+  --postcard-from: #3f7a47;
+  --postcard-to: #24502c;
+  --shadow-card-value: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-hero-value: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-nav-value: 0 8px 30px rgba(0, 0, 0, 0.12);
   /* Placeholder hero (no cover image) and the scrim under text on a photo.
      Both carry white text, so they stay the same in dark mode. */
   --hero-gradient: linear-gradient(160deg, #4a7a54 0%, #d9693f 70%, #f3b27a 100%);
@@ -22,13 +22,13 @@
   --nav-room: calc(110px + env(safe-area-inset-bottom));
 }
 :root[data-theme="dark"] {
-  --text-faint: #a8977f;
+  --text-faint: #8E8E93;
   --sun: #e2b65e;
   --sun-deep: #e2b65e;
   /* The postcard band keeps a deep sage in dark mode so its white text holds. */
-  --postcard-from: #3b5234;
-  --postcard-to: #2a3a25;
-  --shadow-card-value: 0 1px 2px rgba(0, 0, 0, 0.5), 0 4px 14px rgba(0, 0, 0, 0.35);
+  --postcard-from: #2f6a38;
+  --postcard-to: #163a1c;
+  --shadow-card-value: none;
   --shadow-hero-value: 0 12px 28px rgba(0, 0, 0, 0.55);
   --shadow-nav-value: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
@@ -131,13 +131,14 @@
 @theme inline {
   --color-background: var(--bg);
   --color-foreground: var(--text);
-  --font-sans: var(--font-rubik);
+  /* iOS look: the system font (SF on Apple devices); elsewhere Rubik */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-rubik), system-ui, sans-serif;
 }
 
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-rubik), system-ui, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-rubik), system-ui, sans-serif;
 }
 
 /* Accessibility floors (F2, F3). Deliberately UNLAYERED: Tailwind utilities
@@ -265,10 +266,10 @@ body {
   --sv-sage: var(--brand);
   --sv-sage-soft: var(--brand-soft);
   /* clay: the accent for "waiting" headings and the record button */
-  --sv-sage-fill: #3d6a3a;
+  --sv-sage-fill: #2f6b3a;
   /* clay is the redesign's coral since 24/11/2026 */
   --sv-clay: var(--coral);
-  --sv-clay-fill: #c4471f; /* under white text in both themes, 4.9:1 */
+  --sv-clay-fill: #d92d20; /* under white text in both themes, 4.8:1 */
   --sv-clay-soft: var(--coral-soft);
   --sv-wood: #c9a46a; /* decoration only */
 }
@@ -317,15 +318,15 @@ h1 {
      .ot-h1 so the header rows that carry buttons beside it still fit. */
   font-size: 30px;
   line-height: 1.15;
-  font-weight: 600;
-  letter-spacing: -0.4px;
+  font-weight: 700;
+  letter-spacing: 0;
   color: var(--text);
 }
 .ot-h1 {
-  font-size: 36px;
+  font-size: 34px;
   line-height: 1.15;
-  font-weight: 600;
-  letter-spacing: -0.5px;
+  font-weight: 700;
+  letter-spacing: 0;
   color: var(--text);
 }
 @media (max-width: 374px) {
@@ -431,16 +432,16 @@ body[data-chat] main {
 --------------------------------------------------------------------------- */
 :root {
   --glass-bg: color-mix(in srgb, var(--surface) 74%, transparent);
-  --glass-line: rgba(43, 33, 24, 0.1);
-  --hairline: rgba(43, 33, 24, 0.12);
-  --shadow-soft: 0 1px 2px rgba(43, 33, 24, 0.05), 0 6px 18px rgba(43, 33, 24, 0.06);
+  --glass-line: rgba(0, 0, 0, 0.12);
+  --hairline: rgba(60, 60, 67, 0.22);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.04);
   --spring: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 :root[data-theme="dark"] {
   --glass-bg: color-mix(in srgb, var(--surface) 76%, transparent);
-  --glass-line: rgba(241, 230, 210, 0.1);
-  --hairline: rgba(241, 230, 210, 0.12);
-  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 18px rgba(0, 0, 0, 0.3);
+  --glass-line: rgba(255, 255, 255, 0.1);
+  --hairline: rgba(84, 84, 88, 0.6);
+  --shadow-soft: none;
 }
 @theme inline {
   --color-hairline: var(--hairline);
@@ -591,4 +592,12 @@ body[data-chat] main {
 @keyframes ot-fade-in {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+
+/* The iOS weather widget (Today): a sky gradient under white text. */
+.ot-sky {
+  background: linear-gradient(170deg, #4a90d9, #2f6db5);
+}
+:root[data-theme="dark"] .ot-sky {
+  background: linear-gradient(170deg, #1e4e86, #12345c);
 }
