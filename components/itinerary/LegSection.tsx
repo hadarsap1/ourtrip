@@ -67,8 +67,9 @@ export function LegSection({
 }) {
   const { stretch, phase } = leg;
   const v2 = isEnabled("itineraryV2");
-  const label =
-    stretch.locationName ??
+  const label = leg.transitTo
+    ? strings.visited.transitTo.replace("{place}", leg.transitTo)
+    : stretch.locationName ??
     (stretch.countryCode ? countryName(stretch.countryCode) : strings.bookings.legUnknown);
 
   const plannedLabel =

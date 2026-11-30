@@ -272,3 +272,18 @@ describe("moveLeg", () => {
     expect(legs.map((l) => l.area)).toEqual(["a", "b", "c"]);
   });
 });
+
+describe("splitIntoStretches - one place, two spellings (Hadar 30/11/2026)", () => {
+  const at = (date: string, location: string, lat: number): ItineraryDay =>
+    ({ id: `d-${date}`, date, country_code: "VN", location_name: location, lat, lng: 103.84 }) as ItineraryDay;
+
+  it("keeps next-door days within 10 km in one stretch, under the first label", () => {
+    const s = splitIntoStretches([at("2026-11-17", "סאפה", 22.336), at("2026-11-18", "Sa Pa", 22.34), at("2026-11-19", "סאפה", 22.336)]);
+    expect(s.map((x) => [x.locationName, x.from, x.to, x.days.length])).toEqual([["סאפה", "2026-11-17", "2026-11-19", 3]]);
+  });
+
+  it("still splits places far apart", () => {
+    const s = splitIntoStretches([at("2026-11-20", "סאפה", 22.336), at("2026-11-21", "Mai Chau", 20.66)]);
+    expect(s).toHaveLength(2);
+  });
+});

@@ -258,3 +258,23 @@ describe("initialOpenLeg", () => {
     expect(initialOpenLeg([])).toBeNull();
   });
 });
+
+describe("buildLegOverviews - a stand-in leg already lived (Hadar 30/11/2026)", () => {
+  const stand = "וייטנאם (מקום טרם נקבע)";
+  const days = [...range(1, 2, "VN", "Mộc Sơn"), ...range(3, 3, "VN", stand), ...range(4, 6, "VN", "Hồ Chí Minh"), ...range(7, 9, "VN", stand)];
+
+  it("names a past stand-in leg after where it led", () => {
+    const legs = buildLegOverviews(days, [], [], [], "2027-01-05");
+    expect(legs.map((l) => [l.stretch.locationName, l.phase, l.transitTo])).toEqual([
+      ["Mộc Sơn", "past", null],
+      [stand, "past", "Hồ Chí Minh"],
+      ["Hồ Chí Minh", "current", null],
+      [stand, "future", null],
+    ]);
+  });
+
+  it("leaves a stand-in leg still ahead as typed", () => {
+    const legs = buildLegOverviews(days, [], [], [], "2027-01-02");
+    expect(legs[1].transitTo).toBeNull();
+  });
+});
