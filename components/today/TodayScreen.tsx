@@ -74,18 +74,19 @@ function Tile({
   tone?: "brand" | "sky" | "sun";
   children: React.ReactNode;
 }) {
+  // sky is the iOS weather widget: a blue gradient under white text
   const look = {
-    brand: "from-green-soft text-green",
-    sky: "from-info-soft text-info",
-    sun: "from-sun-tint text-sun-deep",
+    brand: "bg-gradient-to-b from-green-soft to-surface to-90% text-green",
+    sky: "ot-sky text-white",
+    sun: "bg-gradient-to-b from-sun-tint to-surface to-90% text-sun-deep",
   }[tone];
   return (
-    <div className={`h-full rounded-[22px] bg-gradient-to-b to-surface to-90% px-4 pt-3 pb-3.5 shadow-soft ${look}`}>
+    <div className={`h-full rounded-[22px] px-4 pt-3 pb-3.5 shadow-soft ${look}`}>
       <p className="flex items-center gap-1.5 text-[13px] font-semibold [&>svg]:h-4 [&>svg]:w-4">
         {icon}
         {label}
       </p>
-      <div className="mt-1 text-ink">{children}</div>
+      <div className={`mt-1 ${tone === "sky" ? "text-white [&_*]:text-inherit" : "text-ink"}`}>{children}</div>
     </div>
   );
 }
@@ -334,7 +335,7 @@ export function TodayScreen() {
             <Link
               href="/emergency"
               aria-label={strings.emergency.title}
-              className="ot-press flex h-11 min-w-16 items-center justify-center rounded-full bg-coral px-4 text-base font-extrabold tracking-[0.04em] text-on-coral shadow-[0_6px_16px_rgba(196,71,31,0.3)]"
+              className="ot-press flex h-11 min-w-16 items-center justify-center rounded-full bg-coral px-4 text-base font-extrabold tracking-[0.04em] text-on-coral"
             >
               {strings.emergency.sos}
             </Link>

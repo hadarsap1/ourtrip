@@ -12,8 +12,8 @@
     "standalone",
     "minimal-ui"
   ],
-  "background_color": "#faf1e0",
-  "theme_color": "#3d6a3a",
+  "background_color": "#f2f2f7",
+  "theme_color": "#f2f2f7",
   "categories": [
     "travel",
     "lifestyle",
