@@ -122,14 +122,15 @@
   /* A lighter weight scale (Hadar 24/11/2026: "too much bold"). Every
      font-* utility in the app maps through these, so one place sets how
      heavy the whole app reads. Rubik is loaded as a variable font. */
-  --font-weight-semibold: 600;
-  --font-weight-bold: 600;
-  --font-weight-extrabold: 700;
+  --font-weight-semibold: 550;
+  --font-weight-bold: 550;
+  --font-weight-extrabold: 650;
   --font-weight-black: 700;
   /* Apple review 30/11/2026: semibold and bold were both 500, the same as
      font-medium, so an emphasised label (the open tab, a heading) read no
-     different from the text beside it. Body stays 400 and medium 500; only
-     emphasis is 600. */
+     different from the text beside it. 600 read too heavy (Hadar, same day);
+     550 sets emphasis apart from medium (500) and stays light. Rubik is
+     variable, so any weight renders. */
 
   /* Spacing in px, not rem: the root font size now follows the reader's text
      size (below), and only the text should grow with it, not every margin. */
