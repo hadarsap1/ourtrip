@@ -830,6 +830,8 @@ export const strings = {
     checklistState: "{done} מתוך {total}",
     devicesState: "‏{n} טאבלטים",
     guestsState: "‏{n} מאושרים",
+    chatsState: "‏{n} שיחות",
+    chatsStateOne: "שיחה אחת",
     notificationsState: "התראות ותזכורות",
     newFeedback: "תגובה חדשה",
     pocketState: "דמי כיס לילדים",
@@ -2150,6 +2152,9 @@ export const strings = {
 
   friends: {
     title: "חברים",
+    // the parents' name for the same screen: it is the kids' chats they read
+    // (Hadar 30/11/2026)
+    ownerTitle: "הצ'אטים של הילדים",
     tile: "הצ'אט הפרטי שלי",
     privacyKid: "אמא ואבא יכולים לקרוא את השיחה הזאת",
     privacyFriend: "ההורים של {kid} יכולים לקרוא את השיחה הזאת",
@@ -2164,7 +2169,7 @@ export const strings = {
     unread: "{n} הודעות חדשות",
     sendFailed: "ההודעה לא נשלחה - בודקים את החיבור ומנסים שוב",
     guestHomeCta: "הצ'אט שלי עם {name}",
-    manage: "חברים והצ'אט הפרטי שלהם",
+    manage: "הצ'אטים של הילדים",
     newTitle: "הזמנת חבר/ה",
     newHint: "החבר/ה יראו כל מה שאורח רואה, יוכלו להגיב, ויקבלו צ'אט פרטי בלי אישור להודעות. אתם יכולים לקרוא אותו ולנתק בכל רגע.",
     kidLabel: "חבר/ה של",

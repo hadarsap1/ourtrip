@@ -74,7 +74,7 @@ export function FriendsScreen() {
 
   return (
     <div className="mx-auto flex max-w-lg flex-col gap-4 px-4 pt-5 pb-8 sm:max-w-2xl">
-      <PageHeader title={f.title} />
+      <PageHeader title={isParent ? f.ownerTitle : f.title} />
 
       {!isParent && <ChatPushInvite />}
 

@@ -245,9 +245,13 @@ export function MoreScreen() {
     {
       href: "/friends",
       tone: "bg-cat-shop",
-      label: strings.friends.title,
+      label: strings.friends.ownerTitle,
       Icon: PersonIcon,
-      state: null,
+      state: counts
+        ? counts.kidChats === 1
+          ? strings.more.chatsStateOne
+          : strings.more.chatsState.replace("{n}", String(counts.kidChats))
+        : null,
     },
     {
       href: "/guests",

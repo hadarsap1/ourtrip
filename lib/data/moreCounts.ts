@@ -16,6 +16,8 @@ export type MoreCounts = {
   checklistTotal: number;
   kidDevices: number;
   guests: number;
+  /** The kids' live chats with friends (00110): connected, not cut off. */
+  kidChats: number;
   /** Today's emergency country, so the row can say where you'd land. */
   countryCode: string | null;
 };
@@ -33,6 +35,7 @@ const EMPTY: MoreCounts = {
   checklistTotal: 0,
   kidDevices: 0,
   guests: 0,
+  kidChats: 0,
   countryCode: null,
 };
 
@@ -79,6 +82,7 @@ export async function loadMoreCounts(): Promise<MoreCounts> {
     checklistDone,
     kidDevices,
     guests,
+    kidChats,
     countryCode,
   ] = await Promise.all([
     // The AI maybe-list moved into place_options in 00020, and 00021 dropped
@@ -140,6 +144,16 @@ export async function loadMoreCounts(): Promise<MoreCounts> {
     countChecklistItems(supabase, trip.id, true),
     countKidDevices(supabase, trip.id),
     countGuests(supabase, trip.id),
+    // RLS on friend_links: a parent of the trip sees them all
+    simpleCount(
+      supabase
+        .from("friend_links")
+        // id only: code_hash has no column grant, so "*" is refused
+        .select("id", { count: "exact", head: true })
+        .eq("trip_id", trip.id)
+        .not("used_at", "is", null)
+        .is("revoked_at", null)
+    ),
     getTodayCountryCode(trip.id).catch(() => null),
   ]);
 
@@ -156,6 +170,7 @@ export async function loadMoreCounts(): Promise<MoreCounts> {
     checklistTotal,
     kidDevices,
     guests,
+    kidChats,
     countryCode,
   };
 }
