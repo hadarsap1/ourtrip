@@ -14,8 +14,11 @@ import { GuestHome } from "@/components/today/GuestHome";
 import { KidHome } from "@/components/today/KidHome";
 import {
   BedIcon,
+  BudgetIcon,
   CameraIcon,
   PinIcon,
+  SunIcon,
+  TicketIcon,
   RainDropIcon,
   RouteIcon,
   WeatherIcon,
@@ -58,23 +61,31 @@ function tonightsLodging(bookings: Booking[]): Booking | null {
 /*  Owner dashboard pieces                                                     */
 /* -------------------------------------------------------------------------- */
 
+/** A widget (Apple polish, 30/11/2026): a tinted header line with its icon,
+ *  one big number, a muted line under it. Tinted fill, no border. */
 function Tile({
   label,
+  icon,
+  tone = "brand",
   children,
-  tone = "plain",
 }: {
   label: string;
+  icon?: React.ReactNode;
+  tone?: "brand" | "sky" | "sun";
   children: React.ReactNode;
-  tone?: "plain" | "sun";
 }) {
+  const look = {
+    brand: "from-green-soft text-green",
+    sky: "from-info-soft text-info",
+    sun: "from-sun-tint text-sun-deep",
+  }[tone];
   return (
-    // a small card (קרם חם): radius 20, line border, a muted 13px label
-    // Apple polish: a widget - fill and a soft shadow, no border
-    <div
-      className={`h-full rounded-[20px] px-4 py-3.5 shadow-soft ${tone === "sun" ? "bg-sun-tint" : "bg-surface"}`}
-    >
-      <p className={`text-[13px] font-medium ${tone === "sun" ? "text-sun-deep" : "text-muted"}`}>{label}</p>
-      <div className="mt-0.5">{children}</div>
+    <div className={`h-full rounded-[22px] bg-gradient-to-b to-surface to-90% px-4 pt-3 pb-3.5 shadow-soft ${look}`}>
+      <p className="flex items-center gap-1.5 text-[13px] font-semibold [&>svg]:h-4 [&>svg]:w-4">
+        {icon}
+        {label}
+      </p>
+      <div className="mt-1 text-ink">{children}</div>
     </div>
   );
 }
@@ -309,10 +320,13 @@ export function TodayScreen() {
           title={strings.nav.today}
           eyebrow={data ? `${formatWeekday(data.date)} ${formatDate(data.date)}` : undefined}
           subtitle={
-            <span className="flex items-center gap-1.5 text-[17px] font-medium text-ink">
-              <PinIcon className="h-[20px] w-[20px] shrink-0 text-green" strokeWidth={2} />
-              <bdi className="truncate">{place}</bdi>
-            </span>
+            // with a day, the place leads the hero card below instead
+            data?.day ? undefined : (
+              <span className="flex items-center gap-1.5 text-[17px] font-medium text-ink">
+                <PinIcon className="h-[20px] w-[20px] shrink-0 text-green" strokeWidth={2} />
+                <bdi className="truncate">{place}</bdi>
+              </span>
+            )
           }
           end={
             // SOS only (Hadar 06/11/2026): the capture button in the bar
@@ -380,18 +394,29 @@ export function TodayScreen() {
 
             {/* column 1: the day */}
             <div className="max-lg:contents lg:space-y-3">
-              <section className="order-1 ot-surface px-4 py-3.5">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[15px]">
-                  <span className="font-semibold text-ink">{position ? strings.today.dayOf.replace("{n}", String(position.day)).replace("{total}", String(position.total)) : dayLine}</span>
-                  <span className="text-muted">
-                    {strings.todayV2.localTime} <bdi className="tabular-nums">{hhmm(now)}</bdi>
-                    {home && (
-                      <>
-                        {" · "}
-                        {strings.todayV2.israelTime} <bdi className="tabular-nums">{home}</bdi>
-                      </>
-                    )}
+              {/* The day's hero (Apple polish 30/11/2026): where we are, which day
+                  of the trip, both clocks and the trip's progress, white on
+                  the postcard sage (deep in both themes). First on the phone. */}
+              <section className="ot-band relative overflow-hidden rounded-[26px] px-5 pt-4 pb-4 shadow-[var(--shadow-hero)] max-lg:-order-1">
+                <span aria-hidden="true" className="pointer-events-none absolute -end-10 -top-12 h-40 w-40 rounded-full bg-white/10" />
+                <p className="relative text-[13px] font-medium text-white/80">
+                  {position
+                    ? strings.today.dayOf.replace("{n}", String(position.day)).replace("{total}", String(position.total))
+                    : dayLine}
+                </p>
+                <p className="relative mt-0.5 flex items-center gap-1.5 text-[26px] font-semibold leading-tight">
+                  <PinIcon className="h-[22px] w-[22px] shrink-0 text-white/90" strokeWidth={2} />
+                  <bdi className="min-w-0 truncate">{place}</bdi>
+                </p>
+                <div className="relative mt-3 flex items-baseline justify-between gap-3 text-[15px] text-white/90">
+                  <span>
+                    {strings.todayV2.localTime} <bdi className="text-[17px] font-semibold tabular-nums text-white">{hhmm(now)}</bdi>
                   </span>
+                  {home && (
+                    <span>
+                      {strings.todayV2.israelTime} <bdi className="text-[17px] font-semibold tabular-nums text-white">{home}</bdi>
+                    </span>
+                  )}
                 </div>
                 {position && (
                   <div
@@ -400,9 +425,9 @@ export function TodayScreen() {
                     aria-valuemax={position.total}
                     aria-valuenow={position.day}
                     aria-label={dayLine}
-                    className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-track"
+                    className="relative mt-3 h-1.5 overflow-hidden rounded-full bg-white/25"
                   >
-                    <div className="h-full rounded-full bg-green" style={{ width: `${Math.min(100, (position.day / Math.max(1, position.total)) * 100)}%` }} />
+                    <div className="h-full rounded-full bg-white" style={{ width: `${Math.min(100, (position.day / Math.max(1, position.total)) * 100)}%` }} />
                   </div>
                 )}
               </section>
@@ -422,17 +447,20 @@ export function TodayScreen() {
               </div>
 
               {booked.length > 0 && (
-                <section className={`ot-surface px-4 py-3 ${evening ? "order-7" : "order-5"}`}>
-                  <h2 className="text-[17px] font-semibold text-ink">{strings.today.bookedToday}</h2>
-                  <ul className="mt-1 divide-y divide-hairline">
+                <section className={evening ? "order-7" : "order-5"}>
+                  <h2 className="ot-section">{strings.today.bookedToday}</h2>
+                  <ul className="ot-group">
                     {booked.map((b) => (
-                      <li key={b.key} className="flex items-center justify-between gap-3 py-2.5">
-                        <div className="min-w-0">
-                          <p dir="auto" className="truncate text-[17px] font-medium text-ink">
+                      <li key={b.key} className="ot-row min-h-[60px]">
+                        <span className="ot-tile bg-cat-activity">
+                          <TicketIcon strokeWidth={2.1} />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p dir="auto" className="truncate text-[17px] text-ink">
                             {b.title}
                           </p>
-                          <p className="truncate text-sm text-muted">
-                            {b.time && <bdi className="font-bold tabular-nums text-green">{formatTime(b.time)}</bdi>}
+                          <p className="truncate text-[13px] text-muted">
+                            {b.time && <bdi className="font-semibold tabular-nums text-green">{formatTime(b.time)}</bdi>}
                             {b.time && (b.place || b.code) && " · "}
                             {b.place}
                             {b.place && b.code && " · "}
@@ -444,7 +472,7 @@ export function TodayScreen() {
                             href={navigationUrl(b.lat, b.lng)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="ot-press inline-flex shrink-0 items-center rounded-full bg-green-soft px-4 text-[15px] font-semibold text-green"
+                            className="ot-press inline-flex min-h-9 shrink-0 items-center rounded-full bg-green-soft px-3.5 text-[15px] font-semibold text-green"
                           >
                             {strings.todayV2.navigate}
                           </a>
@@ -467,9 +495,9 @@ export function TodayScreen() {
               {(weather || dashboard) && (
                 <div className="order-2 grid grid-cols-2 gap-2.5 lg:grid-cols-1 lg:gap-3">
                   {weather && (
-                    <Tile label={strings.today.tileWeather}>
+                    <Tile label={strings.today.tileWeather} tone="sky" icon={<SunIcon />}>
                       <p className="flex items-center gap-2">
-                        <span className="text-[30px] font-semibold leading-tight tracking-tight tabular-nums text-ink" dir="ltr">
+                        <span className="text-[34px] font-semibold leading-tight tracking-tight tabular-nums text-ink" dir="ltr">
                           {weather.tempMin}-{weather.tempMax}°
                         </span>
                         <WeatherIcon code={weather.weatherCode} className="h-[22px] w-[22px] shrink-0 text-sun-deep" />
@@ -487,8 +515,8 @@ export function TodayScreen() {
                   )}
                   {dashboard && (
                     <div className={weather ? "" : "col-span-2"}>
-                      <Tile label={strings.today.tileSpentToday}>
-                        <p className="text-[30px] font-semibold leading-tight tracking-tight tabular-nums text-ink">
+                      <Tile label={strings.today.tileSpentToday} tone="brand" icon={<BudgetIcon />}>
+                        <p className="text-[34px] font-semibold leading-tight tracking-tight tabular-nums text-ink">
                           <bdi>{formatMoney(Math.round(dashboard.spentToday), "ILS")}</bdi>
                         </p>
                         {Math.round(dashboard.spentToday) === 0 && (
