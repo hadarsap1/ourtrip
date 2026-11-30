@@ -172,12 +172,13 @@ body {
 }
 
 /* Small colored label that sits above a section title - a travel-log "eyebrow". */
+/* Apple polish (30/11/2026): the iOS section header - 13px muted, no
+   tracking - instead of the gold travel-log eyebrow. */
 .ot-kicker {
-  font-size: 12px; /* type floor (F3) */
-  line-height: 16px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--accent-gold); /* AA on paper; #d9931e was about 2.4:1 */
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--text-muted);
 }
 
 /* The signature postcard band: a sage gradient with a faint path line. */

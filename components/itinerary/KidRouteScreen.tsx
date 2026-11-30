@@ -89,7 +89,7 @@ export function KidRouteScreen() {
               <li
                 key={stop.key}
                 className={`rounded-card p-4 ${
-                  stop.isNow ? "bg-sea text-on-sea" : "border border-line bg-surface text-ink"
+                  stop.isNow ? "bg-green text-on-green" : "bg-surface text-ink shadow-soft"
                 }`}
               >
                 {stop.isNow && (

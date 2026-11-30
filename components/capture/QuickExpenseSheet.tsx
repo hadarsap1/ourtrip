@@ -159,7 +159,7 @@ export function QuickExpenseSheet({ open, onClose, onDone }: { open: boolean; on
               role="radio"
               aria-checked={c.id === categoryId}
               onClick={() => setCategoryId(c.id)}
-              className={`shrink-0 rounded-full px-3.5 text-sm font-semibold ${c.id === categoryId ? "bg-sea text-on-sea" : "border border-line bg-surface text-ink"}`}
+              className={`shrink-0 rounded-full px-3.5 text-sm font-semibold ${c.id === categoryId ? "bg-green text-on-green" : "bg-surface text-ink shadow-soft"}`}
             >
               {c.label_he}
             </button>

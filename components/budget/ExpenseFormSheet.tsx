@@ -343,8 +343,8 @@ function ExpenseForm({
                 onClick={() => setCurrency(c)}
                 className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-bold ${
                   currency === c
-                    ? "bg-sea-deep text-on-sea"
-                    : "bg-paper-deep text-ink-soft"
+                    ? "bg-green text-on-green"
+                    : "bg-surface text-ink shadow-soft"
                 }`}
               >
                 {c}
@@ -471,8 +471,8 @@ function ExpenseForm({
                 }}
                 className={`rounded-xl px-2 py-2.5 text-sm font-bold disabled:opacity-40 ${
                   categoryId === cat.id
-                    ? "bg-sea text-on-sea"
-                    : "border border-line bg-surface text-ink"
+                    ? "bg-green text-on-green"
+                    : "bg-surface text-ink shadow-soft"
                 }`}
               >
                 {cat.label_he}

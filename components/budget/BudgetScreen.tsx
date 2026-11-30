@@ -42,6 +42,7 @@ import { CategorySheet } from "./CategorySheet";
 import { TotalBudgetSheet } from "./TotalBudgetSheet";
 import { CashWalletSheet } from "./CashWalletSheet";
 import { QuickLinesSheet } from "./QuickLinesSheet";
+import { categoryLook } from "./categoryLook";
 import { BudgetV2 } from "./BudgetV2";
 import { tripCountries } from "@/lib/budgetInsights";
 import { isEnabled } from "@/lib/flags";
@@ -763,39 +764,44 @@ export function BudgetScreen() {
       <ConverterCard />
 
       {/* recent expenses */}
-      <section ref={listRef} className="scroll-mt-3 overflow-hidden rounded-card bg-surface shadow-soft">
-        <header className="flex items-center justify-between gap-2 bg-paper-deep px-3.5 py-2.5">
-          <h2 className="min-w-0 truncate text-sm font-bold text-ink">
+      <section ref={listRef} className="scroll-mt-3">
+        <header className="flex min-h-[44px] items-end justify-between gap-2 px-4 pb-1.5">
+          <h2 className="min-w-0 truncate text-[13px] font-medium text-muted">
             {filtered ? `${filtered.label_he} · ${strings.budget.categoryExpensesCount.replace("{n}", String(listed.length))}` : strings.budget.recentExpenses}
           </h2>
           {filtered && (
             <button
               type="button"
               onClick={() => setFilterId(null)}
-              className="min-h-[44px] shrink-0 rounded-full px-3 text-sm font-bold text-sea"
+              className="min-h-[44px] shrink-0 rounded-full px-1 text-[15px] font-medium text-green"
             >
               {strings.budget.showAllExpenses}
             </button>
           )}
         </header>
         {listed.length === 0 ? (
-          <p className="px-3.5 py-4 text-sm text-ink-faint">
+          <p className="ot-group px-4 py-4 text-sm text-ink-faint">
             {filtered ? strings.budget.categoryNoExpenses : strings.budget.emptyExpenses}
           </p>
         ) : (
-          <ul>
-            {listed.map((expense) => (
-              <li key={expense.id} className="border-t border-hairline">
+          <ul className="ot-group">
+            {listed.map((expense) => {
+              const look = categoryLook(categories.find((c) => c.id === expense.category_id)?.key);
+              return (
+              <li key={expense.id}>
                 <button
                   type="button"
                   onClick={() => setExpenseForm({ expense })}
-                  className="flex w-full items-baseline justify-between gap-2 px-3.5 py-2.5 text-start"
+                  className="ot-row min-h-[60px] items-center"
                 >
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-medium text-ink">
+                  <span className={`ot-tile ${look.tone}`}>
+                    <look.Icon strokeWidth={2.1} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[17px] text-ink">
                       {expense.description || categoryLabel(expense.category_id)}
                     </span>
-                    <span className="flex items-center gap-1 text-xs text-ink-soft">
+                    <span className="flex items-center gap-1 text-[13px] text-ink-soft">
                       {categoryLabel(expense.category_id)} ·{" "}
                       <span dir="ltr">{formatShortDate(expense.spent_on)}</span>
                       {expense.booking_id && (
@@ -815,11 +821,11 @@ export function BudgetScreen() {
                       the ₪ line and the foreign line started at different
                       points on every row */}
                   <span className="shrink-0 text-end tabular-nums">
-                    <span className="block text-sm font-bold text-ink">
+                    <span className="block text-[17px] font-semibold text-ink">
                       <bdi>{formatMoney(expense.amount_ils, "ILS")}</bdi>
                     </span>
                     {expense.currency !== "ILS" && (
-                      <span className="block text-xs text-ink-soft">
+                      <span className="block text-[13px] text-ink-soft">
                         <bdi>{formatMoney(expense.amount, expense.currency)}</bdi>
                       </span>
                     )}
@@ -846,7 +852,8 @@ export function BudgetScreen() {
                   </div>
                 )}
               </li>
-            ))}
+              );
+            })}
           </ul>
         )}
       </section>

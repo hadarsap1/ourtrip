@@ -207,7 +207,7 @@ function DocumentForm({
                 type="button"
                 onClick={() => setTag(t)}
                 className={`min-h-[44px] rounded-full px-3 py-1.5 text-sm font-semibold ${
-                  tag === t ? "bg-sea text-on-sea" : "bg-paper-deep text-ink-soft"
+                  tag === t ? "bg-green text-on-green" : "bg-surface text-ink shadow-soft"
                 }`}
               >
                 {strings.documents.tags[t]}

@@ -65,39 +65,52 @@ export function NotificationsScreen() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-lg space-y-5 px-4 pt-8 pb-8">
+    <div className="mx-auto max-w-lg space-y-5 px-[18px] pt-6 pb-8">
       <header>
         <h1 className="ot-title">{s.title}</h1>
         <p className="mt-1 text-sm text-ink-soft">{s.subtitle}</p>
       </header>
 
       {/* what we send */}
-      <section className="rounded-2xl bg-surface p-4 shadow-sm shadow-soft">
-        <h2 className="mb-2 text-sm font-bold text-ink">{s.whatTitle}</h2>
-        <ul className="space-y-1.5 text-sm text-ink-soft">
-          <li className="flex items-center gap-2">
-            <RainIcon className="h-4 w-4 shrink-0 text-sea" />
-            {s.whatWeather}
+      {/* what we send: an iOS grouped list with a colored icon per kind */}
+      <section>
+        <h2 className="ot-section">{s.whatTitle}</h2>
+        <ul className="ot-group">
+          <li className="ot-row min-h-[52px]">
+            <span className="ot-tile bg-cat-ins">
+              <RainIcon strokeWidth={2.1} />
+            </span>
+            <span className="min-w-0 flex-1 text-[15px] leading-snug text-ink">{s.whatWeather}</span>
           </li>
-          <li className="flex items-center gap-2">
-            <PlaneIcon className="h-4 w-4 shrink-0 text-sea" />
-            {s.whatCheckin}
+          <li className="ot-row min-h-[52px]">
+            <span className="ot-tile bg-cat-flight">
+              <PlaneIcon strokeWidth={2.1} />
+            </span>
+            <span className="min-w-0 flex-1 text-[15px] leading-snug text-ink">{s.whatCheckin}</span>
           </li>
-          <li className="flex items-center gap-2">
-            <CalendarIcon className="h-4 w-4 shrink-0 text-sea" />
-            {s.whatTomorrow}
+          <li className="ot-row min-h-[52px]">
+            <span className="ot-tile bg-cat-food">
+              <CalendarIcon strokeWidth={2.1} />
+            </span>
+            <span className="min-w-0 flex-1 text-[15px] leading-snug text-ink">{s.whatTomorrow}</span>
           </li>
-          <li className="flex items-center gap-2">
-            <MessagesIcon className="h-4 w-4 shrink-0 text-sea" />
-            {s.whatWall}
+          <li className="ot-row min-h-[52px]">
+            <span className="ot-tile bg-cat-transport">
+              <MessagesIcon strokeWidth={2.1} />
+            </span>
+            <span className="min-w-0 flex-1 text-[15px] leading-snug text-ink">{s.whatWall}</span>
           </li>
-          <li className="flex items-center gap-2">
-            <CameraIcon className="h-4 w-4 shrink-0 text-sea" />
-            {s.whatPhoto}
+          <li className="ot-row min-h-[52px]">
+            <span className="ot-tile bg-cat-shop">
+              <CameraIcon strokeWidth={2.1} />
+            </span>
+            <span className="min-w-0 flex-1 text-[15px] leading-snug text-ink">{s.whatPhoto}</span>
           </li>
-          <li className="flex items-center gap-2">
-            <HeartIcon className="h-4 w-4 shrink-0 text-sea" />
-            {s.whatFeedback}
+          <li className="ot-row min-h-[52px]">
+            <span className="ot-tile bg-cat-activity">
+              <HeartIcon strokeWidth={2.1} />
+            </span>
+            <span className="min-w-0 flex-1 text-[15px] leading-snug text-ink">{s.whatFeedback}</span>
           </li>
         </ul>
       </section>

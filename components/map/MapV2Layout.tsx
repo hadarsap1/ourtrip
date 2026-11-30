@@ -122,7 +122,7 @@ export function MapV2Layout({
               <button
                 type="button"
                 onClick={() => onDayFilter(null)}
-                className={`rounded-full px-3 text-sm font-semibold ${dayFilter === null ? "bg-sea text-on-sea" : "border border-line bg-surface text-ink"}`}
+                className={`rounded-full px-3 text-sm font-semibold ${dayFilter === null ? "bg-green text-on-green" : "bg-surface text-ink shadow-soft"}`}
               >
                 {t.allDays}
               </button>
