@@ -79,7 +79,7 @@ export function StepsCard({ tripId }: { tripId: string }) {
   return (
     <section className="rounded-card bg-surface px-4 py-3.5 shadow-soft">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <h2 className="text-base font-extrabold text-ink">{t.title}</h2>
+        <h2 className="text-[17px] font-semibold text-ink">{t.title}</h2>
         <ul className="flex flex-wrap gap-3 text-[13px] text-muted">
           {data.parents.map((p, i) => {
             const n = stepsOn(data.rows, p.id, today);

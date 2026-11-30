@@ -83,8 +83,21 @@ export function RegisterSW() {
 
     // Opening the app (or coming back to it) is seeing what the number on
     // the app icon was counting: clear it (00104).
+    // Coming back to it is also when to look for a new deploy (30/11/2026):
+    // an installed app resumes from memory instead of reloading, so without
+    // this a guest kept the old build for days. A new worker activates and
+    // the "update ready" bar below appears. At most every 10 minutes.
+    let lastCheck = 0;
     const onVisible = () => {
-      if (document.visibilityState === "visible") void clearFeedbackBadge();
+      if (document.visibilityState !== "visible") return;
+      void clearFeedbackBadge();
+      const now = Date.now();
+      if (now - lastCheck < 10 * 60 * 1000 || !("serviceWorker" in navigator)) return;
+      lastCheck = now;
+      void navigator.serviceWorker
+        .getRegistration()
+        .then((reg) => reg?.update())
+        .catch(() => {});
     };
     onVisible();
     document.addEventListener("visibilitychange", onVisible);
