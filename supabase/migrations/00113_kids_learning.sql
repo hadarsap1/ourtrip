@@ -39,25 +39,21 @@ on conflict (id) do nothing;
 create or replace function public.kids_push(p_code text, p_child text, p_payload jsonb)
 returns text language plpgsql security definer set search_path = '' as $$
 begin
-  if not exists (select 1 from kids_progress.access
-      where write_hash = encode(sha256(convert_to(coalesce(p_code, ''), 'utf8')), 'hex')) then
-    raise exception 'bad code' using errcode = '42501';
+  if not exists (select 1 from kids_progress.access a where a.write_hash = encode(sha256(convert_to(coalesce(p_code,''),'UTF8')),'hex')) then
+    raise exception 'bad code' using errcode = '28000';
   end if;
-  if not exists (select 1 from kids_progress.child where id = p_child) then
-    raise exception 'bad child' using errcode = '22023';
-  end if;
-  if jsonb_typeof(p_payload -> 'days') is distinct from 'array'
-     or jsonb_array_length(p_payload -> 'days') > 400
-     or octet_length(p_payload::text) > 60000 then
+  if p_child not in ('ella','omer') or p_payload is null or octet_length(p_payload::text) > 60000
+     or jsonb_typeof(p_payload->'days') is distinct from 'array' or jsonb_array_length(p_payload->'days') > 400 then
     raise exception 'bad payload' using errcode = '22023';
   end if;
   insert into kids_progress.day as t (child, day, answers, correct, seconds)
-  select p_child, (e ->> 'd')::date,
-         max(least(greatest((e ->> 'a')::int, 0), 100000)),
-         max(least(greatest((e ->> 'c')::int, 0), 100000)),
-         max(least(greatest((e ->> 's')::int, 0), 86400))
-  from jsonb_array_elements(p_payload -> 'days') e
-  group by (e ->> 'd')::date
+  select p_child, (e->>'d')::date,
+         max(least(greatest(coalesce((e->>'a')::int,0),0),100000)),
+         max(least(greatest(coalesce((e->>'c')::int,0),0),100000)),
+         max(least(greatest(coalesce((e->>'s')::int,0),0),86400))
+  from jsonb_array_elements(p_payload->'days') e
+  where e->>'d' ~ '^\d{4}-\d{2}-\d{2}$'
+  group by 2
   on conflict (child, day) do update set
     answers = greatest(t.answers, excluded.answers),
     correct = greatest(t.correct, excluded.correct),

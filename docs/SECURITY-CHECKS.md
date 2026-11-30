@@ -3614,4 +3614,5 @@ says so; the games work offline on their own. The weekly backup does not cover
 | Owner reads the report but not the tables | ✅ probe 113 |
 | Open link function removed | ✅ probe 113 |
 | Full RLS suite (778 PASS, 0 FAIL) | ✅ local |
+| 00113 applied to production | ✅ 30/11/2026 (Supabase migration `kids_learning`): report executable by authenticated only, `kids_push` by anon only |
 

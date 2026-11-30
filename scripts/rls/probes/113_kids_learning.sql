@@ -7,7 +7,8 @@ values (encode(sha256(convert_to('PROBECODE', 'utf8')), 'hex'))
 on conflict (id) do update set write_hash = excluded.write_hash;
 
 create or replace function rls.denied(q text) returns boolean language plpgsql as $$
-begin execute q; return false; exception when insufficient_privilege then return true; end $$;
+begin execute q; return false;
+exception when insufficient_privilege or invalid_authorization_specification then return true; end $$;
 grant execute on all functions in schema rls to anon, authenticated;
 
 set local role anon;
