@@ -23,6 +23,7 @@
 import { chunkDayIds } from "@/lib/data/itinerary";
 import { getSupabase } from "@/lib/supabase";
 import { labelKey } from "@/lib/labels";
+import { isSamePlace } from "@/lib/samePlace";
 import type { ItineraryDay, PlaceOption } from "@/lib/types";
 
 function requireClient() {
@@ -44,9 +45,12 @@ export type Stretch = {
 /**
  * The trip as the stretches it currently reads as.
  *
- * Breaks on a change of country or of label, not on a gap in the dates: a
+ * Breaks on a change of country or of place, not on a gap in the dates: a
  * missing day in the middle of Hoi An is a hole in the data, not a new place,
  * and splitting there would offer the family two Hoi Ans to plan separately.
+ * Two labels for one place ("Sa Pa" / "סאפה", points within 10 km) are one
+ * stretch under the first label - lib/samePlace, the same rule as the
+ * guests' "where we've been", so both screens group the trip alike.
  */
 export function splitIntoStretches(days: ItineraryDay[]): Stretch[] {
   const sorted = [...days].sort((a, b) => a.date.localeCompare(b.date));
@@ -54,10 +58,14 @@ export function splitIntoStretches(days: ItineraryDay[]): Stretch[] {
 
   for (const day of sorted) {
     const last = out[out.length - 1];
+    // the first known point of the stretch, as "where we've been" does
+    const at = last?.days.find((d) => typeof d.lat === "number" && typeof d.lng === "number");
     if (
       last &&
-      last.countryCode === day.country_code &&
-      last.locationName === day.location_name
+      isSamePlace(
+        { name: last.locationName, countryCode: last.countryCode, lat: at?.lat ?? null, lng: at?.lng ?? null },
+        { name: day.location_name, countryCode: day.country_code, lat: day.lat, lng: day.lng }
+      )
     ) {
       last.days.push(day);
       last.to = day.date;

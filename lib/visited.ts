@@ -1,6 +1,8 @@
 // "Where we've been" (decision 84): the days already lived, as stops - a run
 // of consecutive days in one place is one stop. Pure, so it is tested.
 
+import { isSamePlace } from "@/lib/samePlace";
+
 export type VisitedDay = {
   day: string;
   location_name: string | null;
@@ -32,17 +34,6 @@ export type StoryPlace = { day: string; place: string; created_at: string };
 /** A name the family typed as a stand-in, not a place (Hadar 30/11/2026). */
 export function isPlaceholder(name: string | null): boolean {
   return !name || /טרם נקבע|לא נקבע|\bTBD\b/i.test(name);
-}
-
-/** Two points within this distance are the same place (Sa Pa / סאפה). */
-const SAME_PLACE_KM = 10;
-
-function km(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
-  const r = Math.PI / 180;
-  const dLat = (b.lat - a.lat) * r;
-  const dLng = (b.lng - a.lng) * r;
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
-  return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
 /**
@@ -85,14 +76,12 @@ export function visitedStops(
     const samePlace =
       last &&
       last.transit === transit &&
-      last.countryCode === raw.country_code &&
-      (last.place === name ||
-        (!transit &&
-          last.lat !== null &&
-          last.lng !== null &&
-          raw.lat !== null &&
-          raw.lng !== null &&
-          km({ lat: last.lat, lng: last.lng }, { lat: raw.lat, lng: raw.lng }) < SAME_PLACE_KM));
+      (transit
+        ? last.countryCode === raw.country_code
+        : isSamePlace(
+            { name: last.place, countryCode: last.countryCode, lat: last.lat, lng: last.lng },
+            { name, countryCode: raw.country_code, lat: raw.lat, lng: raw.lng }
+          ));
     if (last && samePlace) {
       last.to = raw.day;
       last.days += 1;
