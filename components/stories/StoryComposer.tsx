@@ -4,8 +4,7 @@ import { useEffect, useState } from "react";
 import {
   DndContext,
   KeyboardSensor,
-  MouseSensor,
-  TouchSensor,
+  PointerSensor,
   closestCenter,
   useSensor,
   useSensors,
@@ -20,7 +19,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Sheet } from "@/components/Sheet";
-import { CameraIcon, CheckIcon, CloseIcon, PhotosIcon, StarIcon } from "@/components/icons";
+import { CameraIcon, CheckIcon, CloseIcon, DragHandleIcon, PhotosIcon, StarIcon } from "@/components/icons";
 import { VideoBadge } from "@/components/photos/VideoFrame";
 import { listPhotos, signFamilyMedia, uploadPhoto, uploadVideo, type PhotoWithUrl } from "@/lib/data/photos";
 import { VideoError, isVideoFile } from "@/lib/video";
@@ -124,10 +123,11 @@ export function StoryComposer({
   const [galleryOpen, setGalleryOpen] = useState(false);
 
   // drag a picture to its place among the others, whenever it was added
-  // (Hadar 30/11/2026): a long press on a phone, so the sheet still scrolls
+  // (Hadar 30/11/2026). Only by its handle, which moves at once: a long press
+  // on the picture itself started the phone's own image drag instead, and
+  // dropping that opened the picture as a download.
   const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
@@ -565,11 +565,8 @@ function SortableThumb({
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      {...attributes}
-      {...listeners}
       onDragStart={(e) => e.preventDefault()}
       onContextMenu={(e) => e.preventDefault()}
-      aria-roledescription={s.dragPhoto}
       className={`relative aspect-square select-none overflow-hidden rounded-xl bg-paper-deep [-webkit-touch-callout:none] ${
         isDragging ? "z-10 scale-105 opacity-90 shadow-lg ring-2 ring-sea" : ""
       }`}
@@ -585,6 +582,15 @@ function SortableThumb({
         />
       )}
       {photo.video && <VideoBadge className="absolute start-1 top-1" />}
+      <button
+        type="button"
+        {...attributes}
+        {...listeners}
+        aria-label={s.dragPhoto}
+        className="absolute bottom-1 end-1 grid h-9 w-9 cursor-grab touch-none place-items-center rounded-full bg-ink/70 text-paper active:cursor-grabbing"
+      >
+        <DragHandleIcon className="h-5 w-5" />
+      </button>
       <button
         type="button"
         onClick={onRemove}
