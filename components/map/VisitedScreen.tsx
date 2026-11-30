@@ -11,6 +11,7 @@ import { countryName } from "@/lib/data/emergency";
 import { listGuestPhotosWithAlbums, type GuestPhoto } from "@/lib/data/guests";
 import { getActiveTrip, listVisitedDays } from "@/lib/data/trip";
 import { formatShortDate } from "@/lib/format";
+import { clusterPins } from "@/lib/mapCluster";
 import { loadGoogleMaps } from "@/lib/places";
 import { strings } from "@/lib/strings";
 import { photosOfStop, visitedStops, visitedSummary, type VisitedStop } from "@/lib/visited";
@@ -81,11 +82,16 @@ export function VisitedScreen() {
                 .replace("{days}", String(summary!.days))}
             </p>
             {current && (
-              <p className="relative mt-1 flex items-center gap-1.5 text-[1.625rem] font-bold leading-tight">
-                <PinIcon className="h-[22px] w-[22px] shrink-0 text-white/90" strokeWidth={2} />
-                <span className="text-[1.0625rem] font-medium text-white/85">{t.hereNow}:</span>
-                <bdi className="min-w-0 truncate">{stopName(current)}</bdi>
-              </p>
+              <>
+                {/* the label on its own line, so a long place name gets the width */}
+                <p className="relative mt-2 flex items-center gap-1 text-[0.9375rem] font-medium text-white/85">
+                  <PinIcon className="h-4 w-4 shrink-0" strokeWidth={2} />
+                  {t.hereNow}
+                </p>
+                <p className="relative text-[1.625rem] font-bold leading-tight">
+                  <bdi className="line-clamp-2 break-words">{stopName(current)}</bdi>
+                </p>
+              </>
             )}
           </section>
 
@@ -165,7 +171,8 @@ function stopName(stop: VisitedStop): string {
 
 /**
  * Only the places already lived, numbered in trip order and joined by the
- * route line; the current one red. No Maps key, offline, or no point at all:
+ * route line; the current one red. Stops that would overlap merge into one
+ * bubble with their range, and tapping it zooms in. No Maps key, offline, or no point at all:
  * the map is not there and the list stands on its own.
  */
 function StopsMap({ stops }: { stops: VisitedStop[] }) {
@@ -179,7 +186,9 @@ function StopsMap({ stops }: { stops: VisitedStop[] }) {
   useEffect(() => {
     if (points.length === 0) return;
     let cancelled = false;
-    const drawn: (google.maps.Marker | google.maps.Polyline)[] = [];
+    const drawn: google.maps.Polyline[] = [];
+    const listeners: google.maps.MapsEventListener[] = [];
+    const cleanups: (() => void)[] = [];
     void (async () => {
       const g = await loadGoogleMaps();
       if (cancelled) return;
@@ -196,7 +205,6 @@ function StopsMap({ stops }: { stops: VisitedStop[] }) {
         clickableIcons: false,
         gestureHandling: "cooperative",
       });
-      const bounds = new g.maps.LatLngBounds();
       drawn.push(
         new g.maps.Polyline({
           map,
@@ -207,32 +215,69 @@ function StopsMap({ stops }: { stops: VisitedStop[] }) {
         })
       );
       const last = points[points.length - 1];
-      for (const p of points) {
-        const isNow = p === last;
-        drawn.push(
-          new g.maps.Marker({
+      // newest first, so the stop we're at leads its bubble
+      const pins = [...points].reverse().map((s) => ({ lat: s.lat, lng: s.lng, n: 1, stop: s }));
+
+      // stops that would overlap at this zoom become one bubble naming their
+      // range ("1-10"); tapping it zooms in (lib/mapCluster)
+      let markers: google.maps.Marker[] = [];
+      let drawnZoom: number | null = null;
+      const draw = () => {
+        const zoom = map.getZoom() ?? 6;
+        if (zoom === drawnZoom) return;
+        drawnZoom = zoom;
+        markers.forEach((m) => m.setMap(null));
+        markers = clusterPins(pins, zoom, 30).map((c) => {
+          const nums = c.pins.map((p) => p.stop.n);
+          const lo = Math.min(...nums);
+          const hi = Math.max(...nums);
+          const single = c.pins.length === 1;
+          const isNow = c.pins.some((p) => p.stop === last);
+          const text = single ? String(lo) : `${lo}-${hi}`;
+          const marker = new g.maps.Marker({
             map,
-            position: { lat: p.lat, lng: p.lng },
-            label: { text: String(p.n), color: "#ffffff", fontSize: "12px", fontWeight: "700" },
+            position: { lat: c.lat, lng: c.lng },
+            title: c.pins.map((p) => stopName(p.stop)).join(" · "),
+            label: { text, color: "#ffffff", fontSize: text.length > 3 ? "11px" : "12px", fontWeight: "700" },
             icon: {
               path: g.maps.SymbolPath.CIRCLE,
-              scale: 11,
+              scale: text.length > 3 ? 15 : text.length > 1 ? 13 : 11,
               fillColor: isNow ? "#d92d20" : "#2f6b3a",
               fillOpacity: 1,
               strokeColor: "#ffffff",
               strokeWeight: 2,
             },
             zIndex: isNow ? 10 : 1,
-          })
-        );
-        bounds.extend({ lat: p.lat, lng: p.lng });
-      }
-      if (points.length > 1) map.fitBounds(bounds, 36);
-      else map.setZoom(9);
+          });
+          if (!single) {
+            marker.addListener("click", () => {
+              const b = new g.maps.LatLngBounds();
+              c.pins.forEach((p) => b.extend({ lat: p.lat, lng: p.lng }));
+              g.maps.event.addListenerOnce(map, "idle", () => {
+                const z = map.getZoom() ?? zoom;
+                if (z <= zoom) map.setZoom(zoom + 2);
+                else if (z > 15) map.setZoom(15);
+              });
+              map.fitBounds(b, 40);
+            });
+          }
+          return marker;
+        });
+      };
+      listeners.push(map.addListener("idle", draw));
+      cleanups.push(() => markers.forEach((m) => m.setMap(null)));
+
+      if (points.length > 1) {
+        const bounds = new g.maps.LatLngBounds();
+        points.forEach((p) => bounds.extend({ lat: p.lat, lng: p.lng }));
+        map.fitBounds(bounds, 36);
+      } else map.setZoom(9);
     })();
     return () => {
       cancelled = true;
       for (const d of drawn) d.setMap(null);
+      listeners.forEach((l) => l.remove());
+      cleanups.forEach((f) => f());
     };
   }, [points]);
 
