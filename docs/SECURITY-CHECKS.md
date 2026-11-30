@@ -3627,3 +3627,20 @@ Visual only: CSS classes, component markup and two new presentational components
 | Guest still sees no budget, documents or "מחכה לך" (owner-only branches untouched) | ✅ same render paths as before |
 | tsc, lint, vitest (860), build, quality gates (32), e2e smoke (69) | ✅ local |
 | On a real iPhone / Android tablet (blur, spring, safe areas) | ❌ not verified: needs the family's devices after deploy |
+
+## Kid game token (30/11/2026, migration 00115)
+
+`kids_progress.token` - one write token per kid; RLS on, no policies, no grants.
+`kids_game_token()` - security definer, authenticated only, raises unless the
+caller is a `kid`; returns only the token of the child matching the caller's
+name. `kids_push` accepts a token only for its own child. The token reaches the
+game in the URL fragment and stays in that browser's storage; it reads nothing.
+
+| Check | Result |
+|---|---|
+| A token writes for its own kid only; wrong or missing token refused | ✅ probe 113 |
+| Kid gets only their own token; anon, guest, revoked, outsider and owner get none | ✅ probe 113 |
+| Family code table removed | ✅ probe 113 |
+| Full RLS suite (789 PASS, 0 FAIL), lint, vitest, build, e2e smoke | ✅ local |
+| 00115 applied to production | ✅ 30/11/2026 (Supabase migration `kids_game_token`); checked in a rolled-back transaction: both kids get a token and can push, owners get none |
+
