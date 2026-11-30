@@ -3671,4 +3671,4 @@ game in the URL fragment and stays in that browser's storage; it reads nothing.
 | Owner cannot remove a code still waiting | ✅ probe 117 |
 | Owner cannot remove a link a friend used (record of who was connected) | ✅ probe 117 |
 | Owner removes an expired code and a cancelled code | ✅ probe 117 |
-| 00117 applied to production | ❌ not yet - the button shows an error toast until it is |
+| 00117 applied to production | ✅ 30/11/2026 (Supabase migration `friend_remove_code`); security definer, anon cannot execute, authenticated can |
