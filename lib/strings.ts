@@ -2717,7 +2717,9 @@ export const strings = {
     removePhoto: "הסרת התמונה",
     coverBadge: "מובילה",
     makeCover: "הפיכה לתמונה המובילה",
-    coverHint: "התמונה המובילה מופיעה ראשונה בעדכון. לחיצה על הכוכב בתמונה אחרת תחליף אותה.",
+    coverHint:
+      "התמונה המובילה מופיעה ראשונה בעדכון. לחיצה על הכוכב בתמונה אחרת תחליף אותה. גרירה של הידית בפינת התמונה משנה את מקומה בין התמונות.",
+    dragPhoto: "גרירה לשינוי מקום התמונה",
     audienceLabel: "מי רואה?",
     // "משפחה" read as including grandparents (20/10/2026); it is only the four of us
     audienceFamily: "רק אנחנו",
