@@ -65,7 +65,7 @@ describe("visitedStops - stand-in names and same place (Hadar 30/11/2026)", () =
     ]);
   });
 
-  it("a stand-in day with no update is a travel day: no number, not a place", () => {
+  it("a stand-in day with no update is a travel day toward the next place: no number, not a place", () => {
     const stops = visitedStops([
       d("2026-11-27", "Mộc Sơn", "VN", 20.8),
       d("2026-11-28", "וייטנאם (מקום טרם נקבע)", "VN"),
@@ -73,7 +73,7 @@ describe("visitedStops - stand-in names and same place (Hadar 30/11/2026)", () =
     ]);
     expect(stops.map((s) => [s.n, s.place, s.transit])).toEqual([
       [1, "Mộc Sơn", false],
-      [0, null, true],
+      [0, "Hồ Chí Minh", true],
       [2, "Hồ Chí Minh", false],
     ]);
     expect(visitedSummary(stops).places).toBe(2);

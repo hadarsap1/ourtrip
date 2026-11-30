@@ -175,7 +175,7 @@ export function VisitedScreen() {
 }
 
 function stopName(stop: VisitedStop): string {
-  if (stop.transit) return t.transit;
+  if (stop.transit) return stop.place ? t.transitTo.replace("{place}", stop.place) : t.transit;
   return stop.place ?? (stop.countryCode ? countryName(stop.countryCode) : "");
 }
 

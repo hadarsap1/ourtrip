@@ -22,7 +22,7 @@ export type VisitedStop = {
   to: string;
   /** days in the stop (inclusive of both ends) */
   days: number;
-  /** a travel day with no known place: no number, no pin */
+  /** a travel day with no known place: no number, no pin; `place` is where it led */
   transit: boolean;
 };
 
@@ -113,9 +113,13 @@ export function visitedStops(
       transit,
     });
   }
-  // only real places get a number (the pin on the map)
+  // only real places get a number (the pin on the map); a travel day is
+  // named after where it led (`place` of a transit stop = the next place)
   let n = 0;
-  for (const s of stops) s.n = s.transit ? 0 : ++n;
+  stops.forEach((s, i) => {
+    s.n = s.transit ? 0 : ++n;
+    if (s.transit) s.place = stops.slice(i + 1).find((x) => !x.transit)?.place ?? null;
+  });
   return stops;
 }
 
