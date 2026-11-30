@@ -36,7 +36,7 @@
   --coral-contrast: #FFFFFF;
   --coral-soft: #FDE7E5;
   --coral-ink: #B42318; /* text on coral-soft */
-  --nav-idle: #6C6C70;
+  --nav-idle: #5E5E63; /* 5.1:1 on track #E5E5EA (was #6C6C70, 4.2:1) */
   --accent-gold: #8A6114;      /* labels; 5.1:1 on bg */
   --accent-gold-deco: #B8862B; /* decorative strokes only, never text (about 3:1) */
 

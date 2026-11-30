@@ -183,7 +183,7 @@ export function MoreScreen() {
     },
     {
       href: "/facts",
-      tone: "bg-sun",
+      tone: "bg-warning",
       // No counter: moreCounts does not tally destination_facts, and a tile
       // showing 0 would read as "broken" rather than "none written yet".
       label: strings.facts.navLabel,
@@ -224,7 +224,7 @@ export function MoreScreen() {
         : null,
     },
     ...(FLAG_DEFAULTS.pocketMoney
-      ? [{ href: "/pocket", tone: "bg-sun", label: strings.more.menuPocket, Icon: CoinIcon, state: strings.more.pocketState }]
+      ? [{ href: "/pocket", tone: "bg-warning", label: strings.more.menuPocket, Icon: CoinIcon, state: strings.more.pocketState }]
       : []),
     {
       href: "/kids",

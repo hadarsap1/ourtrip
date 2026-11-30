@@ -3,6 +3,7 @@
 import { SignedImg } from "@/components/photos/SignedImg";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Toast } from "@/components/Toast";
+import { useUndoToast } from "@/components/ui/UndoToast";
 import { getActiveTrip } from "@/lib/data/trip";
 import { listDays } from "@/lib/data/itinerary";
 import { groupByPlace, placeByDate, type PlaceGroup } from "@/lib/photoPlaces";
@@ -372,6 +373,7 @@ function FamilyPhotosView() {
   const [captionFor, setCaptionFor] = useState<PhotoWithUrl | null>(null);
   // a tapped photo, open with its likes and comments (00077)
   const [viewing, setViewing] = useState<PhotoWithUrl | null>(null);
+  const { show: showUndo, toast: undoToast } = useUndoToast();
   // by place (#47) or by theme (00087, #58)
   const [initialAlbum] = useState(albumFromUrl);
   const [view, setView] = useState<View>(initialAlbum ? "albums" : "places");
@@ -557,10 +559,16 @@ function FamilyPhotosView() {
   const visible = isOwner ? gridPhotos.filter((p) => p.status !== "pending") : gridPhotos.filter(seenBy);
   const albumById = new Map(albums.map((a) => [a.id, a]));
   const orderedGroups = groupByPlace(visible, placeByDate(days));
-  const toggleShared = (photo: PhotoWithUrl, next: boolean) => {
+  const applyShared = (photo: PhotoWithUrl, next: boolean) => {
     setPhotos((prev) => prev.map((x) => (x.id === photo.id ? { ...x, shared_with_guests: next } : x)));
     setViewing((v) => (v && v.id === photo.id ? { ...v, shared_with_guests: next } : v));
     void setPhotoShared(photo.id, next).catch(() => showToast(strings.common.error));
+  };
+  // Sharing reaches the guests at once, so say so and offer undo for a few
+  // seconds (Apple review 30/11/2026: one tap on a tile used to be silent).
+  const toggleShared = (photo: PhotoWithUrl, next: boolean) => {
+    applyShared(photo, next);
+    showUndo(next ? strings.photos.sharedToast : strings.photos.unsharedToast, () => applyShared(photo, !next));
   };
   // a photo's controls, in the viewer (they used to sit under every tile)
   const manageOf = (photo: PhotoWithUrl) => (
@@ -923,6 +931,7 @@ function FamilyPhotosView() {
         <FabPicker label={strings.photos.upload} accept="image/*" multiple busy={uploading} onFiles={(files) => void uploadFiles(files)} />
       )}
       <Toast message={toast} />
+      {undoToast}
     </div>
   );
 }

@@ -39,7 +39,7 @@ export function categoryLook(key: string | undefined): { Icon: ComponentType<Ico
     case "prep":
       return { Icon: SuitcaseIcon, tone: "bg-cat-doc" };
     case "cash":
-      return { Icon: CoinIcon, tone: "bg-sun" };
+      return { Icon: CoinIcon, tone: "bg-warning" };
     default:
       return { Icon: BudgetIcon, tone: "bg-cat-other" };
   }

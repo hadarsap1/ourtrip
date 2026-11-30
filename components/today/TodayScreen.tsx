@@ -400,7 +400,7 @@ export function TodayScreen() {
                   the postcard sage (deep in both themes). First on the phone. */}
               <section className="ot-band relative overflow-hidden rounded-[26px] px-5 pt-4 pb-4 shadow-[var(--shadow-hero)] max-lg:-order-1">
                 <span aria-hidden="true" className="pointer-events-none absolute -end-10 -top-12 h-40 w-40 rounded-full bg-white/10" />
-                <p className="relative text-[0.8125rem] font-medium text-white/80">
+                <p className="relative text-[0.8125rem] font-medium text-white">
                   {position
                     ? strings.today.dayOf.replace("{n}", String(position.day)).replace("{total}", String(position.total))
                     : dayLine}

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { ChevronBackIcon } from "@/components/icons";
 import { InstallPrompt } from "@/components/InstallPrompt";
-import { ThemePicker } from "@/components/settings/ThemePicker";
 import { StepsSettings } from "@/components/settings/StepsSettings";
 import { BackupCard } from "@/components/settings/BackupCard";
 import { TripBudgetCard } from "@/components/settings/TripBudgetCard";
@@ -40,7 +39,6 @@ export function SettingsScreen() {
       <GuestPushCard />
       <GuestEmailCard />
       <PreviewCard />
-      <ThemePicker />
       <StepsSettings />
       <TripBudgetCard />
       <BudgetCategoriesCard />

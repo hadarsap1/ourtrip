@@ -705,7 +705,7 @@ export function DocumentsScreen() {
                   aria-label={`${s.open}: ${doc.title}`}
                   className="flex min-h-[64px] min-w-0 flex-1 items-center gap-2.5 py-2.5 text-start"
                 >
-                  <span className={`ot-tile ${expires ? "bg-sun" : (TAG_TONE[doc.tag] ?? "bg-cat-other")}`}>
+                  <span className={`ot-tile ${expires ? "bg-warning" : (TAG_TONE[doc.tag] ?? "bg-cat-other")}`}>
                     <TagIcon strokeWidth={2.1} />
                   </span>
                   <span className="min-w-0 flex-1">
@@ -973,7 +973,7 @@ function VaultStatusCard({
       <div className="flex items-start gap-3">
         <span
           className={`grid h-11 w-11 shrink-0 place-items-center rounded-[12px] text-on-cat ${
-            status.ready ? "bg-success" : "bg-sun"
+            status.ready ? "bg-success" : "bg-warning"
           }`}
         >
           {status.ready ? <CheckIcon className="h-6 w-6" strokeWidth={2.4} /> : <WarningIcon className="h-6 w-6" strokeWidth={2.2} />}
