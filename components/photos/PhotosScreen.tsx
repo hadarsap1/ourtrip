@@ -816,14 +816,17 @@ function FamilyPhotosView() {
                   aria-pressed={photo.shared_with_guests}
                   aria-label={photo.shared_with_guests ? strings.photos.sharedOn : strings.photos.sharedOff}
                   onClick={() => toggleShared(photo, !photo.shared_with_guests)}
-                  className="absolute end-0 top-0 grid h-11 w-11 place-items-center"
+                  // a labelled tag, not a bare circle (Hadar 30/11/2026: the
+                  // check was unclear, and an empty circle read as "play")
+                  className="absolute end-0 top-0 flex min-h-11 items-start p-1.5"
                 >
                   <span
-                    className={`grid h-6 w-6 place-items-center rounded-full ring-2 ring-white shadow-[0_1px_3px_rgba(0,0,0,0.35)] ${
-                      photo.shared_with_guests ? "bg-green text-on-green" : "bg-black/25"
+                    className={`flex h-7 items-center gap-1 rounded-full px-2.5 text-[0.75rem] font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.35)] ${
+                      photo.shared_with_guests ? "bg-green text-on-green" : "bg-black/60 text-white"
                     }`}
                   >
                     {photo.shared_with_guests && <CheckIcon className="h-3.5 w-3.5" strokeWidth={3} />}
+                    {photo.shared_with_guests ? strings.photos.shareChipOn : strings.photos.shareChipOff}
                   </span>
                 </button>
               )}
@@ -971,7 +974,7 @@ function PhotoTile({
         loading="lazy"
         className="aspect-square w-full bg-surface-2 object-cover"
       />
-      {photo.videoUrl && <VideoBadge className="absolute end-1.5 top-1.5" />}
+      {photo.videoUrl && <VideoBadge className="absolute start-1.5 top-1.5" />}
       <span className="absolute bottom-1.5 start-1.5">
         <FeedbackCount overlay comments={badge.comments} likes={badge.likes} isNew={badge.isNew} />
       </span>

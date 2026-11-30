@@ -2299,6 +2299,8 @@ export const strings = {
     sharedOn: "משותף עם אורחים - הקשה תבטל",
     sharedOff: "לא משותף עם אורחים - הקשה תשתף",
     manage: "ניהול התמונה",
+    shareChipOn: "משותף",
+    shareChipOff: "לשתף",
     sharedToast: "שותף עם האורחים",
     unsharedToast: "הוסר מהאורחים",
     count: "{n} תמונות",
