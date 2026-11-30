@@ -2819,6 +2819,7 @@ export type Database = {
         Returns: string | null
       }
       friend_close_chat: { Args: { p_link_id: string }; Returns: boolean }
+      friend_remove_code: { Args: { p_link_id: string }; Returns: boolean }
       friend_revoke: { Args: { p_link_id: string }; Returns: boolean }
       functions_base_url: { Args: never; Returns: string }
       mark_friend_read: { Args: { p_link_id: string }; Returns: undefined }

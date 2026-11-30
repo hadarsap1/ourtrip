@@ -3659,3 +3659,16 @@ game in the URL fragment and stays in that browser's storage; it reads nothing.
 | Photos: guests still get only approved AND shared photos (guest-photos, rule 3); the grid and viewer change no query | ✅ same data paths |
 | Full RLS suite (797 PASS, 0 FAIL), rollback 00116 applies, tsc, lint, vitest (869), build, gates (32), e2e (70) | ✅ local |
 | 00116 applied to production | ❌ not yet - the page shows "the journey has not started" until it is |
+
+
+## Removing an expired friend code (30/11/2026, migration 00117)
+
+`friend_remove_code(link)` is SECURITY DEFINER, execute revoked from public and anon. It deletes a `friend_links` row only for an owner of that trip, only when the code was never used (`member_id` and `used_at` null) and is expired or cancelled. `friend_links` still has no write policy or grant for any role.
+
+| Check | Result |
+|---|---|
+| Kid, guest, outsider cannot remove a code; anon cannot call it | ✅ probe 117 |
+| Owner cannot remove a code still waiting | ✅ probe 117 |
+| Owner cannot remove a link a friend used (record of who was connected) | ✅ probe 117 |
+| Owner removes an expired code and a cancelled code | ✅ probe 117 |
+| 00117 applied to production | ❌ not yet - the button shows an error toast until it is |

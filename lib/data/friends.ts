@@ -141,6 +141,13 @@ export async function closeFriendChat(linkId: string): Promise<void> {
   if (!data) throw new Error("not allowed");
 }
 
+/** Removes an expired or cancelled code nobody used from the list (00117). */
+export async function removeFriendCode(linkId: string): Promise<void> {
+  const { data, error } = await requireClient().rpc("friend_remove_code", { p_link_id: linkId });
+  if (error) throw new Error(error.message);
+  if (!data) throw new Error("not allowed");
+}
+
 /** Cuts a friend off (every chat of theirs), or cancels a code that was not used. */
 export async function revokeFriend(linkId: string): Promise<void> {
   const { data, error } = await requireClient().rpc("friend_revoke", { p_link_id: linkId });

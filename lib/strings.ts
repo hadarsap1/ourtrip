@@ -2186,6 +2186,7 @@ export const strings = {
     revoked: "נותק",
     revoke: "ניתוק",
     cancelCode: "ביטול הקוד",
+    removeCode: "הסרה מהרשימה",
     revokeConfirm: "לנתק את {name}? הגישה לאפליקציה תיחסם מיד וכל השיחות ייסגרו. השיחות יישארו זמינות לכם.",
     // one friend, a separate chat with each kid (00111)
     chatWith: "צ'אט עם {kid}",

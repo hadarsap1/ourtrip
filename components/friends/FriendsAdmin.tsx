@@ -9,6 +9,7 @@ import {
   closeFriendChat,
   createFriendCode,
   listFriendLinks,
+  removeFriendCode,
   revokeFriend,
   type FriendLink,
 } from "@/lib/data/friends";
@@ -103,6 +104,15 @@ export function FriendsAdmin({ tripId, onChange }: { tripId: string; onChange: (
       await revokeFriend(link.id);
       await refresh();
       onChange();
+    } catch {
+      showToast(strings.common.error);
+    }
+  }
+
+  async function handleRemove(link: FriendLink) {
+    try {
+      await removeFriendCode(link.id);
+      setLinks((all) => all.filter((l) => l.id !== link.id));
     } catch {
       showToast(strings.common.error);
     }
@@ -229,6 +239,16 @@ export function FriendsAdmin({ tripId, onChange }: { tripId: string; onChange: (
                       className="min-h-11 shrink-0 font-semibold text-alert"
                     >
                       {f.cancelCode}
+                    </button>
+                  )}
+                  {/* a code nobody used, expired or cancelled: off the list */}
+                  {state !== "waiting" && (
+                    <button
+                      type="button"
+                      onClick={() => void handleRemove(first)}
+                      className="min-h-11 shrink-0 font-semibold text-ink-soft"
+                    >
+                      {f.removeCode}
                     </button>
                   )}
                 </li>
