@@ -10,6 +10,7 @@ export const strings = {
   // entries and a screen reader announced nothing on arrival. The root layout
   // appends " · OurTrip" through a title template.
   pageTitles: {
+    learning: "התקדמות בחשבון",
     jar: "הישר לצנצנת",
     settings: "הגדרות",
     stats: "הטיול במספרים",
@@ -2220,6 +2221,36 @@ export const strings = {
     // no day plan by the hour for the kids, only what was booked (Hadar 15/11/2026)
     bookedToday: "הזמנו להיום",
     moreTitle: "עוד דברים",
+    gameTile: "משחק החשבון שלי",
+    gameCta: "משחקים",
+  },
+
+  // the kids' math practice, for the parents (00113)
+  learning: {
+    title: "התקדמות בחשבון",
+    menu: "חשבון - התקדמות",
+    refresh: "רענון",
+    pickKid: "בחירת ילד",
+    saved: "אין חיבור - מוצגים הנתונים האחרונים שנשמרו במכשיר",
+    nothingYet: "עוד לא התקבלו נתונים מהטאבלט של {name}.",
+    week: "7 הימים האחרונים",
+    updated: "עדכון אחרון: {when}",
+    practiceDays: "ימי תרגול",
+    minutes: "דקות",
+    answers: "תרגילים",
+    correct: "נכונים",
+    month: "30 הימים האחרונים",
+    answersPerDay: "תרגילים ביום",
+    minutesPerDay: "דקות ביום",
+    chartHint: "לחיצה על עמודה מציגה את היום. המקסימום: {max}",
+    answersDetail: "{n} תרגילים, נכונים: {p}",
+    minutesDetail: "{n} דקות",
+    table: "טבלה",
+    date: "תאריך",
+    weak: "לחזק",
+    weakNone: "אין כרגע",
+    stations: "תחנות",
+    passed: "{n} מתוך {total}",
   },
 
   // the quick paths into the journal (00078: one feed with the stories)

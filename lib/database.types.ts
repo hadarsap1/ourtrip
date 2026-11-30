@@ -2797,6 +2797,11 @@ export type Database = {
         Returns: boolean
       }
       day_trip_id: { Args: { p_day_id: string }; Returns: string }
+      kids_learning_report: { Args: never; Returns: Json }
+      kids_push: {
+        Args: { p_child: string; p_code: string; p_payload: Json }
+        Returns: string
+      }
       friend_redeem: {
         Args: {
           p_auth_user_id: string

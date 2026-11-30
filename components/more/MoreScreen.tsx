@@ -249,6 +249,12 @@ export function MoreScreen() {
         : null,
     },
     {
+      href: "/learning",
+      label: strings.learning.menu,
+      Icon: BulbIcon,
+      state: null,
+    },
+    {
       href: "/friends",
       label: strings.friends.title,
       Icon: PersonIcon,

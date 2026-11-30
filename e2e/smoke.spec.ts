@@ -15,6 +15,7 @@ const ROUTES = [
   "/phrasebook",
   "/recommend",
   "/kids",
+  "/learning",
   "/guests",
   "/pocket",
   "/messages",
