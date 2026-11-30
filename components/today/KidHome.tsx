@@ -26,7 +26,8 @@ import type { TodayData } from "@/lib/data/today";
 import type { DayWeather } from "@/lib/data/weather";
 import { FLAG_DEFAULTS, isEnabled } from "@/lib/flags";
 import { formatTime, todayISO } from "@/lib/format";
-import { gameFor } from "@/lib/learning";
+import { loadGameToken } from "@/lib/data/learning";
+import { gameFor, gameLink } from "@/lib/learning";
 import { readQuery, writeQuery } from "@/lib/offline/queryCache";
 import { strings } from "@/lib/strings";
 import { useFriendChannels } from "@/lib/useFriendChannels";
@@ -57,6 +58,22 @@ function useStamps(tripId: string | null): Stamp[] {
     };
   }, [tripId]);
   return stamps;
+}
+
+/** The token the game link carries, so nobody types a code (00115). */
+function useGameToken(memberId: string, wanted: boolean): string | null {
+  const [token, setToken] = useState<string | null>(null);
+  useEffect(() => {
+    if (!wanted) return;
+    let alive = true;
+    void loadGameToken(memberId)
+      .then((t) => alive && setToken(t))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [memberId, wanted]);
+  return token;
 }
 
 /**
@@ -92,6 +109,7 @@ export function KidHome({
   const friends = useFriendChannels(true);
   const stamps = useStamps(tripId);
   const game = gameFor(member.display_name);
+  const gameToken = useGameToken(member.id, game !== null);
   const items: ItineraryItem[] = data?.items.filter((i) => i.status !== "cancelled") ?? [];
   const country = data?.day?.country_code ?? null;
   const tone = countryTone(country);
@@ -242,7 +260,7 @@ export function KidHome({
 
       {/* the kid's own math game, a separate site that also works offline */}
       {game && (
-        <a href={game.url} className="block rounded-card bg-cat-food p-4 text-on-cat active:opacity-90">
+        <a href={gameLink(game.url, gameToken)} className="block rounded-card bg-cat-food p-4 text-on-cat active:opacity-90">
           <span className="block text-xl font-bold">{k.gameTile}</span>
           <span className="mt-0.5 block text-sm font-bold">{k.gameCta} ←</span>
         </a>

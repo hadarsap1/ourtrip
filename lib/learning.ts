@@ -10,6 +10,12 @@ export function gameFor(displayName: string) {
   return Object.hasOwn(KID_GAMES, name) ? KID_GAMES[name] : null;
 }
 
+/** The link carries the kid's write token (00115) in the fragment, which no
+ *  server sees; the game keeps it and drops it from the address. */
+export function gameLink(url: string, token: string | null) {
+  return token ? `${url}#sync=${encodeURIComponent(token)}` : url;
+}
+
 export type LearningDay = { d: string; a: number; c: number; s: number };
 export type LearningStation = { l: string; s: number; p?: number | null };
 export type LearningChild = {
