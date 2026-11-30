@@ -3672,3 +3672,7 @@ game in the URL fragment and stays in that browser's storage; it reads nothing.
 | Owner cannot remove a link a friend used (record of who was connected) | ✅ probe 117 |
 | Owner removes an expired code and a cancelled code | ✅ probe 117 |
 | 00117 applied to production | ✅ 30/11/2026 (Supabase migration `friend_remove_code`); security definer, anon cannot execute, authenticated can |
+
+## 30/11/2026 - "where we've been" names a stand-in day by its update
+- `listStoryPlaces` reads `posts.entry_date, place_label` under the existing policies, no new policy. Checked on prod (pg_policies): a guest gets only `posts_guest_select` rows (approved, visibility guests/public, publish_after passed, audience matches), so a family-only or pending update never names a stop for a guest. A kid gets `posts_kid_select`.
+- The query is filtered by `trip_id`, so `posts_public_select` (public posts of any trip) adds nothing from another trip.

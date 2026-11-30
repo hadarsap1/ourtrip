@@ -376,3 +376,21 @@ export async function countPendingStories(tripId: string): Promise<number> {
     .eq("status", "pending");
   return count ?? 0;
 }
+
+/**
+ * The place of each update the caller may read (RLS: a guest gets only the
+ * approved updates shared with guests), by date - "where we've been" names a
+ * day the itinerary left as a stand-in by its update (lib/visited).
+ */
+export async function listStoryPlaces(tripId: string): Promise<{ day: string; place: string; created_at: string }[]> {
+  const supabase = requireClient();
+  const { data, error } = await supabase
+    .from("posts")
+    .select("entry_date, place_label, created_at")
+    .eq("trip_id", tripId)
+    .not("place_label", "is", null);
+  if (error) throw error;
+  return (data ?? [])
+    .filter((p) => p.entry_date && p.place_label)
+    .map((p) => ({ day: p.entry_date as string, place: p.place_label as string, created_at: p.created_at }));
+}
