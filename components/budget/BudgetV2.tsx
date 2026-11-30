@@ -71,25 +71,25 @@ export function BudgetV2({
       {/* hero: one number (what is left), and the two it comes from. The
           14-day sparkline and "today" line went: Sivan could not read the
           screen (17/11/2026), and neither answered a question she asks. */}
-      {/* Apple polish (30/11/2026): the hero on the postcard sage - what was
-          spent as the one big number, the cash part beside it, the target as
-          a quiet line. Still no "what is left" (Hadar 24/11/2026). */}
-      <section className="ot-band relative overflow-hidden rounded-[26px] px-5 pt-4 pb-4 shadow-[var(--shadow-hero)]">
-        <span aria-hidden="true" className="pointer-events-none absolute -end-10 -top-12 h-40 w-40 rounded-full bg-white/10" />
-        <dl className="relative">
-          <dt className="text-[0.8125rem] font-medium text-white/80">{t.spentTotal}</dt>
-          <dd className="mt-0.5 text-[2.5rem] font-semibold leading-none tracking-tight tabular-nums">
+      {/* One big number on a white card (Apple review 30/11/2026: the green
+          hero is kept for Today and "where we've been" only, so it stays
+          the screen's one memorable element there). What was spent, the
+          cash part, the target as a quiet line. Still no "what is left". */}
+      <section className="ot-surface px-5 pt-4 pb-4">
+        <dl>
+          <dt className="text-[0.8125rem] font-medium text-muted">{t.spentTotal}</dt>
+          <dd className="mt-0.5 text-[2.5rem] font-bold leading-none tracking-tight tabular-nums text-ink">
             <bdi>{ils(spentTotal)}</bdi>
           </dd>
-          <div className="mt-3 flex items-baseline justify-between gap-3 text-[0.9375rem] text-white/90">
+          <div className="mt-3 flex items-baseline justify-between gap-3 border-t border-hairline pt-2.5 text-[0.9375rem] text-muted">
             <dt>{t.cashTotal}</dt>
-            <dd className="text-[1.0625rem] font-semibold tabular-nums text-white">
+            <dd className="text-[1.0625rem] font-semibold tabular-nums text-ink">
               <bdi>{ils(cashTotal)}</bdi>
             </dd>
           </div>
         </dl>
         {totalBudget != null && totalBudget > 0 && (
-          <p className="relative mt-2.5 border-t border-white/20 pt-2 text-[0.8125rem] text-white/80">
+          <p className="mt-1.5 text-[0.8125rem] text-muted">
             {t.targetLine.split("{amount}")[0]}
             <bdi>{ils(totalBudget)}</bdi>
           </p>

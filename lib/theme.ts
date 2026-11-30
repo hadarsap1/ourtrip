@@ -11,7 +11,10 @@ export const THEME_STORAGE_KEY = "ourtrip-theme";
 export const THEME_COLORS: Record<ResolvedTheme, string> = { light: "#f2f2f7", dark: "#000000" };
 
 /** Inline, dependency-free; keep in sync with applyTheme below. */
-export const THEME_BOOT_SCRIPT = `(function(){try{var p=localStorage.getItem("${THEME_STORAGE_KEY}");if(p!=="light"&&p!=="dark")p="system";var d=p==="dark"||(p==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.setAttribute("data-theme",d?"dark":"light");r.setAttribute("data-theme-pref",p);}catch(e){}})();`;
+// Apple review 30/11/2026 (dark-mode.md > Best practices: no app-specific
+// appearance setting): the app follows the device only. A choice saved by the
+// old picker is cleared here, before first paint, so no phone stays stuck.
+export const THEME_BOOT_SCRIPT = `(function(){try{try{localStorage.removeItem("${THEME_STORAGE_KEY}")}catch(e){}var d=window.matchMedia("(prefers-color-scheme: dark)").matches;var r=document.documentElement;r.setAttribute("data-theme",d?"dark":"light");r.setAttribute("data-theme-pref","system");}catch(e){}})();`;
 
 export function resolveTheme(pref: ThemePref, systemDark: boolean): ResolvedTheme {
   if (pref === "system") return systemDark ? "dark" : "light";
