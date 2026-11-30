@@ -2877,6 +2877,16 @@ export type Database = {
         Returns: string
       }
       trip_now_country: { Args: { p_trip_id: string }; Returns: string }
+      trip_visited_places: {
+        Args: { p_trip_id: string }
+        Returns: {
+          country_code: string | null
+          day: string
+          lat: number | null
+          lng: number | null
+          location_name: string | null
+        }[]
+      }
       unsubscribe_guest_email: { Args: { p_token: string }; Returns: boolean }
       trip_member_names: {
         Args: { p_trip_id: string }

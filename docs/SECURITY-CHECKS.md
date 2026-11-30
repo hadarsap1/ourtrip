@@ -3644,3 +3644,18 @@ game in the URL fragment and stays in that browser's storage; it reads nothing.
 | Full RLS suite (789 PASS, 0 FAIL), lint, vitest, build, e2e smoke | ✅ local |
 | 00115 applied to production | ✅ 30/11/2026 (Supabase migration `kids_game_token`); checked in a rolled-back transaction: both kids get a token and can push, owners get none |
 
+
+## Where we've been + photos (30/11/2026, decision 84, migration 00116)
+
+`trip_visited_places(trip)` is SECURITY DEFINER and returns only date, place name, country and point of days whose date has already come (in that country's zone). Execute is revoked from public and anon.
+
+| Check | Result |
+|---|---|
+| Guest sees the places already lived | ✅ probe 116 |
+| Guest never sees a day ahead | ✅ probe 116 |
+| A day with no place or country is left out | ✅ probe 116 |
+| Guest still cannot read `itinerary_days` itself (00009 unchanged) | ✅ probe 116 |
+| Kid sees the places; revoked guest and outsider get nothing; anon cannot call it | ✅ probe 116 |
+| Photos: guests still get only approved AND shared photos (guest-photos, rule 3); the grid and viewer change no query | ✅ same data paths |
+| Full RLS suite (797 PASS, 0 FAIL), rollback 00116 applies, tsc, lint, vitest (869), build, gates (32), e2e (70) | ✅ local |
+| 00116 applied to production | ❌ not yet - the page shows "the journey has not started" until it is |

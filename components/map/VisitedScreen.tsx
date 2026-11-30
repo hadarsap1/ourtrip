@@ -1,0 +1,248 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ChevronForwardIcon, PinIcon } from "@/components/icons";
+import { LoadFailed } from "@/components/LoadFailed";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { flagEmoji } from "@/lib/countries";
+import { countryName } from "@/lib/data/emergency";
+import { listGuestPhotosWithAlbums, type GuestPhoto } from "@/lib/data/guests";
+import { getActiveTrip, listVisitedDays } from "@/lib/data/trip";
+import { formatShortDate } from "@/lib/format";
+import { loadGoogleMaps } from "@/lib/places";
+import { strings } from "@/lib/strings";
+import { photosOfStop, visitedStops, visitedSummary, type VisitedStop } from "@/lib/visited";
+
+const t = strings.visited;
+
+/**
+ * "Where we've been" for the guests (decision 84): the trip so far as a
+ * journey - the numbers, a small map of only the places already lived with
+ * the line between them, and the stops newest first, each with its dates and
+ * a strip of its shared photos; a stop opens its photos. The places come from
+ * trip_visited_places (00116: past days' place and point, nothing ahead); the
+ * photos are the guest's own approved+shared ones (guest-photos, rule 3).
+ */
+export function VisitedScreen() {
+  const [stops, setStops] = useState<VisitedStop[] | null>(null);
+  const [photos, setPhotos] = useState<GuestPhoto[]>([]);
+  const [failed, setFailed] = useState(false);
+
+  const load = useCallback(async () => {
+    setFailed(false);
+    const trip = await getActiveTrip().catch(() => null);
+    if (!trip) {
+      setFailed(true);
+      return;
+    }
+    const [days, p] = await Promise.all([
+      listVisitedDays(trip.id),
+      listGuestPhotosWithAlbums().catch(() => null),
+    ]);
+    setStops(visitedStops(days));
+    setPhotos(p?.photos ?? []);
+  }, []);
+
+  useEffect(() => {
+    // the first load; a retry comes from the button
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, [load]);
+
+  const summary = stops ? visitedSummary(stops) : null;
+  const newestFirst = useMemo(() => (stops ? [...stops].reverse() : []), [stops]);
+  const current = newestFirst[0] ?? null;
+
+  return (
+    <div className="mx-auto max-w-lg space-y-4 px-[18px] pt-6 pb-6">
+      <PageHeader title={t.title} subtitle={t.subtitle} />
+
+      {failed ? (
+        <LoadFailed onRetry={load} />
+      ) : stops === null ? (
+        <div className="space-y-3" role="status" aria-busy="true" aria-label={strings.common.loading}>
+          <Skeleton className="h-28 w-full rounded-[26px]" />
+          <Skeleton className="h-56 w-full rounded-[20px]" />
+          <Skeleton className="h-40 w-full rounded-[14px]" />
+        </div>
+      ) : stops.length === 0 ? (
+        <p className="ot-surface p-6 text-center text-[15px] text-muted">{t.empty}</p>
+      ) : (
+        <>
+          {/* the journey so far, on the postcard sage */}
+          <section className="ot-band relative overflow-hidden rounded-[26px] px-5 pt-4 pb-4 shadow-[var(--shadow-hero)]">
+            <span aria-hidden="true" className="pointer-events-none absolute -end-10 -top-12 h-40 w-40 rounded-full bg-white/10" />
+            <p className="relative text-[13px] font-medium text-white/80">
+              {(summary!.countries === 1 ? t.statsOneCountry : t.stats)
+                .replace("{countries}", String(summary!.countries))
+                .replace("{places}", String(summary!.places))
+                .replace("{days}", String(summary!.days))}
+            </p>
+            {current && (
+              <p className="relative mt-1 flex items-center gap-1.5 text-[26px] font-bold leading-tight">
+                <PinIcon className="h-[22px] w-[22px] shrink-0 text-white/90" strokeWidth={2} />
+                <span className="text-[17px] font-medium text-white/85">{t.hereNow}:</span>
+                <bdi className="min-w-0 truncate">{stopName(current)}</bdi>
+              </p>
+            )}
+          </section>
+
+          <StopsMap stops={stops} />
+
+          <section>
+            <ul className="ot-group">
+              {newestFirst.map((stop) => {
+                const shots = photosOfStop(stop, photos);
+                return (
+                  <li key={stop.key}>
+                    <Link
+                      href={`/photos?from=${stop.from}&to=${stop.to}`}
+                      className="ot-row items-start py-3"
+                      aria-label={`${stopName(stop)} · ${t.seePhotos}`}
+                    >
+                      <span
+                        className={`mt-0.5 grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full text-[14px] font-bold tabular-nums ${
+                          stop === current ? "bg-coral text-on-coral" : "bg-green text-on-green"
+                        }`}
+                      >
+                        {stop.n}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center gap-1.5 text-[17px] font-semibold text-ink">
+                          <bdi className="truncate">{stopName(stop)}</bdi>
+                          {stop.countryCode && <span aria-hidden="true">{flagEmoji(stop.countryCode)}</span>}
+                        </span>
+                        <span className="block text-[13px] text-muted">
+                          <span dir="ltr">
+                            {stop.from === stop.to
+                              ? formatShortDate(stop.from)
+                              : `${formatShortDate(stop.from)} - ${formatShortDate(stop.to)}`}
+                          </span>
+                          {" · "}
+                          {stop.days === 1 ? t.oneDay : t.nights.replace("{n}", String(stop.days))}
+                          {shots.length > 0 && (
+                            <>
+                              {" · "}
+                              {shots.length === 1 ? t.onePhoto : t.photos.replace("{n}", String(shots.length))}
+                            </>
+                          )}
+                        </span>
+                        {shots.length > 0 && (
+                          <span className="mt-2 grid grid-cols-4 gap-1.5">
+                            {shots.slice(0, 4).map((p) =>
+                              p.url ? (
+                                // eslint-disable-next-line @next/next/no-img-element -- signed URL
+                                <img
+                                  key={p.id}
+                                  src={p.thumbUrl ?? p.url}
+                                  alt=""
+                                  loading="lazy"
+                                  className="aspect-square w-full rounded-[10px] bg-green-soft object-cover"
+                                />
+                              ) : null
+                            )}
+                          </span>
+                        )}
+                      </span>
+                      <ChevronForwardIcon className="mt-2 h-4 w-4 shrink-0 text-ink-faint" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        </>
+      )}
+    </div>
+  );
+}
+
+function stopName(stop: VisitedStop): string {
+  return stop.place ?? (stop.countryCode ? countryName(stop.countryCode) : "");
+}
+
+/**
+ * Only the places already lived, numbered in trip order and joined by the
+ * route line; the current one red. No Maps key, offline, or no point at all:
+ * the map is not there and the list stands on its own.
+ */
+function StopsMap({ stops }: { stops: VisitedStop[] }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [failed, setFailed] = useState(false);
+  const points = useMemo(
+    () => stops.filter((s): s is VisitedStop & { lat: number; lng: number } => s.lat !== null && s.lng !== null),
+    [stops]
+  );
+
+  useEffect(() => {
+    if (points.length === 0) return;
+    let cancelled = false;
+    const drawn: (google.maps.Marker | google.maps.Polyline)[] = [];
+    void (async () => {
+      const g = await loadGoogleMaps();
+      if (cancelled) return;
+      if (!g || !ref.current) {
+        setFailed(true);
+        return;
+      }
+      const map = new g.maps.Map(ref.current, {
+        center: { lat: points[0].lat, lng: points[0].lng },
+        zoom: 6,
+        mapTypeControl: false,
+        streetViewControl: false,
+        fullscreenControl: false,
+        clickableIcons: false,
+        gestureHandling: "cooperative",
+      });
+      const bounds = new g.maps.LatLngBounds();
+      drawn.push(
+        new g.maps.Polyline({
+          map,
+          path: points.map((p) => ({ lat: p.lat, lng: p.lng })),
+          strokeColor: "#2f6b3a",
+          strokeOpacity: 0.85,
+          strokeWeight: 3,
+        })
+      );
+      const last = points[points.length - 1];
+      for (const p of points) {
+        const isNow = p === last;
+        drawn.push(
+          new g.maps.Marker({
+            map,
+            position: { lat: p.lat, lng: p.lng },
+            label: { text: String(p.n), color: "#ffffff", fontSize: "12px", fontWeight: "700" },
+            icon: {
+              path: g.maps.SymbolPath.CIRCLE,
+              scale: 11,
+              fillColor: isNow ? "#d92d20" : "#2f6b3a",
+              fillOpacity: 1,
+              strokeColor: "#ffffff",
+              strokeWeight: 2,
+            },
+            zIndex: isNow ? 10 : 1,
+          })
+        );
+        bounds.extend({ lat: p.lat, lng: p.lng });
+      }
+      if (points.length > 1) map.fitBounds(bounds, 36);
+      else map.setZoom(9);
+    })();
+    return () => {
+      cancelled = true;
+      for (const d of drawn) d.setMap(null);
+    };
+  }, [points]);
+
+  if (points.length === 0 || failed) return null;
+  return (
+    <div
+      ref={ref}
+      role="img"
+      aria-label={strings.visited.mapLabel}
+      className="h-56 w-full overflow-hidden rounded-[20px] bg-surface-2 shadow-soft"
+    />
+  );
+}

@@ -213,3 +213,23 @@ export async function getNowCountry(tripId: string): Promise<string | null> {
   const { data, error } = await supabase.rpc("trip_now_country", { p_trip_id: tripId });
   return error ? null : (data ?? null);
 }
+
+/**
+ * The days the family has already lived, as places (00116): date, place,
+ * country, point - nothing else about the day and nothing ahead. Readable by
+ * anyone on the trip; the guests' "where we've been" page is built from it.
+ * Empty offline or on error.
+ */
+export async function listVisitedDays(tripId: string): Promise<import("@/lib/visited").VisitedDay[]> {
+  const supabase = getSupabase();
+  if (!supabase) return [];
+  const { data, error } = await supabase.rpc("trip_visited_places", { p_trip_id: tripId });
+  if (error || !data) return [];
+  return data.map((r) => ({
+    day: r.day,
+    location_name: r.location_name,
+    country_code: r.country_code,
+    lat: r.lat,
+    lng: r.lng,
+  }));
+}

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { Sheet } from "@/components/Sheet";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ChevronBackIcon, ChevronForwardIcon, CloseIcon } from "@/components/icons";
 import { FeedbackBar } from "@/components/feedback/FeedbackBar";
 import { ViewersChip } from "@/components/feedback/ViewersChip";
 import { VideoFrame } from "@/components/photos/VideoFrame";
@@ -43,6 +43,10 @@ export function PhotoView({
   onClose,
   onChangeDate,
   storyFeedback,
+  onPrev,
+  onNext,
+  position,
+  manage,
 }: {
   photo: ViewedPhoto;
   tripId: string;
@@ -59,6 +63,13 @@ export function PhotoView({
    *  update, so the sheet links there - the tile said "2 בעדכון" and the
    *  sheet showed nothing (Hadar 06/11/2026). */
   storyFeedback?: ReactNode;
+  /** Swipe / arrows between the photos of the list it was opened from. */
+  onPrev?: () => void;
+  onNext?: () => void;
+  /** "3 מתוך 24" */
+  position?: { index: number; total: number };
+  /** The family's controls for this photo (share, groups, text, delete). */
+  manage?: ReactNode;
 }) {
   const [editingDate, setEditingDate] = useState(false);
   const [date, setDate] = useState(photo.taken_on);
@@ -66,25 +77,106 @@ export function PhotoView({
   const author = photo.uploaded_by ? members.find((m) => m.id === photo.uploaded_by)?.display_name : null;
   // a guest opened it (00085); RLS records it only if the photo passed rule 3
   useRecordOnOpen(photo.id);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+
+  // Escape closes, the arrows move (RTL: the left arrow is "next")
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      else if (e.key === "ArrowLeft") onNext?.();
+      else if (e.key === "ArrowRight") onPrev?.();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose, onNext, onPrev]);
+
+  // A full-screen viewer (iOS Photos, decision 84): the picture on black,
+  // swipe or the side arrows for the next one, and the text, likes and
+  // comments in a panel under it.
   return (
-    <Sheet open onClose={onClose} title={formatDate(photo.taken_on)}>
-      <div className="space-y-3">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={formatDate(photo.taken_on)}
+      // z 55: over the bar (50), under the sheets it opens (60)
+      className="ot-fade-in fixed inset-0 z-[55] flex flex-col bg-black pt-[env(safe-area-inset-top)] text-white"
+    >
+      <div className="flex h-12 shrink-0 items-center justify-between gap-2 px-2">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={strings.common.close}
+          className="ot-press grid h-11 w-11 place-items-center rounded-full"
+        >
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-white/15">
+            <CloseIcon className="h-4 w-4" />
+          </span>
+        </button>
+        <span className="min-w-0 truncate text-center text-[15px] font-semibold">
+          <bdi dir="ltr">{formatDate(photo.taken_on)}</bdi>
+          {position && position.total > 1 && (
+            <span className="ms-2 font-normal text-white/70">
+              {"· "}
+              {strings.photos.position.replace("{i}", String(position.index + 1)).replace("{n}", String(position.total))}
+            </span>
+          )}
+        </span>
+        <span className="w-11" aria-hidden="true" />
+      </div>
+
+      <div
+        className="relative flex min-h-0 flex-1 items-center justify-center"
+        onTouchStart={(e) => {
+          touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }}
+        onTouchEnd={(e) => {
+          const start = touch.current;
+          touch.current = null;
+          if (!start) return;
+          const dx = e.changedTouches[0].clientX - start.x;
+          const dy = e.changedTouches[0].clientY - start.y;
+          if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+          // RTL: the next photo comes in from the left, so a swipe to the right
+          if (dx > 0) onNext?.();
+          else onPrev?.();
+        }}
+      >
         {photo.videoUrl ? (
           <VideoFrame
             poster={photo.url}
             src={photo.videoUrl}
             alt={photo.caption ?? ""}
-            className="min-h-40 w-full overflow-hidden rounded-xl"
-            mediaClassName="max-h-[55dvh] w-full object-contain"
+            className="h-full w-full"
+            mediaClassName="h-full w-full object-contain"
           />
         ) : photo.url && (
           // eslint-disable-next-line @next/next/no-img-element -- signed URL
-          <img
-            src={photo.url}
-            alt={photo.caption ?? ""}
-            className="max-h-[55dvh] w-full rounded-xl bg-paper-deep object-contain"
-          />
+          <img key={photo.id} src={photo.url} alt={photo.caption ?? ""} className="ot-fade-in h-full w-full object-contain" />
         )}
+        {onPrev && (
+          <button
+            type="button"
+            onClick={onPrev}
+            aria-label={strings.photos.prev}
+            className="ot-press absolute start-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-black/35 backdrop-blur-md"
+          >
+            <ChevronBackIcon className="h-5 w-5" />
+          </button>
+        )}
+        {onNext && (
+          <button
+            type="button"
+            onClick={onNext}
+            aria-label={strings.photos.next}
+            className="ot-press absolute end-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-black/35 backdrop-blur-md"
+          >
+            <ChevronForwardIcon className="h-5 w-5" />
+          </button>
+        )}
+      </div>
+
+      <div className="max-h-[42dvh] shrink-0 overflow-y-auto overscroll-contain rounded-t-[22px] bg-surface px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] text-ink">
+      <div className="space-y-3">
         {author && <p className="text-xs font-semibold text-ink-soft">{strings.photos.by.replace("{name}", author)}</p>}
         <ViewersChip target={{ photoId: photo.id }} members={members} alwaysShow={photo.sharedWithGuests === true} />
         {onChangeDate && !editingDate && (
@@ -163,7 +255,13 @@ export function PhotoView({
           onToast={onToast}
           audience={photo.audience ?? []}
         />
+        {manage && (
+          <section aria-label={strings.photos.manage} className="space-y-2 border-t border-hairline pt-3">
+            {manage}
+          </section>
+        )}
       </div>
-    </Sheet>
+      </div>
+    </div>
   );
 }

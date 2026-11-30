@@ -1206,6 +1206,23 @@ export const strings = {
     rainAlert: "צפוי גשם היום ויש פעילויות בחוץ - כדאי להיערך",
   },
 
+  // "Where we've been" - the guests' journey page (decision 84)
+  visited: {
+    title: "איפה היינו",
+    subtitle: "כל המקומות שעברנו עד היום",
+    stats: "{countries} מדינות · {places} מקומות · {days} ימים",
+    statsOneCountry: "מדינה אחת · {places} מקומות · {days} ימים",
+    nights: "{n} ימים",
+    oneDay: "יום אחד",
+    hereNow: "אנחנו כאן",
+    photos: "{n} תמונות",
+    onePhoto: "תמונה אחת",
+    seePhotos: "לכל התמונות מכאן",
+    mapLabel: "מפת המקומות שעברנו",
+    empty: "המסע עוד לא התחיל - כאן יופיעו המקומות שעברנו.",
+    failed: "לא הצלחנו לטעון את המקומות. נסו שוב כשיש קליטה.",
+  },
+
   map: {
     title: "מפה",
     dayFilterAll: "כל הימים",
@@ -2270,6 +2287,16 @@ export const strings = {
     // one section per stretch of the trip: "האנוי · 26/10 - 29/10"
     placeDates: "{from} - {to}",
     noPlace: "בדרך",
+    // the photos screen, iOS-Photos style (decision 84)
+    next: "התמונה הבאה",
+    prev: "התמונה הקודמת",
+    position: "{i} מתוך {n}",
+    jumpLabel: "מעבר למקום",
+    rangeShowing: "מציג את {place}",
+    rangeAll: "כל התמונות",
+    sharedOn: "משותף עם אורחים - הקשה תבטל",
+    sharedOff: "לא משותף עם אורחים - הקשה תשתף",
+    manage: "ניהול התמונה",
     count: "{n} תמונות",
     countOne: "תמונה אחת",
     mapLabel: "המקומות של התמונות על המפה",
