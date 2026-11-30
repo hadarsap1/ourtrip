@@ -15,11 +15,11 @@ const USERS = {
   guest: { sub: "aaaaaaaa-0000-0000-0000-000000000005", email: "savta@test.local" },
   anon: null,
 };
-const ALL = ["/", "/itinerary", "/budget", "/photos", "/more", "/stories", "/jar", "/facts", "/messages", "/podcast", "/map", "/documents", "/checklists", "/emergency", "/phrasebook", "/guests", "/kids", "/settings", "/stats", "/notifications", "/ready", "/visas", "/options", "/recommend", "/memory-book", "/pocket"];
+const ALL = ["/", "/itinerary", "/budget", "/photos", "/more", "/stories", "/jar", "/facts", "/messages", "/podcast", "/map", "/documents", "/checklists", "/emergency", "/phrasebook", "/guests", "/kids", "/settings", "/stats", "/notifications", "/ready", "/visas", "/options", "/recommend", "/memory-book", "/pocket", "/learning", "/friends"];
 const ROUTES = {
   owner: ALL,
-  kid: ["/", "/itinerary", "/messages", "/photos", "/stories", "/facts", "/jar", "/emergency", "/phrasebook", "/settings", "/more", "/budget", "/documents", "/pocket", "/podcast", "/map"],
-  guest: ["/", "/stories", "/podcast", "/photos", "/messages", "/map", "/settings", "/jar", "/budget", "/documents", "/itinerary", "/facts"],
+  kid: ["/", "/itinerary", "/messages", "/photos", "/stories", "/facts", "/jar", "/emergency", "/phrasebook", "/settings", "/more", "/budget", "/documents", "/pocket", "/podcast", "/map", "/friends", "/learning", "/checklists", "/kids"],
+  guest: ["/", "/stories", "/podcast", "/photos", "/messages", "/map", "/settings", "/jar", "/budget", "/documents", "/itinerary", "/facts", "/learning", "/friends", "/guests", "/kids", "/checklists"],
   anon: ["/login", "/kid-login", "/join/demo1234", "/join/badtoken", "/", "/offline", "/auth/confirm", "/s/nope"],
 };
 const roles = (process.argv[2] || "owner,kid,guest,anon").split(",");
