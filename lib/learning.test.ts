@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayRows, gameFor, toMinutes, weekSummary } from "./learning";
+import { dayRows, gameFor, gameLink, toMinutes, weekSummary } from "./learning";
 
 describe("learning", () => {
   it("gives each kid their own game and nobody else one", () => {
@@ -7,6 +7,11 @@ describe("learning", () => {
     expect(gameFor(" עומר ")?.url).toContain("masa-omer");
     expect(gameFor("🧪 ילד בדיקה")).toBeNull();
     expect(gameFor("toString")).toBeNull();
+  });
+
+  it("hands the token to the game in the fragment only", () => {
+    expect(gameLink("https://game.test/", "abc")).toBe("https://game.test/#sync=abc");
+    expect(gameLink("https://game.test/", null)).toBe("https://game.test/");
   });
 
   it("fills empty days, oldest first, across a month boundary", () => {
