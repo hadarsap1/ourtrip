@@ -21,8 +21,15 @@ const OWNER_ONLY = [
 // /email-off: the daily email's own unsubscribe link (00101)
 const GUEST_ALLOWED = ["/", "/stories", "/podcast", "/photos", "/messages", "/map", "/settings", "/jar", "/email-off", "/friends"];
 
+// The sign-in screens are never gated, whoever the cached member is. A
+// friend's tablet is a GUEST member (00110) that unlocks by PIN on /kid-login;
+// with the guest still cached there, the PIN screen itself said "reserved for
+// parents" and the friend could not get in (QA 01/12/2026).
+const NEVER_GATED = ["/kid-login", "/login", "/auth", "/offline", "/s", "/join"];
+
 function blocked(path: string, role: string): boolean {
   const under = (p: string) => path === p || path.startsWith(p + "/");
+  if (NEVER_GATED.some(under)) return false;
   if (role === "guest") return !GUEST_ALLOWED.some((p) => (p === "/" ? path === "/" : under(p)));
   if (role === "kid") return OWNER_ONLY.some(under);
   return false;
