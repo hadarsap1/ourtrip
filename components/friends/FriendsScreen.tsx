@@ -120,7 +120,10 @@ export function FriendsScreen() {
       )}
 
       {isParent && <FriendAlertCard tripId={member.trip_id} />}
-      {isParent && <FriendsAdmin tripId={member.trip_id} onChange={() => void load()} />}
+      {isParent && <FriendsAdmin tripId={member.trip_id} onChange={() => void load()} onOpen={(id) => {
+        setOpenId(id);
+        window.scrollTo(0, 0);
+      }} />}
     </div>
   );
 }
