@@ -53,6 +53,7 @@ import { listAlbums, type Album } from "@/lib/data/albums";
 import { AlbumsView, type AlbumPhotoStats } from "./AlbumsView";
 import { useContentViews } from "@/lib/useContentViews";
 import { viewersOf } from "@/lib/views";
+import { nextAfter } from "@/lib/feedback";
 
 type View = "places" | "albums";
 const VIEWS: readonly { value: View; label: string }[] = [
@@ -382,6 +383,10 @@ function FamilyPhotosView() {
   const [captionFor, setCaptionFor] = useState<PhotoWithUrl | null>(null);
   // a tapped photo, open with its likes and comments (00077)
   const [viewing, setViewing] = useState<PhotoWithUrl | null>(null);
+  // photos opened this visit: their "new" is done for "the next with a new
+  // comment" at once, before the seen mark (1.5 s on screen) lands
+  const [openedNew, setOpenedNew] = useState<ReadonlySet<string>>(new Set());
+  if (viewing && !openedNew.has(viewing.id)) setOpenedNew(new Set(openedNew).add(viewing.id));
   const { show: showUndo, toast: undoToast } = useUndoToast();
   // by place (#47) or by theme (00087, #58)
   const [initialAlbum] = useState(albumFromUrl);
@@ -568,6 +573,15 @@ function FamilyPhotosView() {
   const visible = isOwner ? gridPhotos.filter((p) => p.status !== "pending") : gridPhotos.filter(seenBy);
   const albumById = new Map(albums.map((a) => [a.id, a]));
   const orderedGroups = groupByPlace(visible, placeByDate(days));
+  // the photos with a like or comment new to me, in screen order (the grid,
+  // then the albums), for "לתמונה הבאה עם תגובה חדשה" in the viewer - parents,
+  // like "מחכה לך" that opens the first (Hadar 01/12/2026)
+  const viewOrder = [...orderedGroups.flatMap((g) => g.photos), ...albumPhotos];
+  const newIds = isOwner
+    ? viewOrder.filter((p) => !openedNew.has(p.id) && feedback.photoBadge(p.id).isNew).map((p) => p.id)
+    : [];
+  const nextNewId = viewing ? nextAfter(newIds, viewing.id) : null;
+  const nextNewPhoto = nextNewId ? viewOrder.find((p) => p.id === nextNewId) : undefined;
   const applyShared = (photo: PhotoWithUrl, next: boolean) => {
     setPhotos((prev) => prev.map((x) => (x.id === photo.id ? { ...x, shared_with_guests: next } : x)));
     setViewing((v) => (v && v.id === photo.id ? { ...v, shared_with_guests: next } : v));
@@ -887,6 +901,9 @@ function FamilyPhotosView() {
           }}
           {...neighbours(orderedGroups.flatMap((g) => g.photos), viewing.id, setViewing)}
           manage={manageOf(photos.find((p) => p.id === viewing.id) ?? viewing)}
+          nextNew={
+            nextNewPhoto ? { count: newIds.filter((id) => id !== viewing.id).length, onOpen: () => setViewing(nextNewPhoto) } : undefined
+          }
           tripId={trip.id}
           member={member}
           members={feedback.members}

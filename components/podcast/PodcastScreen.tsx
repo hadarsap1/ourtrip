@@ -29,6 +29,7 @@ import { strings } from "@/lib/strings";
 import { failureText } from "@/lib/failureText";
 import { useMember } from "@/lib/useMember";
 import { NoMemberNotice } from "@/components/NoMemberNotice";
+import { NextNewFeedbackButton } from "@/components/feedback/NextNewFeedbackButton";
 import type { Comment, Episode, Member, Reaction, Trip } from "@/lib/types";
 
 export function PodcastScreen() {
@@ -302,6 +303,16 @@ export function PodcastScreen() {
         </section>
         )}
       </div>
+
+      {/* parents only, like "מחכה לך" that leads here */}
+      {isOwner && !loadFailed && !editing && (
+        <NextNewFeedbackButton
+          targets={live.map((e) => ({ episodeId: e.id }))}
+          comments={comments}
+          reactions={reactions}
+          label={strings.attention.nextEpisode}
+        />
+      )}
 
       {editing && (
         <EpisodeEditor

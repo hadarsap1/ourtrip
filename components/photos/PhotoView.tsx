@@ -45,6 +45,7 @@ export function PhotoView({
   storyFeedback,
   onPrev,
   onNext,
+  nextNew,
   position,
   manage,
 }: {
@@ -66,6 +67,9 @@ export function PhotoView({
   /** Swipe / arrows between the photos of the list it was opened from. */
   onPrev?: () => void;
   onNext?: () => void;
+  /** "לתמונה הבאה עם תגובה חדשה" and how many are left (Hadar 01/12/2026):
+   *  from "מחכה לך" to one commented photo after another without closing */
+  nextNew?: { count: number; onOpen: () => void };
   /** "3 מתוך 24" */
   position?: { index: number; total: number };
   /** The family's controls for this photo (share, groups, text, delete). */
@@ -171,6 +175,19 @@ export function PhotoView({
             className="ot-press absolute end-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-black/35 backdrop-blur-md"
           >
             <ChevronForwardIcon className="h-5 w-5" />
+          </button>
+        )}
+        {nextNew && nextNew.count > 0 && (
+          <button
+            type="button"
+            onClick={nextNew.onOpen}
+            className="ot-press absolute bottom-3 start-1/2 flex translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-black/55 py-2 ps-4 pe-3 text-sm font-bold backdrop-blur-md"
+          >
+            {strings.attention.nextPhoto}
+            <span className="rounded-full bg-white/25 px-2 text-xs">
+              <bdi>{nextNew.count}</bdi>
+            </span>
+            <ChevronBackIcon className="h-4 w-4" />
           </button>
         )}
       </div>
