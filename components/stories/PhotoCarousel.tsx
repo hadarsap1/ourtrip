@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { VideoFrame } from "@/components/photos/VideoFrame";
 import { SignedImg } from "@/components/photos/SignedImg";
 import { PhotoLightbox } from "@/components/stories/PhotoLightbox";
@@ -12,12 +12,13 @@ import { strings } from "@/lib/strings";
  * read as "one photo per update"). Native scroll-snap, no library: it swipes
  * with the finger, in RTL, and works offline with whatever the browser cached.
  *
- * Never cropped (Hadar 05/11/2026): every photo is shown whole. The frame
- * takes the shape of the photo on screen and eases to the next one's as you
- * swipe (Hadar 01/12/2026: a landscape photo after a portrait first one sat
- * in wide black margins). The shape is held between 4:5 (tall) and 16:9
- * (wide) so a very tall photo does not fill the screen; only a photo beyond
- * those gets margins. A slide not loaded yet keeps the last known shape.
+ * Never cropped (Hadar 05/11/2026): every photo is shown whole. With several
+ * photos the frame is a fixed 4:5 portrait, like swiping in the iPhone's
+ * Photos: a landscape photo gets margins above and below, and nothing under
+ * the photos moves while swiping (Hadar 01/12/2026, after a frame that
+ * reshaped per photo made the text jump and left iOS stuck between slides).
+ * A single photo takes its own shape, held between 4:5 (tall) and 16:9
+ * (wide) so a very tall photo does not fill the screen.
  *
  * A short video (00099) is one of the slides: its poster frame with a play
  * button, the video itself only after a tap.
@@ -41,69 +42,31 @@ function dotWindow(total: number, current: number): number[] {
   return Array.from({ length: count }, (_, k) => start + k);
 }
 
-/** The frame's shape at a slide: its own, or until it loads the nearest
- *  loaded neighbour's, so the frame does not jump to a default meanwhile. */
-function shapeAt(ratios: Record<number, number>, index: number): number {
-  for (let d = 0; d <= index + 1; d++) {
-    const r = ratios[index - d] ?? ratios[index + d];
-    if (r) return r;
-  }
-  return DEFAULT_RATIO;
-}
-
 type Slide = { photoId: string; url: string | null; videoUrl?: string | null };
 
 export function PhotoCarousel({ photos }: { photos: Slide[] }) {
   const shown = photos.filter((p) => Boolean(p.url || p.videoUrl));
   const scroller = useRef<HTMLDivElement | null>(null);
   const [index, setIndex] = useState(0);
-  // the slide the swipe came to rest on: the frame's shape follows this one,
-  // never the slide under the finger, since resizing a scroll-snap container
-  // mid-swipe leaves iOS stuck between two photos (Hadar 01/12/2026)
-  const [settled, setSettled] = useState(0);
-  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // width / height of each slide once its photo (or poster) loads, by index
-  const [ratios, setRatios] = useState<Record<number, number>>({});
-  // the frame's width in px, to ease its height between shapes
-  const [width, setWidth] = useState(0);
+  // width / height of a single photo's frame, from the photo once it loads
+  const [singleRatio, setSingleRatio] = useState(DEFAULT_RATIO);
   // the slide opened big, or null
   const [big, setBig] = useState<number | null>(null);
   const closeBig = useCallback(() => setBig(null), []);
-  useEffect(() => {
-    const el = scroller.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => setWidth(el.clientWidth));
-    ro.observe(el);
-    return () => {
-      ro.disconnect();
-      if (settleTimer.current) clearTimeout(settleTimer.current);
-    };
-  }, []);
   if (shown.length === 0) return null;
 
-  const onSlideLoad = (i: number, img: HTMLImageElement) => {
+  const single = shown.length === 1;
+  const onSingleLoad = (img: HTMLImageElement) => {
     if (!img.naturalWidth || !img.naturalHeight) return;
-    const r = Math.min(WIDEST, Math.max(TALLEST, img.naturalWidth / img.naturalHeight));
-    setRatios((prev) => (prev[i] === r ? prev : { ...prev, [i]: r }));
+    setSingleRatio(Math.min(WIDEST, Math.max(TALLEST, img.naturalWidth / img.naturalHeight)));
   };
-  const ratio = shapeAt(ratios, settled);
+  const ratio = single ? singleRatio : TALLEST;
 
   // RTL scrollLeft runs negative in every engine we ship to; the size is the same
   const onScroll = () => {
     const el = scroller.current;
     if (!el || el.clientWidth === 0) return;
-    const at = Math.min(shown.length - 1, Math.round(Math.abs(el.scrollLeft) / el.clientWidth));
-    setIndex(at);
-    // no scrollend on older iOS: a short quiet spell after the last scroll
-    // event means the swipe (and its momentum) is over
-    if (settleTimer.current) clearTimeout(settleTimer.current);
-    settleTimer.current = setTimeout(() => {
-      const w = el.clientWidth;
-      const target = (el.scrollLeft < 0 ? -1 : 1) * at * w;
-      // put the slide exactly in place if the snap stopped short
-      if (Math.abs(el.scrollLeft - target) > 1) el.scrollTo({ left: target, behavior: "smooth" });
-      setSettled(at);
-    }, 140);
+    setIndex(Math.min(shown.length - 1, Math.round(Math.abs(el.scrollLeft) / el.clientWidth)));
   };
   const dots = dotWindow(shown.length, index);
 
@@ -113,11 +76,7 @@ export function PhotoCarousel({ photos }: { photos: Slide[] }) {
         ref={scroller}
         onScroll={onScroll}
         className="flex snap-x snap-mandatory overflow-x-auto bg-sv-paper [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        style={
-          width > 0
-            ? { height: Math.round(width / ratio), transition: "height 200ms ease-out" }
-            : { aspectRatio: String(ratio) }
-        }
+        style={{ aspectRatio: String(ratio) }}
       >
         {shown.map((p, i) => {
           const alt =
@@ -125,9 +84,11 @@ export function PhotoCarousel({ photos }: { photos: Slide[] }) {
               ? strings.stories.photoOf.replace("{i}", String(i + 1)).replace("{n}", String(shown.length))
               : "";
           // a cached photo can finish before React listens, hence the ref too
-          const slideRef = (img: HTMLImageElement | null) => {
-            if (img?.complete) onSlideLoad(i, img);
-          };
+          const slideRef = single
+            ? (img: HTMLImageElement | null) => {
+                if (img?.complete) onSingleLoad(img);
+              }
+            : undefined;
           if (p.videoUrl) {
             return (
               <VideoFrame
@@ -136,7 +97,7 @@ export function PhotoCarousel({ photos }: { photos: Slide[] }) {
                 src={p.videoUrl}
                 alt={alt}
                 posterRef={slideRef}
-                onPosterLoad={(img) => onSlideLoad(i, img)}
+                onPosterLoad={single ? onSingleLoad : undefined}
                 className="h-full w-full shrink-0 snap-start"
               />
             );
@@ -155,7 +116,7 @@ export function PhotoCarousel({ photos }: { photos: Slide[] }) {
                 alt={alt}
                 loading={i === 0 ? "eager" : "lazy"}
                 imgRef={slideRef}
-                onLoad={(e) => onSlideLoad(i, e.currentTarget)}
+                onLoad={single ? (e) => onSingleLoad(e.currentTarget) : undefined}
                 className="h-full w-full object-contain"
               />
             </button>
