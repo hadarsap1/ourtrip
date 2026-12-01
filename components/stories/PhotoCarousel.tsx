@@ -29,6 +29,16 @@ import { strings } from "@/lib/strings";
 const TALLEST = 4 / 5;
 const WIDEST = 16 / 9;
 const DEFAULT_RATIO = 4 / 3;
+const MAX_DOTS = 7;
+
+/** Indexes of the dots to draw: all of them, or a window of MAX_DOTS kept
+ *  around the current photo. */
+function dotWindow(total: number, current: number): number[] {
+  const count = Math.min(total, MAX_DOTS);
+  const start = Math.max(0, Math.min(current - Math.floor(count / 2), total - count));
+  return Array.from({ length: count }, (_, k) => start + k);
+}
+
 type Slide = { photoId: string; url: string | null; videoUrl?: string | null };
 
 export function PhotoCarousel({ photos }: { photos: Slide[] }) {
@@ -53,10 +63,7 @@ export function PhotoCarousel({ photos }: { photos: Slide[] }) {
     if (!el || el.clientWidth === 0) return;
     setIndex(Math.min(shown.length - 1, Math.round(Math.abs(el.scrollLeft) / el.clientWidth)));
   };
-  const goTo = (i: number) => {
-    const el = scroller.current?.children[i] as HTMLElement | undefined;
-    el?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
-  };
+  const dots = dotWindow(shown.length, index);
 
   return (
     <div className="relative border-b border-hairline">
@@ -115,19 +122,29 @@ export function PhotoCarousel({ photos }: { photos: Slide[] }) {
           >
             {index + 1}/{shown.length}
           </span>
-          <div className="absolute inset-x-0 bottom-2 flex justify-center gap-1.5">
-            {shown.map((p, i) => (
-              <button
-                key={p.photoId}
-                type="button"
-                onClick={() => goTo(i)}
-                aria-label={strings.stories.photoOf.replace("{i}", String(i + 1)).replace("{n}", String(shown.length))}
-                aria-current={i === index}
-                className="grid h-6 w-4 place-items-center"
-              >
-                <span className={`block h-2 w-2 rounded-full ${i === index ? "bg-white" : "bg-white/50"} shadow`} />
-              </button>
-            ))}
+          {/* Decorative position indicator: swipe moves between photos and the
+              counter above carries the accessible position, so these dots are
+              not tap targets (the global 44px tap rule made 21 dots overflow).
+              With many photos only a sliding window of MAX_DOTS is shown,
+              edge dots shrunk to hint there are more. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-2.5 flex justify-center"
+          >
+            <div className="flex items-center gap-1 rounded-full bg-black/35 px-1.5 py-1">
+              {dots.map((i, k) => {
+                const active = i === index;
+                const edge = (k === 0 && i > 0) || (k === dots.length - 1 && i < shown.length - 1);
+                return (
+                  <span
+                    key={shown[i].photoId}
+                    className={`block rounded-full transition-all duration-200 ${
+                      active ? "h-1.5 w-3 bg-white" : edge ? "h-1 w-1 bg-white/60" : "h-1.5 w-1.5 bg-white/60"
+                    }`}
+                  />
+                );
+              })}
+            </div>
           </div>
         </>
       )}
