@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronForwardIcon } from "@/components/icons";
 import { useCallback, useEffect, useState } from "react";
 import { askConfirm } from "@/components/ConfirmSheet";
 import { Sheet } from "@/components/Sheet";
@@ -21,7 +22,17 @@ import type { Member } from "@/lib/types";
 
 /** Parents: make a friend code, see who is connected, add a chat with another
  *  kid, close one chat, cut a friend off. */
-export function FriendsAdmin({ tripId, onChange }: { tripId: string; onChange: () => void }) {
+export function FriendsAdmin({
+  tripId,
+  onChange,
+  onOpen,
+}: {
+  tripId: string;
+  onChange: () => void;
+  /** open one chat to read it (the row "chat with <kid>" looked tappable and
+   *  was not - QA 01/12/2026) */
+  onOpen: (linkId: string) => void;
+}) {
   const f = strings.friends;
   const [kids, setKids] = useState<Member[]>([]);
   const [groups, setGroups] = useState<string[]>([]);
@@ -279,10 +290,17 @@ export function FriendsAdmin({ tripId, onChange }: { tripId: string; onChange: (
                 <ul className="space-y-1 border-t border-hairline pt-2">
                   {chats.map((c) => (
                     <li key={c.id} className="flex min-h-11 items-center justify-between gap-3 text-sm">
-                      <span className="min-w-0 truncate">
-                        <span className="text-ink">{f.chatWith.replace("{kid}", kidName(c.kid_member_id))}</span>
-                        {c.revoked_at && open.length > 0 && <span className="text-ink-soft"> · {f.chatClosed}</span>}
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onOpen(c.id)}
+                        className="flex min-h-11 min-w-0 flex-1 items-center gap-1.5 text-start active:opacity-60"
+                      >
+                        <span className="min-w-0 truncate">
+                          <span className="font-semibold text-sea">{f.chatWith.replace("{kid}", kidName(c.kid_member_id))}</span>
+                          {c.revoked_at && open.length > 0 && <span className="text-ink-soft"> · {f.chatClosed}</span>}
+                        </span>
+                        <ChevronForwardIcon className="h-4 w-4 shrink-0 text-ink-soft" />
+                      </button>
                       {/* the last open chat is closed by cutting the friend off */}
                       {!c.revoked_at && open.length > 1 && (
                         <button
