@@ -202,3 +202,16 @@ export function commentThreads(comments: Comment[]): CommentThread[] {
   }
   return threads;
 }
+
+// ---------- next with something new (Hadar 01/12/2026) ----------
+
+/** The next id after `current` in `ids` (screen order), wrapping round, that
+ *  is not `current`; null when there is none. For "the next one with a new
+ *  comment" without going back to the home screen between them. */
+export function nextAfter(ids: string[], current: string | null): string | null {
+  const rest = ids.filter((id) => id !== current);
+  if (rest.length === 0) return null;
+  const at = current === null ? -1 : ids.indexOf(current);
+  if (at === -1) return rest[0];
+  return ids.slice(at + 1).find((id) => id !== current) ?? rest[0];
+}

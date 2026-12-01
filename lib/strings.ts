@@ -799,6 +799,10 @@ export const strings = {
     feedbackStories: "תגובות חדשות לעדכונים",
     feedbackPhotos: "תגובות חדשות לתמונות",
     feedbackEpisodes: "תגובות חדשות לפודקאסט",
+    // the jump to the next item with a new like or comment, on the screen itself
+    nextStory: "לעדכון הבא עם תגובה חדשה",
+    nextPhoto: "לתמונה הבאה עם תגובה חדשה",
+    nextEpisode: "לפרק הבא עם תגובה חדשה",
     waitingLabel: "ממתין לאישור",
   },
   more: {

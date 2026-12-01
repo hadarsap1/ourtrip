@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { commentThreads, matchesTarget, feedbackCounts, namesSummary, newBaseline, newFeedback, newFeedbackByKind, tallyReactions } from "./feedback";
+import { commentThreads, matchesTarget, feedbackCounts, namesSummary, newBaseline, newFeedback, newFeedbackByKind, nextAfter, tallyReactions } from "./feedback";
 import type { Comment, Reaction } from "./types";
 
 const r = (over: Partial<Reaction>): Reaction => ({
@@ -219,5 +219,19 @@ describe("emoji on comments and wall messages (00103)", () => {
   it("a like on a comment is not new feedback on any update, photo or episode", () => {
     const stamps = [{ post_id: null, episode_id: null, photo_id: null, created_at: "2026-11-23T10:00:00Z" }];
     expect(newFeedbackByKind(stamps, () => "2026-11-01T00:00:00Z")).toMatchObject({ stories: 0, photos: 0, episodes: 0 });
+  });
+});
+describe("nextAfter", () => {
+  it("goes to the next one in screen order and wraps round", () => {
+    expect(nextAfter(["a", "b", "c"], "b")).toBe("c");
+    expect(nextAfter(["a", "b", "c"], "c")).toBe("a");
+  });
+  it("starts at the first when the current one is not in the list", () => {
+    expect(nextAfter(["a", "b"], "x")).toBe("a");
+    expect(nextAfter(["a", "b"], null)).toBe("a");
+  });
+  it("is null when only the current one is left", () => {
+    expect(nextAfter(["a"], "a")).toBeNull();
+    expect(nextAfter([], "a")).toBeNull();
   });
 });

@@ -27,6 +27,7 @@ import { LoadFailed } from "@/components/LoadFailed";
 import { strings } from "@/lib/strings";
 import { useMember } from "@/lib/useMember";
 import { NoMemberNotice } from "@/components/NoMemberNotice";
+import { NextNewFeedbackButton } from "@/components/feedback/NextNewFeedbackButton";
 import type { Comment, Member, Reaction, Trip } from "@/lib/types";
 
 /**
@@ -392,6 +393,16 @@ export function StoriesScreen() {
           </section>
         )}
       </div>
+
+      {/* parents only, like "מחכה לך" that leads here */}
+      {isOwner && !composer && (
+        <NextNewFeedbackButton
+          targets={feed.flatMap((item) => (item.kind === "story" ? [{ postId: item.story.id }] : []))}
+          comments={comments}
+          reactions={reactions}
+          label={strings.attention.nextStory}
+        />
+      )}
 
       {composer && canWrite && (
         <StoryComposer
