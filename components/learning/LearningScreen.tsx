@@ -13,7 +13,8 @@ import { strings } from "@/lib/strings";
 import { useMember } from "@/lib/useMember";
 
 const s = strings.learning;
-const percentText = (p: number | null) => (p === null ? "-" : `${p}%`);
+const REFRESH_MS = 60_000;
+const percentText =(p: number | null) => (p === null ? "-" : `${p}%`);
 
 /** One measure per chart, one hue; a tap names the day. Oldest on the left. */
 function DayChart({
@@ -209,8 +210,20 @@ export function LearningScreen() {
     void loadLearning()
       .then((d) => alive && setData(d))
       .catch(() => alive && setFailed(true));
+    // the games send on their own; a screen left open (or brought back from
+    // the background) picks the new numbers up without a tap
+    const again = () => {
+      if (document.visibilityState !== "visible") return;
+      void loadLearning()
+        .then((d) => alive && setData(d))
+        .catch(() => {});
+    };
+    document.addEventListener("visibilitychange", again);
+    const timer = setInterval(again, REFRESH_MS);
     return () => {
       alive = false;
+      document.removeEventListener("visibilitychange", again);
+      clearInterval(timer);
     };
   }, [owner]);
 
