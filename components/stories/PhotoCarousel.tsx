@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { VideoFrame } from "@/components/photos/VideoFrame";
 import { SignedImg } from "@/components/photos/SignedImg";
 import { PhotoLightbox } from "@/components/stories/PhotoLightbox";
@@ -13,9 +13,11 @@ import { strings } from "@/lib/strings";
  * with the finger, in RTL, and works offline with whatever the browser cached.
  *
  * Never cropped (Hadar 05/11/2026): every photo is shown whole. The frame
- * takes the first photo's shape, held between 4:5 (tall) and 16:9 (wide) so a
- * very tall photo does not fill the screen; a photo of another shape gets
- * plain margins instead of losing its edges.
+ * takes the shape of the photo on screen and eases to the next one's as you
+ * swipe (Hadar 01/12/2026: a landscape photo after a portrait first one sat
+ * in wide black margins). The shape is held between 4:5 (tall) and 16:9
+ * (wide) so a very tall photo does not fill the screen; only a photo beyond
+ * those gets margins. A slide not loaded yet keeps the last known shape.
  *
  * A short video (00099) is one of the slides: its poster frame with a play
  * button, the video itself only after a tap.
@@ -39,23 +41,44 @@ function dotWindow(total: number, current: number): number[] {
   return Array.from({ length: count }, (_, k) => start + k);
 }
 
+/** The frame's shape at a slide: its own, or until it loads the nearest
+ *  loaded neighbour's, so the frame does not jump to a default meanwhile. */
+function shapeAt(ratios: Record<number, number>, index: number): number {
+  for (let d = 0; d <= index + 1; d++) {
+    const r = ratios[index - d] ?? ratios[index + d];
+    if (r) return r;
+  }
+  return DEFAULT_RATIO;
+}
+
 type Slide = { photoId: string; url: string | null; videoUrl?: string | null };
 
 export function PhotoCarousel({ photos }: { photos: Slide[] }) {
   const shown = photos.filter((p) => Boolean(p.url || p.videoUrl));
   const scroller = useRef<HTMLDivElement | null>(null);
   const [index, setIndex] = useState(0);
-  // width / height of the frame, from the first photo once it loads
-  const [ratio, setRatio] = useState(DEFAULT_RATIO);
+  // width / height of each slide once its photo (or poster) loads, by index
+  const [ratios, setRatios] = useState<Record<number, number>>({});
+  // the frame's width in px, to ease its height between shapes
+  const [width, setWidth] = useState(0);
   // the slide opened big, or null
   const [big, setBig] = useState<number | null>(null);
   const closeBig = useCallback(() => setBig(null), []);
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setWidth(el.clientWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   if (shown.length === 0) return null;
 
-  const onFirstLoad = (img: HTMLImageElement) => {
+  const onSlideLoad = (i: number, img: HTMLImageElement) => {
     if (!img.naturalWidth || !img.naturalHeight) return;
-    setRatio(Math.min(WIDEST, Math.max(TALLEST, img.naturalWidth / img.naturalHeight)));
+    const r = Math.min(WIDEST, Math.max(TALLEST, img.naturalWidth / img.naturalHeight));
+    setRatios((prev) => (prev[i] === r ? prev : { ...prev, [i]: r }));
   };
+  const ratio = shapeAt(ratios, index);
 
   // RTL scrollLeft runs negative in every engine we ship to; the size is the same
   const onScroll = () => {
@@ -71,7 +94,11 @@ export function PhotoCarousel({ photos }: { photos: Slide[] }) {
         ref={scroller}
         onScroll={onScroll}
         className="flex snap-x snap-mandatory overflow-x-auto bg-sv-paper [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        style={{ aspectRatio: String(ratio) }}
+        style={
+          width > 0
+            ? { height: Math.round(width / ratio), transition: "height 250ms ease-out" }
+            : { aspectRatio: String(ratio) }
+        }
       >
         {shown.map((p, i) => {
           const alt =
@@ -79,7 +106,9 @@ export function PhotoCarousel({ photos }: { photos: Slide[] }) {
               ? strings.stories.photoOf.replace("{i}", String(i + 1)).replace("{n}", String(shown.length))
               : "";
           // a cached photo can finish before React listens, hence the ref too
-          const firstRef = i === 0 ? (img: HTMLImageElement | null) => { if (img?.complete) onFirstLoad(img); } : undefined;
+          const slideRef = (img: HTMLImageElement | null) => {
+            if (img?.complete) onSlideLoad(i, img);
+          };
           if (p.videoUrl) {
             return (
               <VideoFrame
@@ -87,8 +116,8 @@ export function PhotoCarousel({ photos }: { photos: Slide[] }) {
                 poster={p.url}
                 src={p.videoUrl}
                 alt={alt}
-                posterRef={firstRef}
-                onPosterLoad={i === 0 ? onFirstLoad : undefined}
+                posterRef={slideRef}
+                onPosterLoad={(img) => onSlideLoad(i, img)}
                 className="h-full w-full shrink-0 snap-start"
               />
             );
@@ -106,8 +135,8 @@ export function PhotoCarousel({ photos }: { photos: Slide[] }) {
                 src={p.url ?? ""}
                 alt={alt}
                 loading={i === 0 ? "eager" : "lazy"}
-                imgRef={firstRef}
-                onLoad={i === 0 ? (e) => onFirstLoad(e.currentTarget) : undefined}
+                imgRef={slideRef}
+                onLoad={(e) => onSlideLoad(i, e.currentTarget)}
                 className="h-full w-full object-contain"
               />
             </button>
