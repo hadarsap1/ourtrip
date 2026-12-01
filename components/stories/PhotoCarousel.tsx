@@ -57,6 +57,11 @@ export function PhotoCarousel({ photos }: { photos: Slide[] }) {
   const shown = photos.filter((p) => Boolean(p.url || p.videoUrl));
   const scroller = useRef<HTMLDivElement | null>(null);
   const [index, setIndex] = useState(0);
+  // the slide the swipe came to rest on: the frame's shape follows this one,
+  // never the slide under the finger, since resizing a scroll-snap container
+  // mid-swipe leaves iOS stuck between two photos (Hadar 01/12/2026)
+  const [settled, setSettled] = useState(0);
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // width / height of each slide once its photo (or poster) loads, by index
   const [ratios, setRatios] = useState<Record<number, number>>({});
   // the frame's width in px, to ease its height between shapes
@@ -69,7 +74,10 @@ export function PhotoCarousel({ photos }: { photos: Slide[] }) {
     if (!el) return;
     const ro = new ResizeObserver(() => setWidth(el.clientWidth));
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      ro.disconnect();
+      if (settleTimer.current) clearTimeout(settleTimer.current);
+    };
   }, []);
   if (shown.length === 0) return null;
 
@@ -78,13 +86,24 @@ export function PhotoCarousel({ photos }: { photos: Slide[] }) {
     const r = Math.min(WIDEST, Math.max(TALLEST, img.naturalWidth / img.naturalHeight));
     setRatios((prev) => (prev[i] === r ? prev : { ...prev, [i]: r }));
   };
-  const ratio = shapeAt(ratios, index);
+  const ratio = shapeAt(ratios, settled);
 
   // RTL scrollLeft runs negative in every engine we ship to; the size is the same
   const onScroll = () => {
     const el = scroller.current;
     if (!el || el.clientWidth === 0) return;
-    setIndex(Math.min(shown.length - 1, Math.round(Math.abs(el.scrollLeft) / el.clientWidth)));
+    const at = Math.min(shown.length - 1, Math.round(Math.abs(el.scrollLeft) / el.clientWidth));
+    setIndex(at);
+    // no scrollend on older iOS: a short quiet spell after the last scroll
+    // event means the swipe (and its momentum) is over
+    if (settleTimer.current) clearTimeout(settleTimer.current);
+    settleTimer.current = setTimeout(() => {
+      const w = el.clientWidth;
+      const target = (el.scrollLeft < 0 ? -1 : 1) * at * w;
+      // put the slide exactly in place if the snap stopped short
+      if (Math.abs(el.scrollLeft - target) > 1) el.scrollTo({ left: target, behavior: "smooth" });
+      setSettled(at);
+    }, 140);
   };
   const dots = dotWindow(shown.length, index);
 
@@ -96,7 +115,7 @@ export function PhotoCarousel({ photos }: { photos: Slide[] }) {
         className="flex snap-x snap-mandatory overflow-x-auto bg-sv-paper [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         style={
           width > 0
-            ? { height: Math.round(width / ratio), transition: "height 250ms ease-out" }
+            ? { height: Math.round(width / ratio), transition: "height 200ms ease-out" }
             : { aspectRatio: String(ratio) }
         }
       >
