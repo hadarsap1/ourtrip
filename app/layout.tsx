@@ -12,6 +12,7 @@ import { SosStrip } from "@/components/SosStrip";
 import { SimDateBanner } from "@/components/SimDateBanner";
 import { PreviewBanner } from "@/components/PreviewBanner";
 import { OfflineSync } from "@/components/OfflineSync";
+import { GuestVisitPing } from "@/components/guests/GuestVisitPing";
 import { RegisterSW } from "@/components/RegisterSW";
 import { ThemeSync } from "@/components/ThemeSync";
 import { ViewportPin } from "@/components/ViewportPin";
@@ -103,6 +104,7 @@ export default function RootLayout({
         <SideRail />
         <ConfirmHost />
         <OfflineSync />
+        <GuestVisitPing />
         <RegisterSW />
         <ThemeSync />
         <ViewportPin />

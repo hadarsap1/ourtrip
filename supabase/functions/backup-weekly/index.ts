@@ -108,6 +108,8 @@ const TABLES = [
   "reactions",
   "feedback_seen",
   "content_views",
+  // guests opening the app (00118); kept 90 days
+  "guest_visits",
   "daily_steps",
   "step_tokens",
   "ai_usage",

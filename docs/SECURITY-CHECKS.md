@@ -3676,3 +3676,21 @@ game in the URL fragment and stays in that browser's storage; it reads nothing.
 ## 30/11/2026 - "where we've been" names a stand-in day by its update
 - `listStoryPlaces` reads `posts.entry_date, place_label` under the existing policies, no new policy. Checked on prod (pg_policies): a guest gets only `posts_guest_select` rows (approved, visibility guests/public, publish_after passed, audience matches), so a family-only or pending update never names a stop for a guest. A kid gets `posts_kid_select`.
 - The query is filtered by `trip_id`, so `posts_public_select` (public posts of any trip) adds nothing from another trip.
+
+## 02/12/2026 - guests' activity screen (decision 86, migration 00118)
+
+`guest_visits`: RLS on, one SELECT policy for parents of the trip (`trip_id = (select member_trip_as('owner'))`, once-per-query form of 00086), no write policy and no write grant to anyone. The only way in is `record_guest_visit()` (SECURITY DEFINER): the caller's own member row, role guest, not a preview, active on the guest list; anyone else records nothing. `guest_activity(trip, member)` is SECURITY INVOKER (every read runs under the caller's own policies) and returns null unless the caller is a parent of the trip. `prune_guest_visits()` has no execute grant; only the nightly cron job runs it. Execute on all three is revoked from anon.
+
+| Check | Result |
+|---|---|
+| Guest records their own visit; two opens in a row are one visit; an open after 30 minutes is a new one | ✅ probe 118 |
+| Guest cannot read visits (not even their own) nor insert one directly; the dashboard returns null to a guest | ✅ probe 118 |
+| Kid, parent, revoked guest, outsider record no visit; kid, revoked guest, outsider get null from the dashboard | ✅ probe 118 |
+| A preview (test) guest records nothing | ✅ probe 118 |
+| Anon cannot call either function | ✅ probe 118 |
+| Parent reads the visits and the dashboard (active guests only, counts, feed, one guest's feed filtered) | ✅ probe 118 |
+| Parent cannot delete visits nor call the prune | ✅ probe 118 |
+| Prune deletes visits older than 90 days and keeps newer ones; the nightly job is scheduled | ✅ probe 118 |
+| Rule 2: the dashboard reads no documents, budget or bookings; titles shown are of items the guest already saw or reacted to | ✅ by construction (only posts/episodes/photos titles joined to the guest's own rows) |
+| Full RLS suite (0 FAIL, incl. the 00086 once-per-query guard), tsc, lint, vitest (902), build | ✅ local |
+| 00118 applied to production | ❌ not yet - until it is, the screen shows the load-failed message and guests' apps record nothing (the call fails quietly) |
