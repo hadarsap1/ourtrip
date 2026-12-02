@@ -25,7 +25,8 @@ import { normalizeLabels, parseGuestList } from "@/lib/guestBulk";
 import { shareToWhatsApp } from "@/lib/share";
 import { withTimeout } from "@/lib/offline/network";
 import { formatDate } from "@/lib/format";
-import { ChevronForwardIcon, ClipboardIcon, MailIcon, ShareIcon, UsersIcon } from "@/components/icons";
+import { ChevronForwardIcon, ClipboardIcon, EyeIcon, MailIcon, ShareIcon, UsersIcon } from "@/components/icons";
+import Link from "next/link";
 import { askConfirm } from "@/components/ConfirmSheet";
 import { KidTag } from "@/components/KidTag";
 import { KidNamesField } from "@/components/guests/KidNamesField";
@@ -237,6 +238,18 @@ export function GuestsAdminScreen() {
   return (
     <div className="mx-auto max-w-lg space-y-4 px-4 pt-4 pb-8">
       <h1 className="ot-title">{strings.guests.title}</h1>
+
+      <Link
+        href="/guests/activity"
+        className="flex items-center gap-3 rounded-2xl bg-surface px-4 py-3 shadow-soft ot-press"
+      >
+        <EyeIcon className="h-5 w-5 shrink-0 text-sea" />
+        <span className="min-w-0 flex-1">
+          <span className="block font-bold text-ink">{strings.guests.activityLink}</span>
+          <span className="block text-sm text-ink-soft">{strings.guests.activityLinkHint}</span>
+        </span>
+        <ChevronForwardIcon className="h-4 w-4 shrink-0 text-ink-faint" />
+      </Link>
 
       {link && (
         <section className="space-y-3 rounded-2xl bg-surface p-4 shadow-sm shadow-soft">
