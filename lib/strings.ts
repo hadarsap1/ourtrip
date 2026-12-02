@@ -10,7 +10,7 @@ export const strings = {
   // entries and a screen reader announced nothing on arrival. The root layout
   // appends " · OurTrip" through a title template.
   pageTitles: {
-    learning: "התקדמות בחשבון",
+    learning: "התקדמות בלמידה",
     jar: "הישר לצנצנת",
     settings: "הגדרות",
     stats: "הטיול במספרים",
@@ -2260,10 +2260,10 @@ export const strings = {
     gameCta: "משחקים",
   },
 
-  // the kids' math practice, for the parents (00113)
+  // the kids' practice (math, and reading in Omer's game), for the parents (00113)
   learning: {
-    title: "התקדמות בחשבון",
-    menu: "חשבון - התקדמות",
+    title: "התקדמות בלמידה",
+    menu: "התקדמות בלמידה",
     refresh: "רענון",
     pickKid: "בחירת ילד",
     saved: "אין חיבור - מוצגים הנתונים האחרונים שנשמרו במכשיר",
