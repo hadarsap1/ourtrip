@@ -2256,7 +2256,7 @@ export const strings = {
     // no day plan by the hour for the kids, only what was booked (Hadar 15/11/2026)
     bookedToday: "הזמנו להיום",
     moreTitle: "עוד דברים",
-    gameTile: "משחק החשבון שלי",
+    gameTile: "המסע שלי",
     gameCta: "משחקים",
   },
 
