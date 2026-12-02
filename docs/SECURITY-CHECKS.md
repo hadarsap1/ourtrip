@@ -3693,4 +3693,4 @@ game in the URL fragment and stays in that browser's storage; it reads nothing.
 | Prune deletes visits older than 90 days and keeps newer ones; the nightly job is scheduled | ✅ probe 118 |
 | Rule 2: the dashboard reads no documents, budget or bookings; titles shown are of items the guest already saw or reacted to | ✅ by construction (only posts/episodes/photos titles joined to the guest's own rows) |
 | Full RLS suite (0 FAIL, incl. the 00086 once-per-query guard), tsc, lint, vitest (902), build | ✅ local |
-| 00118 applied to production | ❌ not yet - until it is, the screen shows the load-failed message and guests' apps record nothing (the call fails quietly) |
+| 00118 applied to production | ✅ 02/12/2026 (MCP `apply_migration`, live was at 00117). Checked live: RLS on, one policy (owner SELECT), grant authenticated SELECT only, anon cannot execute either function, authenticated cannot execute the prune, cron `23 2 * * *`; `guest_activity` as a parent (rolled-back transaction) returned the roster and the feed |
