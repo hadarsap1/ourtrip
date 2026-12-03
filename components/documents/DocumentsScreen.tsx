@@ -67,6 +67,7 @@ import { queryKeys, readQuery, writeQuery } from "@/lib/offline/queryCache";
 import { storedAuthUserId } from "@/lib/supabase";
 import { DocPinSheet } from "./DocPinSheet";
 import { DocumentFormSheet } from "./DocumentFormSheet";
+import { shareFile } from "@/lib/shareFile";
 
 // A document's kind, drawn. A row of identical file icons told you nothing;
 // the shape is the fastest thing on the row to read.
@@ -1198,24 +1199,3 @@ function canShowPdfInline(): boolean {
   return nav.pdfViewerEnabled !== false;
 }
 
-// The phone's own share sheet, or a plain save where files can't be shared.
-// The viewer's button calls this on a fresh tap, so the sheet is allowed even
-// where the async open lost the original gesture. On iPhone it is the way to a
-// full-screen preview, "Save to Files" or Books, which an inline PDF frame
-// (first page only, no zoom in the home-screen app) does not give.
-async function shareFile(file: File): Promise<void> {
-  try {
-    if (navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file], title: file.name });
-      return;
-    }
-  } catch (e) {
-    if (e instanceof DOMException && e.name === "AbortError") return; // user closed the sheet
-  }
-  const url = URL.createObjectURL(file);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = file.name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}

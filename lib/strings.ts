@@ -2286,6 +2286,21 @@ export const strings = {
     weakNone: "אין כרגע",
     stations: "תחנות",
     passed: "{n} מתוך {total}",
+    // the class workbook solved in the game, shared with the teacher as a PDF
+    // (Hadar 03/12/2026: the WhatsApp is on the parents' phones)
+    workbook: "חוברת",
+    workbookFirst: "{n} מתוך {total} נכונות בניסיון הראשון",
+    workbookDone: "הסתיימה ב-{date}",
+    workbookOpen: "עוד לא הסתיימה - אפשר לשתף את מה שנפתר עד עכשיו",
+    workbookShare: "שיתוף PDF למורה",
+    workbookShared: "נשלח",
+    workbookSaved: "הקובץ ירד למכשיר",
+    workbookFailed: "לא הצלחנו להכין את הקובץ",
+    workbookPreview: "תצוגה מקדימה של העמוד הראשון",
+    pdfTitle: "{book} - {name}",
+    pdfSummary: "{date} · {n} מתוך {total} נכונות בניסיון הראשון",
+    pdfLegend: "ירוק: התשובה הנכונה · אדום מחוק: תשובה שגויה שניתנה קודם",
+    pdfFile: "{book} - {name}.pdf",
   },
 
   // the quick paths into the journal (00078: one feed with the stories)
