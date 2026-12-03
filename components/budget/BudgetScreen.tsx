@@ -861,21 +861,25 @@ export function BudgetScreen() {
       {/* The action the screen exists for, pinned within thumb reach: as the
           last block it sat below every expense of the trip, off screen after
           the first week (UX pass 06/11/2026). */}
-      <div className="ot-dock ot-glass sticky bottom-0 z-10 -mx-[18px] mt-auto grid grid-cols-2 gap-2.5 border-x-0 border-b-0 px-[18px] pt-2.5 pb-2.5">
+      {/* HIG review 03/12/2026: a solid bar, not glass, so it never stacks
+          glass on the floating tab bar, and one prominent button. The quick
+          add is a plain text button that says why when it can't run yet. */}
+      <div className="ot-dock sticky bottom-0 z-10 -mx-[18px] mt-auto flex items-center gap-2.5 border-t border-line bg-paper px-[18px] pt-2.5 pb-2.5">
         <button
           type="button"
           onClick={() => setExpenseForm({ expense: null })}
-          className="ot-press rounded-[14px] bg-sea py-3 text-[0.9375rem] font-semibold text-on-sea"
+          className="ot-press flex-1 rounded-[14px] bg-sea py-3 text-[0.9375rem] font-semibold text-on-sea"
         >
           {strings.budget.addExpense}
         </button>
         <button
           type="button"
-          onClick={() => setQuickLines(true)}
-          disabled={pickable.length === 0}
-          className="ot-press rounded-[14px] bg-green-soft py-3 text-[0.9375rem] font-semibold text-green disabled:opacity-50"
+          onClick={() =>
+            pickable.length === 0 ? showToast(strings.budget.quickLinesNeedsCategory) : setQuickLines(true)
+          }
+          className="ot-press shrink-0 rounded-[14px] px-3 py-3 text-[0.9375rem] font-semibold text-sea"
         >
-          {strings.budget.quickLines}
+          {strings.budget.quickLinesShort}
         </button>
       </div>
 

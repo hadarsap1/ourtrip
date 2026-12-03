@@ -78,7 +78,7 @@ export function KidRouteScreen() {
       ) : stops === null ? (
         <p className="text-center text-ink-soft">{strings.common.loading}</p>
       ) : stops.length === 0 ? (
-        <p className="rounded-card border border-dashed border-line bg-surface p-8 text-center text-lg text-ink-soft">
+        <p className="rounded-card bg-surface p-8 text-center text-lg text-ink-soft shadow-card">
           {strings.kidRoute.empty}
         </p>
       ) : (

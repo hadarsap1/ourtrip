@@ -238,9 +238,21 @@ export function EmergencyScreen() {
       )}
 
       {allCountries.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-line bg-surface p-8 text-center text-sm text-ink-soft">
-          {strings.emergency.noCountries}
-        </p>
+        // The text says "or create a new page", so the button is here too: the
+        // chip that opens the editor lives in the row below, which an empty
+        // trip never renders (HIG review 03/12/2026).
+        <div className="space-y-4 rounded-card bg-surface p-8 text-center shadow-card">
+          <p className="text-sm text-ink-soft">{strings.emergency.noCountries}</p>
+          {isOwner && trip && (
+            <button
+              type="button"
+              onClick={() => setEditing({ countryCode: null })}
+              className="ot-press rounded-[14px] bg-sea px-5 py-3 text-[0.9375rem] font-semibold text-on-sea"
+            >
+              {strings.emergency.addCountry}
+            </button>
+          )}
+        </div>
       ) : (
         <div ref={chipsRef} className="flex gap-1.5 overflow-x-auto pb-1">
           {allCountries.map((code) => (
@@ -273,7 +285,7 @@ export function EmergencyScreen() {
       {selected && (
         <>
           {!page || Object.keys(content).length === 0 ? (
-            <div className="space-y-3 rounded-2xl border border-dashed border-alert/30 bg-surface p-6 text-center">
+            <div className="space-y-3 rounded-card bg-surface p-6 text-center shadow-card">
               <p className="text-sm text-ink-soft">{strings.emergency.emptyPage}</p>
               {isOwner && trip && (
                 <>

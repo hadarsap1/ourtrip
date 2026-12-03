@@ -666,7 +666,9 @@ export const strings = {
     emptyExpenses: "עוד אין הוצאות",
     emptyCategories: "עוד אין קטגוריות תקציב",
     // free-line quick add
-    quickLines: "הוספה מהירה (כמה שורות)",
+    // the dock's short label, beside the one prominent button (HIG review 03/12/2026)
+    quickLinesShort: "כמה שורות",
+    quickLinesNeedsCategory: "קודם מוסיפים קטגוריה לתקציב, ואז אפשר להוסיף כמה שורות",
     // the quick adds' payment choice (Hadar 24/11/2026)
     paymentWithdrawalShort: "משיכת מזומן",
     quickLinesPaymentHintCash: "כל השורות יירשמו כשולמו במזומן, וכל אחת יורדת מהמזומן במטבע שלה",
@@ -826,6 +828,8 @@ export const strings = {
     menuOptions: "בנק אפשרויות",
     menuVisas: "ויזות ואישורי כניסה",
     menuPodcast: "הפודקאסט",
+    // the last few opened from here, on this device (HIG review 03/12/2026)
+    groupRecent: "לאחרונה",
     groupOnTheRoad: "בדרך",
     groupMemories: "זיכרונות",
     groupFamily: "תכנון וניהול",

@@ -169,7 +169,7 @@ export function MailImportSheet({
   return (
     <Sheet open onClose={onClose} title={s.title}>
       {!configured ? (
-        <p className="rounded-2xl border border-dashed border-line bg-surface p-6 text-center text-sm text-ink-soft">
+        <p className="rounded-card bg-paper p-6 text-center text-sm text-ink-soft">
           {s.notConfigured}
         </p>
       ) : (
@@ -256,7 +256,7 @@ export function MailImportSheet({
           {phase.step === "results" && (
             <>
               {phase.reviewed.length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-line bg-surface p-6 text-center text-sm text-ink-soft">
+                <p className="rounded-card bg-paper p-6 text-center text-sm text-ink-soft">
                   {s.noBookings.replace("{n}", String(phase.scanned))}
                 </p>
               ) : (

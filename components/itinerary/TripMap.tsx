@@ -302,7 +302,7 @@ export function TripMap({
   return (
     <div className="space-y-2.5 pb-8">
       {unavailable ? (
-        <div className="rounded-2xl border border-dashed border-line bg-surface p-6 text-center">
+        <div className="rounded-card bg-surface p-6 text-center shadow-card">
           <p className="text-sm font-semibold text-ink-soft">{s.mapUnavailable}</p>
           <p className="mt-1 text-xs text-ink-faint">{s.mapUnavailableHint}</p>
         </div>

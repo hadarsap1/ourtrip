@@ -100,7 +100,7 @@ export function KidsAdminScreen() {
       <h1 className="ot-title">{strings.kids.title}</h1>
 
       {kids.length === 0 && (
-        <p className="rounded-2xl border border-dashed border-line bg-surface p-6 text-center text-sm text-ink-soft">
+        <p className="rounded-card bg-surface p-6 text-center text-sm text-ink-soft shadow-card">
           {strings.kids.noKids}
         </p>
       )}

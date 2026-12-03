@@ -224,7 +224,7 @@ export function GooglePhotosSection({
       ) : loadFailed ? (
         <LoadFailed onRetry={retryLoad} />
       ) : groups.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-line bg-surface p-6 text-center text-sm text-ink-soft">
+        <p className="rounded-card bg-surface p-6 text-center text-sm text-ink-soft shadow-card">
           {strings.googlePhotos.empty}
         </p>
       ) : (

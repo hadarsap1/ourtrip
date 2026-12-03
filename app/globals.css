@@ -347,6 +347,14 @@ h1 {
   letter-spacing: 0;
   color: var(--text);
 }
+/* HIG review 03/12/2026 (branding.md): the family's typeface on the large
+   titles on every device, so iPhone and the Android tablet share one face.
+   Controls and body stay on the system font. Rubik is already loaded for
+   the whole app (app/layout.tsx), so this costs no extra download. */
+.ot-h1,
+.ot-title {
+  font-family: var(--font-rubik), system-ui, sans-serif;
+}
 .ot-h1 {
   font-size: 2.125rem;
   line-height: 1.15;
@@ -484,6 +492,42 @@ body[data-chat] main {
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .ot-glass {
     background: color-mix(in srgb, var(--surface) 96%, transparent);
+  }
+}
+/* HIG review 03/12/2026 (accessibility.md, materials.md): the system's
+   Reduce Transparency and Increase Contrast settings get an answer. Glass
+   turns into a solid bar (no blur, which is also cheaper to draw), and
+   Increase Contrast darkens the muted text, the hairlines and the borders.
+   CSS only: nothing runs unless the setting is on. */
+@media (prefers-reduced-transparency: reduce) {
+  .ot-glass {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .ot-glass {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: var(--text-muted);
+  }
+  :root {
+    --text-muted: #3A3A3C;
+    --text-faint: #48484A;
+    --nav-idle: #3A3A3C;
+    --border: #8E8E93;
+    --glass-line: rgba(0, 0, 0, 0.45);
+    --hairline: rgba(60, 60, 67, 0.6);
+  }
+  :root[data-theme="dark"] {
+    --text-muted: #D1D1D6;
+    --text-faint: #C7C7CC;
+    --nav-idle: #D1D1D6;
+    --border: #8E8E93;
+    --glass-line: rgba(255, 255, 255, 0.45);
+    --hairline: rgba(235, 235, 245, 0.5);
   }
 }
 

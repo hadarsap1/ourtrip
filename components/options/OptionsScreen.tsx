@@ -506,7 +506,7 @@ export function OptionsScreen() {
       )}
 
       {visible.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-line bg-surface p-6 text-center">
+        <div className="rounded-card bg-surface p-6 text-center shadow-card">
           <p className="text-sm font-medium text-ink">
             {activeCuts > 0 ? s.noneForCut : s.empty}
           </p>

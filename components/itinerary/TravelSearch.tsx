@@ -505,7 +505,7 @@ export function TravelSearch({
 
       {/* results */}
       {searched && !loading && results.length === 0 && (
-        <p className="rounded-2xl border border-dashed border-line bg-surface p-8 text-center text-sm text-ink-soft">
+        <p className="rounded-card bg-surface p-8 text-center text-sm text-ink-soft shadow-card">
           {strings.travelSearch.empty}
         </p>
       )}

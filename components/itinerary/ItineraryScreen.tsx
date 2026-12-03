@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/Card";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SegmentedControl } from "@/components/SegmentedControl";
@@ -710,10 +711,32 @@ export function ItineraryScreen() {
               />
             ) : (
               <>
+                {/* HIG review 03/12/2026: the empty state carries the first
+                    add itself, and once there are days the + in the header is
+                    the one "add day" (no second, identical button below). */}
                 {days.length === 0 && (
-                  <p className="rounded-card border border-dashed border-line bg-surface p-8 text-center text-sm text-ink-soft">
-                    {strings.itinerary.emptyDays}
-                  </p>
+                  <EmptyState
+                    title={strings.itinerary.emptyDays}
+                    action={
+                      <div className="flex flex-col gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => setDayForm({ day: null })}
+                          className="ot-press min-w-[200px] rounded-[14px] bg-sea px-5 py-3 text-[0.9375rem] font-semibold text-on-sea"
+                        >
+                          {strings.itinerary.addDay}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setImporting(true)}
+                          className="ot-press flex items-center justify-center gap-2 rounded-[14px] px-5 py-2 text-sm font-semibold text-sea"
+                        >
+                          <FileIcon className="h-[17px] w-[17px]" />
+                          {strings.itinerary.importFromFile}
+                        </button>
+                      </div>
+                    }
+                  />
                 )}
 
                 <div className="space-y-3">
@@ -776,23 +799,16 @@ export function ItineraryScreen() {
                     </button>
                   )}
 
-                  <div className="grid gap-2.5 sm:grid-cols-2">
-                    <button
-                      type="button"
-                      onClick={() => setDayForm({ day: null })}
-                      className="ot-press rounded-[14px] bg-sea py-3 text-[0.9375rem] font-semibold text-on-sea"
-                    >
-                      {strings.itinerary.addDay}
-                    </button>
+                  {days.length > 0 && (
                     <button
                       type="button"
                       onClick={() => setImporting(true)}
-                      className="flex items-center justify-center gap-2 rounded-2xl bg-surface py-3 text-sm font-bold text-ink-soft shadow-soft ot-press"
+                      className="flex w-full items-center justify-center gap-2 rounded-2xl bg-surface py-3 text-sm font-bold text-ink-soft shadow-soft ot-press"
                     >
                       <FileIcon className="h-[17px] w-[17px]" />
                       {strings.itinerary.importFromFile}
                     </button>
-                  </div>
+                  )}
                 </div>
               </>
             )}
