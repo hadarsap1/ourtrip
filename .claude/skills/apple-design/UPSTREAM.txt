@@ -1,0 +1,1 @@
+Source: https://github.com/dickwu/apple-design-skill @ ab027f02f51572fcf494cbc182dd26b888a1d2bd (2026-11-27). MIT. Update: re-copy from upstream.
