@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pdfFromJpegs, readWorkbook } from "./workbook";
+import { pdfFromJpegs, readWorkbook, readWorkbooks } from "./workbook";
 
 const good = {
   id: "hanukkah",
@@ -14,7 +14,8 @@ const good = {
 describe("readWorkbook", () => {
   it("keeps a well formed workbook and drops icons that are not drawings", () => {
     const b = readWorkbook(good)!;
-    expect(b.pages[0].a[1]).toEqual({ ans: 3, t: [4, 3] });
+    expect(b.pages[0].a[1]).toEqual([{ ans: 3, t: [4, 3] }]);
+    expect(b.pages[0].l[1]).toEqual(["cake", "+", "candleP", "=", "?"]);
     expect(Object.keys(b.icons)).toEqual(["cake", "candleP"]);
   });
   it("refuses lines that are not exercises", () => {
@@ -25,6 +26,32 @@ describe("readWorkbook", () => {
     expect(readWorkbook(undefined)).toBeNull();
     expect(readWorkbook({ t: 5 })).toBeNull();
     expect(readWorkbook({ ...good, done: "yesterday" })!.done).toBe("");
+  });
+});
+
+describe("readWorkbooks", () => {
+  const math = {
+    ...good,
+    id: "hanukkah-math",
+    pages: [
+      { n: 4, l: ["8*suf ? ?s ? 6*suf"], a: [[{ ans: 8, t: [8] }, { ans: 1, t: [2, 1] }, { ans: 6, t: [6] }]] },
+      { n: 11, l: ["jug ?i ?i candleP"], a: [[{ ans: 3, t: [3] }, { ans: 2, t: [] }]], o: ["jug", "candleP", "dreidel", "menC"] },
+    ],
+  };
+  it("reads every workbook, with several answer places in a row", () => {
+    const [a, b] = readWorkbooks({ books: [good, math] });
+    expect(a.id).toBe("hanukkah");
+    expect(b.pages[0].a[0]).toHaveLength(3);
+    expect(b.pages[1].o).toEqual(["jug", "candleP", "dreidel", "menC"]);
+  });
+  it("falls back to the single workbook the game sent before", () => {
+    expect(readWorkbooks({ book: good })).toHaveLength(1);
+    expect(readWorkbooks(null)).toEqual([]);
+  });
+  it("refuses a row whose answers do not match its places", () => {
+    const bad = { ...math, pages: [{ n: 4, l: ["8*suf ? ?s"], a: [[{ ans: 8, t: [] }]] }] };
+    expect(readWorkbooks({ books: [bad] })).toEqual([]);
+    expect(readWorkbook({ ...math, pages: [{ n: 4, l: ["<img> ?"], a: [[{ ans: 1, t: [] }]] }] })).toBeNull();
   });
 });
 

@@ -5,8 +5,10 @@
 // shape is checked, text is only drawn on a canvas, and the symbol drawings
 // load as <img> data URLs, where an SVG cannot run scripts.
 
-export type BookAnswer = { ans: number; t: number[] } | null;
-export type BookPage = { n: number; l: string[]; a: BookAnswer[] };
+export type BookAnswer = { ans: number; t: number[] };
+/** A row as on paper: tokens (a number, a symbol, "3*sym" a group, + - =, and the answer places
+ *  "?" a number, "?s" which side is bigger, "?i" a symbol of `o`), with what he answered at each place. */
+export type BookPage = { n: number; l: string[][]; a: BookAnswer[][]; o: string[] };
 export type Workbook = {
   id: string;
   t: string;
@@ -18,10 +20,30 @@ export type Workbook = {
 };
 
 const isNum = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x);
-const LINE = /^[a-zA-Z0-9+\-]+=(\d+|\?)$/;
+const TOKEN = /^(\d{1,3}|[a-zA-Z]{1,20}|\d{1,2}\*[a-zA-Z]{1,20}|[+\-=]|\?|\?s|\?i)$/;
 const SYMBOL = /^[a-zA-Z]{1,20}$/;
+const OLD_LINE = /^[a-zA-Z0-9+\-]+=(\d+|\?)$/;
 
-/** The workbook in a snapshot, or null when it is missing or malformed. */
+/** A row in either form the game has sent: "a b = ?" now, "a+b=?" before. */
+function rowTokens(line: string): string[] | null {
+  if (line.length > 200) return null;
+  if (!line.includes(" ")) {
+    if (!OLD_LINE.test(line)) return null;
+    const [left, right] = line.split("=");
+    return [...(left.match(/[a-zA-Z]+|\d+|[+\-]/g) ?? []), "=", right];
+  }
+  const toks = line.split(" ");
+  return toks.length <= 16 && toks.every((t) => TOKEN.test(t)) ? toks : null;
+}
+
+function readAnswer(x: unknown): BookAnswer | null {
+  if (!x || typeof x !== "object") return null;
+  const { ans, t } = x as { ans?: unknown; t?: unknown };
+  if (!isNum(ans) || !Array.isArray(t)) return null;
+  return { ans, t: t.filter(isNum).slice(0, 10) };
+}
+
+/** A workbook from the snapshot, or null when it is malformed. */
 export function readWorkbook(raw: unknown): Workbook | null {
   if (!raw || typeof raw !== "object") return null;
   const b = raw as Record<string, unknown>;
@@ -34,18 +56,22 @@ export function readWorkbook(raw: unknown): Workbook | null {
   const pages: BookPage[] = [];
   for (const p of b.pages as unknown[]) {
     if (!p || typeof p !== "object") return null;
-    const { n, l, a } = p as Record<string, unknown>;
+    const { n, l, a, o } = p as Record<string, unknown>;
     if (!isNum(n) || !Array.isArray(l) || !Array.isArray(a) || l.length !== a.length || l.length > 12) return null;
-    if (!l.every((x) => typeof x === "string" && x.length < 120 && LINE.test(x))) return null;
-    const answers: BookAnswer[] = [];
-    for (const x of a) {
-      if (x === null) answers.push(null);
-      else if (typeof x === "object" && isNum((x as { ans?: unknown }).ans) && Array.isArray((x as { t?: unknown }).t)) {
-        const t = ((x as { t: unknown[] }).t).filter(isNum).slice(0, 10);
-        answers.push({ ans: (x as { ans: number }).ans, t });
-      } else return null;
+    const rows: string[][] = [];
+    const answers: BookAnswer[][] = [];
+    for (let i = 0; i < l.length; i++) {
+      const toks = typeof l[i] === "string" ? rowTokens(l[i] as string) : null;
+      if (!toks) return null;
+      // before: one answer or null per row; now: a list, one per answer place
+      const raw = a[i] === null ? [] : Array.isArray(a[i]) ? (a[i] as unknown[]) : [a[i]];
+      const got = raw.map(readAnswer);
+      if (got.some((x) => !x) || got.length !== toks.filter((t) => t[0] === "?").length) return null;
+      rows.push(toks);
+      answers.push(got as BookAnswer[]);
     }
-    pages.push({ n, l: l as string[], a: answers });
+    const syms = Array.isArray(o) ? o.filter((x): x is string => typeof x === "string" && SYMBOL.test(x)).slice(0, 8) : [];
+    pages.push({ n, l: rows, a: answers, o: syms });
   }
   return {
     id: typeof b.id === "string" ? b.id : "",
@@ -58,6 +84,12 @@ export function readWorkbook(raw: unknown): Workbook | null {
   };
 }
 
+/** Every workbook in a snapshot: `books` now, a single `book` before. */
+export function readWorkbooks(snapshot: { books?: unknown; book?: unknown } | null): Workbook[] {
+  const list = Array.isArray(snapshot?.books) ? snapshot.books.slice(0, 10) : snapshot?.book ? [snapshot.book] : [];
+  return list.map(readWorkbook).filter((b): b is Workbook => b !== null);
+}
+
 export type PdfText = { title: string; summary: string; legend: string };
 
 const loadImg = (src: string) =>
@@ -68,18 +100,115 @@ const loadImg = (src: string) =>
     i.src = src;
   });
 
-const TOKENS = /[a-zA-Z]+|\d+|[+\-]/g;
+const SIGN: Record<number, string> = { 1: ">", 2: "<", 3: "=" };
+type Imgs = Record<string, HTMLImageElement>;
 
-/** A4 pages at 150 dpi: a header, then each workbook page as on paper, with
- *  every wrong answer crossed out in red before the right one in green. */
+/** A row of a symbol grid (the sudoku): fixed cells, the answer framed (green on the first try,
+ *  orange after mistakes), the wrong symbols small and crossed out beside it. */
+function gridRow(g: CanvasRenderingContext2D, toks: string[], ans: BookAnswer[], o: string[], imgs: Imgs, x0: number, cy: number) {
+  const CW = 150, IC = 76, SM = 34;
+  let ai = 0;
+  const pic = (id: string | undefined, px: number, py: number, sz: number) => {
+    if (id && imgs[id]) g.drawImage(imgs[id], px, py - sz / 2, sz, sz);
+  };
+  toks.forEach((t, i) => {
+    const x = x0 + i * CW;
+    g.strokeStyle = "#94a3b8";
+    g.lineWidth = 2;
+    g.strokeRect(x, cy - 48, CW, 96);
+    if (t !== "?i") return pic(t, x + 12, cy, IC);
+    const a = ans[ai++] ?? { ans: 0, t: [] };
+    if (!a.t.length) {
+      g.fillStyle = "#94a3b8";
+      g.font = "bold 58px Arial";
+      g.fillText("?", x + 30, cy);
+      return;
+    }
+    pic(o[a.ans], x + 12, cy, IC);
+    g.strokeStyle = a.t[0] === a.ans ? "#16a34a" : "#f59e0b";
+    g.lineWidth = 5;
+    g.strokeRect(x + 8, cy - IC / 2 - 4, IC + 8, IC + 8);
+    a.t.filter((v) => v !== a.ans).slice(0, 2).forEach((v, k) => {
+      const py = cy - 22 + k * 44;
+      pic(o[v], x + CW - SM - 8, py, SM);
+      g.strokeStyle = "#dc2626";
+      g.lineWidth = 4;
+      g.beginPath();
+      g.moveTo(x + CW - SM - 12, py + SM / 2);
+      g.lineTo(x + CW - 4, py - SM / 2);
+      g.stroke();
+    });
+  });
+  return toks.length * CW;
+}
+
+/** One row left to right at scale s; returns its width (dry: measure only). */
+function drawRow(g: CanvasRenderingContext2D, toks: string[], ans: BookAnswer[], o: string[], imgs: Imgs, x0: number, cy: number, s: number, dry: boolean) {
+  if (o.length) return dry ? toks.length * 150 : gridRow(g, toks, ans, o, imgs, x0, cy);
+  let x = x0, ai = 0;
+  const IC = 76 * s, GAP = 18 * s;
+  const txt = (t: string, color: string, size = 58) => {
+    g.font = `bold ${size * s}px Arial`;
+    const w = g.measureText(t).width;
+    if (!dry) {
+      g.fillStyle = color;
+      g.fillText(t, x, cy);
+    }
+    x += w + GAP;
+    return w;
+  };
+  const pic = (id: string, size = IC, step = size) => {
+    if (imgs[id]) {
+      if (!dry) g.drawImage(imgs[id], x, cy - size / 2, size, size);
+      x += step;
+    } else txt(id, "#111", 30); // a broken drawing: its name instead
+  };
+  const cross = (x1: number, w: number) => {
+    if (dry) return;
+    g.strokeStyle = "#dc2626";
+    g.lineWidth = 5 * s;
+    g.beginPath();
+    g.moveTo(x1 - 4, cy + 16 * s);
+    g.lineTo(x1 + w + 4, cy - 16 * s);
+    g.stroke();
+  };
+  for (const t of toks) {
+    const grp = /^(\d+)\*([a-zA-Z]+)$/.exec(t);
+    if (grp) {
+      for (let i = 0; i < +grp[1]; i++) pic(grp[2], IC * 0.62, IC * 0.5);
+      x += GAP;
+      continue;
+    }
+    if (t[0] !== "?") {
+      if (SYMBOL.test(t)) {
+        pic(t);
+        x += GAP;
+      } else txt(t === "-" ? "−" : t, "#111");
+      continue;
+    }
+    const a = ans[ai++] ?? { ans: 0, t: [] };
+    const show = (v: number) => (t === "?s" ? SIGN[v] ?? "?" : String(v));
+    for (const v of a.t) if (v !== a.ans) cross(x, txt(show(v), "#dc2626"));
+    if (!a.t.length) {
+      txt("?", "#94a3b8");
+      continue;
+    }
+    txt(show(a.ans), "#16a34a");
+    if (a.t[0] === a.ans) txt("✓", "#16a34a", 50);
+  }
+  return x - x0;
+}
+
+/** A4 pages at 150 dpi: a header, then each workbook page as on paper, with every wrong answer
+ *  crossed out in red before the right one in green. The game (book.js) draws the same. */
 export async function workbookCanvases(b: Workbook, text: PdfText): Promise<HTMLCanvasElement[]> {
-  const W = 1240, H = 1754, M = 70, ROW = 96, IC = 76;
-  const imgs: Record<string, HTMLImageElement> = {};
+  const W = 1240, H = 1754, M = 70, ROW = 96, LEFT = M + 150;
+  const imgs: Imgs = {};
   for (const [k, svg] of Object.entries(b.icons)) {
     try {
       imgs[k] = await loadImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg));
     } catch {
-      // a broken drawing is left out; its name is drawn instead
+      // left out; its name is drawn instead
     }
   }
   const out: HTMLCanvasElement[] = [];
@@ -119,46 +248,10 @@ export async function workbookCanvases(b: Workbook, text: PdfText): Promise<HTML
     g.fillStyle = "#64748b";
     g.font = "28px Arial";
     g.fillText(String(p.n), M + 20, y + h - 28);
-    p.l.forEach((line, i) => {
-      const [left, right] = line.split("=");
+    p.l.forEach((toks, i) => {
       const cy = y + 30 + i * ROW + ROW / 2;
-      let x = M + 170;
-      const txt = (t: string, color: string, size = 58) => {
-        g.font = `bold ${size}px Arial`;
-        g.fillStyle = color;
-        g.fillText(t, x, cy);
-        const w = g.measureText(t).width;
-        x += w + 18;
-        return w;
-      };
-      for (const t of left.match(TOKENS) ?? []) {
-        if (imgs[t]) {
-          g.drawImage(imgs[t], x, cy - IC / 2, IC, IC);
-          x += IC + 18;
-        } else txt(t === "-" ? "−" : t, "#111");
-      }
-      txt("=", "#111");
-      const a = p.a[i];
-      if (!a) {
-        txt(right, "#111");
-        return;
-      }
-      for (const v of a.t) {
-        if (v === a.ans) continue;
-        const x0 = x;
-        const w = txt(String(v), "#dc2626");
-        g.strokeStyle = "#dc2626";
-        g.lineWidth = 5;
-        g.beginPath();
-        g.moveTo(x0 - 4, cy + 16);
-        g.lineTo(x0 + w + 4, cy - 16);
-        g.stroke();
-      }
-      if (!a.t.length) txt("?", "#94a3b8");
-      else {
-        txt(String(a.ans), "#16a34a");
-        if (a.t[0] === a.ans) txt("✓", "#16a34a", 50);
-      }
+      const w = drawRow(g, toks, p.a[i], p.o, imgs, LEFT, cy, 1, true);
+      drawRow(g, toks, p.a[i], p.o, imgs, LEFT, cy, Math.min(1, (W - M - 30 - LEFT) / w), false);
     });
     y += h + 36;
   }

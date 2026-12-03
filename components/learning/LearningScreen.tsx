@@ -12,7 +12,7 @@ import { dayRows, weekSummary, type DayRow, type LearningChild } from "@/lib/lea
 import { shareFile } from "@/lib/shareFile";
 import { strings } from "@/lib/strings";
 import { useMember } from "@/lib/useMember";
-import { readWorkbook, workbookPdf, type Workbook } from "@/lib/workbook";
+import { readWorkbooks, workbookPdf, type Workbook } from "@/lib/workbook";
 
 const s = strings.learning;
 const REFRESH_MS = 60_000;
@@ -134,7 +134,7 @@ function ChildReport({ child }: { child: LearningChild }) {
   const active = rows.filter((r) => r.a || r.s).reverse();
   const weak = child.snapshot?.weak ?? [];
   const groups = child.snapshot?.groups ?? [];
-  const book = readWorkbook(child.snapshot?.book);
+  const books = readWorkbooks(child.snapshot);
   if (!child.updated)
     return <p className={`${card} text-ink-soft`}>{s.nothingYet.replace("{name}", child.name)}</p>;
   const updated = new Date(child.updated).toLocaleString("he-IL", {
@@ -206,7 +206,9 @@ function ChildReport({ child }: { child: LearningChild }) {
         </details>
       </section>
 
-      {book && <WorkbookCard key={`${book.id}-${child.updated}`} book={book} name={child.name} />}
+      {books.map((book) => (
+        <WorkbookCard key={`${book.id}-${child.updated}`} book={book} name={child.name} />
+      ))}
 
       <section className={card}>
         <h2 className="text-lg font-extrabold text-ink">{s.weak}</h2>
