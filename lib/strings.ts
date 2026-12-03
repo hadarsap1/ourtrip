@@ -805,6 +805,9 @@ export const strings = {
     nextPhoto: "לתמונה הבאה עם תגובה חדשה",
     nextEpisode: "לפרק הבא עם תגובה חדשה",
     waitingLabel: "ממתין לאישור",
+    // clears chat, likes and comments and the phone's notifications in one tap
+    // (Hadar 03/12/2026); approvals stay until they are handled
+    markAllRead: "סמן הכל כנקרא",
   },
   more: {
     menuChecklists: "רשימות",

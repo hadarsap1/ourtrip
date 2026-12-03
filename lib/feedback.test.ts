@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { commentThreads, matchesTarget, feedbackCounts, namesSummary, newBaseline, newFeedback, newFeedbackByKind, nextAfter, tallyReactions } from "./feedback";
+import { commentThreads, matchesTarget, feedbackCounts, namesSummary, newBaseline, newFeedback, newFeedbackByKind, newFeedbackTargets, nextAfter, tallyReactions } from "./feedback";
 import type { Comment, Reaction } from "./types";
 
 const r = (over: Partial<Reaction>): Reaction => ({
@@ -233,5 +233,31 @@ describe("nextAfter", () => {
   it("is null when only the current one is left", () => {
     expect(nextAfter(["a"], "a")).toBeNull();
     expect(nextAfter([], "a")).toBeNull();
+  });
+});
+
+describe("newFeedbackTargets", () => {
+  const st = (key: "post_id" | "photo_id" | "episode_id", id: string, at: string) => ({
+    post_id: null,
+    photo_id: null,
+    episode_id: null,
+    [key]: id,
+    created_at: at,
+  });
+  it("lists each target with something new once, and the newest time", () => {
+    const got = newFeedbackTargets(
+      [
+        st("post_id", "p1", "2026-12-01T10:00:00Z"),
+        st("post_id", "p1", "2026-12-02T10:00:00Z"),
+        st("photo_id", "f1", "2026-12-03T09:00:00Z"),
+        st("episode_id", "e1", "2026-11-20T00:00:00Z"),
+      ],
+      () => "2026-11-30T00:00:00Z"
+    );
+    expect(got.ids.sort()).toEqual(["f1", "p1"]);
+    expect(got.upTo).toBe("2026-12-03T09:00:00Z");
+  });
+  it("is empty while the seen marks are unknown", () => {
+    expect(newFeedbackTargets([st("post_id", "p1", "2026-12-01T00:00:00Z")], () => null)).toEqual({ ids: [], upTo: null });
   });
 });
