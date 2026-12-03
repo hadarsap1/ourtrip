@@ -34,7 +34,7 @@ describe("readWorkbooks", () => {
     ...good,
     id: "hanukkah-math",
     pages: [
-      { n: 4, l: ["8*suf ? ?s ? 6*suf"], a: [[{ ans: 8, t: [8] }, { ans: 1, t: [2, 1] }, { ans: 6, t: [6] }]] },
+      { n: 4, l: ["8*suf ? ?s ? 6*suf"], a: [[{ ans: 8, t: [8] }, { ans: 1, t: [2, 1] }, { ans: 6, t: [6] }]], h: "מַשְׁוִים", i: "x".repeat(300) },
       { n: 11, l: ["jug ?i ?i candleP"], a: [[{ ans: 3, t: [3] }, { ans: 2, t: [] }]], o: ["jug", "candleP", "dreidel", "menC"] },
     ],
   };
@@ -43,6 +43,8 @@ describe("readWorkbooks", () => {
     expect(a.id).toBe("hanukkah");
     expect(b.pages[0].a[0]).toHaveLength(3);
     expect(b.pages[1].o).toEqual(["jug", "candleP", "dreidel", "menC"]);
+    // the title is kept, an instruction too long to be one is dropped
+    expect([b.pages[0].h, b.pages[0].i, b.pages[1].h]).toEqual(["מַשְׁוִים", "", ""]);
   });
   it("falls back to the single workbook the game sent before", () => {
     expect(readWorkbooks({ book: good })).toHaveLength(1);

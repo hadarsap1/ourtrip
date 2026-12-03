@@ -8,7 +8,7 @@
 export type BookAnswer = { ans: number; t: number[] };
 /** A row as on paper: tokens (a number, a symbol, "3*sym" a group, + - =, and the answer places
  *  "?" a number, "?s" which side is bigger, "?i" a symbol of `o`), with what he answered at each place. */
-export type BookPage = { n: number; l: string[][]; a: BookAnswer[][]; o: string[] };
+export type BookPage = { n: number; l: string[][]; a: BookAnswer[][]; o: string[]; h: string; i: string };
 export type Workbook = {
   id: string;
   t: string;
@@ -56,7 +56,7 @@ export function readWorkbook(raw: unknown): Workbook | null {
   const pages: BookPage[] = [];
   for (const p of b.pages as unknown[]) {
     if (!p || typeof p !== "object") return null;
-    const { n, l, a, o } = p as Record<string, unknown>;
+    const { n, l, a, o, h, i: ins } = p as Record<string, unknown>;
     if (!isNum(n) || !Array.isArray(l) || !Array.isArray(a) || l.length !== a.length || l.length > 12) return null;
     const rows: string[][] = [];
     const answers: BookAnswer[][] = [];
@@ -71,7 +71,9 @@ export function readWorkbook(raw: unknown): Workbook | null {
       answers.push(got as BookAnswer[]);
     }
     const syms = Array.isArray(o) ? o.filter((x): x is string => typeof x === "string" && SYMBOL.test(x)).slice(0, 8) : [];
-    pages.push({ n, l: rows, a: answers, o: syms });
+    // the page title and instruction, as on the worksheet; only ever drawn on the canvas
+    const text = (x: unknown) => (typeof x === "string" && x.length <= 200 ? x : "");
+    pages.push({ n, l: rows, a: answers, o: syms, h: text(h), i: text(ins) });
   }
   return {
     id: typeof b.id === "string" ? b.id : "",
@@ -199,6 +201,26 @@ function drawRow(g: CanvasRenderingContext2D, toks: string[], ans: BookAnswer[],
   return x - x0;
 }
 
+/** The page's title and instruction wrapped to the box width. */
+function headLines(g: CanvasRenderingContext2D, p: BookPage, width: number) {
+  const out: { t: string; b: boolean }[] = [];
+  const wrap = (text: string, font: string, b: boolean) => {
+    g.font = font;
+    let ln = "";
+    for (const w of text.split(" ")) {
+      const t = ln ? `${ln} ${w}` : w;
+      if (ln && g.measureText(t).width > width) {
+        out.push({ t: ln, b });
+        ln = w;
+      } else ln = t;
+    }
+    if (ln) out.push({ t: ln, b });
+  };
+  if (p.h) wrap(p.h, "bold 36px Arial", true);
+  if (p.i) wrap(p.i, "32px Arial", false);
+  return out;
+}
+
 /** A4 pages at 150 dpi: a header, then each workbook page as on paper, with every wrong answer
  *  crossed out in red before the right one in green. The game (book.js) draws the same. */
 export async function workbookCanvases(b: Workbook, text: PdfText): Promise<HTMLCanvasElement[]> {
@@ -238,7 +260,9 @@ export async function workbookCanvases(b: Workbook, text: PdfText): Promise<HTML
   g.fillText(text.legend, W - M, y + 150);
   y += 200;
   for (const p of b.pages) {
-    const h = p.l.length * ROW + 50;
+    const head = headLines(g, p, W - 2 * M - 60);
+    const headH = head.length ? head.length * 44 + 20 : 0;
+    const h = headH + p.l.length * ROW + 50;
     if (y + h > H - M) page();
     g.direction = "ltr";
     g.textAlign = "left";
@@ -248,8 +272,17 @@ export async function workbookCanvases(b: Workbook, text: PdfText): Promise<HTML
     g.fillStyle = "#64748b";
     g.font = "28px Arial";
     g.fillText(String(p.n), M + 20, y + h - 28);
+    g.direction = "rtl";
+    g.textAlign = "right";
+    head.forEach((ln, k) => {
+      g.font = ln.b ? "bold 36px Arial" : "32px Arial";
+      g.fillStyle = ln.b ? "#134e4a" : "#334155";
+      g.fillText(ln.t, W - M - 30, y + 40 + k * 44);
+    });
+    g.direction = "ltr";
+    g.textAlign = "left";
     p.l.forEach((toks, i) => {
-      const cy = y + 30 + i * ROW + ROW / 2;
+      const cy = y + headH + 30 + i * ROW + ROW / 2;
       const w = drawRow(g, toks, p.a[i], p.o, imgs, LEFT, cy, 1, true);
       drawRow(g, toks, p.a[i], p.o, imgs, LEFT, cy, Math.min(1, (W - M - 30 - LEFT) / w), false);
     });
