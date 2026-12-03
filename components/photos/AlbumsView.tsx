@@ -297,7 +297,7 @@ export function AlbumsView<P extends AlbumViewPhoto>({
         )}
 
         {items.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-line bg-surface p-8 text-center text-sm text-ink-soft">
+          <p className="rounded-card bg-surface p-8 text-center text-sm text-ink-soft shadow-card">
             {strings.albums.albumEmpty}
           </p>
         ) : (
@@ -371,7 +371,7 @@ export function AlbumsView<P extends AlbumViewPhoto>({
         </button>
       )}
       {albums.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-line bg-surface p-8 text-center text-sm text-ink-soft">
+        <div className="rounded-card bg-surface p-8 text-center text-sm text-ink-soft shadow-card">
           <p>{strings.albums.empty}</p>
           {role !== "guest" && <p className="mt-2 text-xs">{strings.albums.emptyHint}</p>}
         </div>

@@ -35,7 +35,7 @@ export function LoadFailed({ onRetry }: { onRetry: () => Promise<void> }) {
   }, [online, retry]);
 
   return (
-    <div role="alert" className="space-y-3 rounded-2xl border border-dashed border-line bg-surface p-6 text-center">
+    <div role="alert" className="space-y-3 rounded-card bg-surface p-6 text-center shadow-card">
       <p className="text-sm text-ink-soft">{online ? strings.offline.loadFailed : strings.offline.loadFailedOffline}</p>
       <Button variant="secondary" loading={busy} onClick={() => void retry()}>
         {strings.common.retry}

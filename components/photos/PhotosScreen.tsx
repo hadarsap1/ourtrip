@@ -298,7 +298,7 @@ function GuestPhotosView() {
       <>
       {loadFailed && <LoadFailed onRetry={load} />}
       {isEmpty && !loadFailed && (
-        <p className="rounded-2xl border border-dashed border-line bg-surface p-8 text-center text-sm text-ink-soft">
+        <p className="rounded-card bg-surface p-8 text-center text-sm text-ink-soft shadow-card">
           {strings.photos.empty}
         </p>
       )}
@@ -798,7 +798,7 @@ function FamilyPhotosView() {
           onToast={showToast}
         />
       ) : visible.length === 0 && pending.filter((p) => p.album_id === null).length === 0 ? (
-        <div className="space-y-4 rounded-2xl border border-dashed border-line bg-surface p-8 text-center">
+        <div className="space-y-4 rounded-card bg-surface p-8 text-center shadow-card">
           <p className="text-sm text-ink-soft">{strings.photos.empty}</p>
           {/* the first upload, where the eye already is (UX review 24/11/2026);
               the + in the bar does the same */}

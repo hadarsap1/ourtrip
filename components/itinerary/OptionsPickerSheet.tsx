@@ -146,7 +146,7 @@ export function OptionsPickerSheet({
           {strings.common.loading}
         </p>
       ) : flat.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-line bg-surface p-6 text-center">
+        <div className="rounded-card bg-paper p-6 text-center">
           <p className="text-sm font-medium text-ink">{s.pickEmpty}</p>
           <p className="mt-1 text-xs text-ink-soft">{s.pickEmptyBody}</p>
         </div>

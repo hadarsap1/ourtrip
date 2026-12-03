@@ -688,7 +688,7 @@ export function DocumentsScreen() {
         </Banner>
       )}
       {visible.length === 0 ? (
-        <p className="rounded-card border border-dashed border-line bg-surface p-8 text-center text-sm text-ink-faint">
+        <p className="rounded-card bg-surface p-8 text-center text-sm text-ink-faint shadow-card">
           {docs.length === 0 ? (isKid ? s.kidEmpty : s.empty) : s.noResults}
         </p>
       ) : (

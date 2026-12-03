@@ -62,9 +62,11 @@ export function ListRow({
 /** Small illustration slot + one line + exactly one CTA. */
 export function EmptyState({ illustration, title, body, action }: { illustration?: ReactNode; title: string; body?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-card border-[1.5px] border-dashed border-line px-6 py-8 text-center">
+    // A plain card like Today's, not a dashed box: a dashed border at 1.36:1
+    // read as a drop zone (HIG review 03/12/2026).
+    <div className="flex flex-col items-center gap-2 rounded-card bg-surface px-6 py-8 text-center shadow-card">
       {illustration}
-      <p className="text-base font-bold text-ink">{title}</p>
+      <p className="max-w-xs text-balance text-base font-bold text-ink">{title}</p>
       {body && <p className="max-w-xs text-sm text-ink-soft">{body}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>

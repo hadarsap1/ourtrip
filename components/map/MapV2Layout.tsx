@@ -69,7 +69,7 @@ export function MapV2Layout({
       {/* the map fills the screen; the page still needs a heading for a screen reader */}
       <h1 className="sr-only">{strings.map.title}</h1>
       {noKey ? (
-        <p className="m-4 rounded-2xl border border-dashed border-line bg-surface p-8 text-center text-sm text-ink-soft">{strings.map.noKey}</p>
+        <p className="m-4 rounded-card bg-surface p-8 text-center text-sm text-ink-soft shadow-card">{strings.map.noKey}</p>
       ) : (
         <div ref={containerRef} className="absolute inset-0" />
       )}

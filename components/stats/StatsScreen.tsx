@@ -90,7 +90,7 @@ export function StatsScreen() {
     <div className="mx-auto max-w-lg space-y-4 px-4 pt-6 pb-8 sm:max-w-2xl">
       <h1 className="ot-title">{t.title}</h1>
       {days.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-line bg-surface p-8 text-center text-sm text-ink-soft">{t.empty}</p>
+        <p className="rounded-card bg-surface p-8 text-center text-sm text-ink-soft shadow-card">{t.empty}</p>
       ) : (
         <>
           <div className={`grid gap-2.5 ${tiles.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>

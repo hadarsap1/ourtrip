@@ -142,7 +142,7 @@ export function SegmentsSheet({
       <Sheet open={open} onClose={onClose} title={s.title}>
         <p className="mb-4 text-sm leading-relaxed text-ink-soft">{s.intro}</p>
         {stretches.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-line bg-surface p-6 text-center text-sm text-ink-soft">
+          <p className="rounded-card bg-paper p-6 text-center text-sm text-ink-soft">
             {s.noDays}
           </p>
         ) : (
@@ -311,7 +311,7 @@ export function SegmentsSheet({
             {strings.common.loading}
           </p>
         ) : available.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-line bg-surface p-5 text-center text-sm text-ink-soft">
+          <p className="rounded-card bg-paper p-5 text-center text-sm text-ink-soft">
             {chosen.length > 0 ? s.allAreasUsed : s.noAreas}
           </p>
         ) : (

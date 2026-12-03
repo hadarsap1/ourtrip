@@ -66,7 +66,7 @@ export function CalendarView({
   return (
     <div className="space-y-6 pb-8">
       {days.length === 0 && (
-        <p className="rounded-2xl border border-dashed border-line bg-surface p-4 text-center text-sm text-ink-soft">
+        <p className="rounded-card bg-surface p-4 text-center text-sm text-ink-soft shadow-card">
           {strings.itinerary.calendarEmpty}
         </p>
       )}

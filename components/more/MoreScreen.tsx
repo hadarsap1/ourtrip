@@ -29,6 +29,7 @@ import {
 } from "@/components/icons";
 import { countryName } from "@/lib/data/emergency";
 import { loadMoreCounts, type MoreCounts } from "@/lib/data/moreCounts";
+import { pushRecentMore, readRecentMore } from "@/lib/recentMore";
 import { useMember } from "@/lib/useMember";
 import { useNewFeedback } from "@/lib/useNewFeedback";
 import { useUnreadWall } from "@/lib/useUnreadWall";
@@ -91,6 +92,10 @@ const noopSubscribe = () => () => {};
 export function MoreScreen() {
   const statsOn = useSyncExternalStore(noopSubscribe, () => isEnabled("statsStamps"), () => false);
   const [counts, setCounts] = useState<MoreCounts | null>(null);
+  // Read on the client only (server snapshot is empty), so hydration matches.
+  // Joined to a string so the snapshot is stable between renders.
+  const recentKey = useSyncExternalStore(noopSubscribe, () => readRecentMore().join("|"), () => "");
+  const recent = recentKey ? recentKey.split("|") : [];
   const { member } = useMember();
   // what waits for approval - a parent's queue only (join requests are owner-only)
   const pending = usePendingApprovals(member?.role === "owner" ? member.trip_id : null);
@@ -298,8 +303,20 @@ export function MoreScreen() {
     state: row.state,
   }));
 
+  const roadTiles = isKid ? onTheRoad.filter((t) => t.href !== "/documents") : onTheRoad;
+  const shown = [...roadTiles, ...memories, ...(isKid ? [] : adminTiles)];
+  const recentTiles = recent
+    .map((href) => shown.find((t) => t.href === href))
+    .filter((t): t is Tile => t !== undefined);
+
   return (
-    <div className="mx-auto flex min-h-full max-w-lg flex-col gap-5 px-[18px] pt-[26px] pb-4 sm:max-w-2xl lg:max-w-4xl">
+    // One listener for every row: remembers which destination was opened.
+    <div
+      onClickCapture={(e) => {
+        const href = (e.target as Element).closest("a")?.getAttribute("href");
+        if (href && shown.some((t) => t.href === href)) pushRecentMore(href);
+      }}
+      className="mx-auto flex min-h-full max-w-lg flex-col gap-5 px-[18px] pt-[26px] pb-4 sm:max-w-2xl lg:max-w-4xl">
       <PageHeader
         title={strings.nav.more}
         end={
@@ -314,9 +331,16 @@ export function MoreScreen() {
         }
       />
 
+      {recentTiles.length > 0 && (
+        <section>
+          <h2 className="ot-section">{strings.more.groupRecent}</h2>
+          <TileList tiles={recentTiles} />
+        </section>
+      )}
+
       <section>
         <h2 className="ot-section">{strings.more.groupOnTheRoad}</h2>
-        <TileList tiles={isKid ? onTheRoad.filter((t) => t.href !== "/documents") : onTheRoad} />
+        <TileList tiles={roadTiles} />
       </section>
 
       <section>

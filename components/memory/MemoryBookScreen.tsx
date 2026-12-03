@@ -84,7 +84,7 @@ export function MemoryBookScreen() {
       </div>
 
       {isEmpty ? (
-        <p className="no-print rounded-2xl border border-dashed border-line bg-surface p-8 text-center text-sm text-ink-soft">
+        <p className="no-print rounded-card bg-surface p-8 text-center text-sm text-ink-soft shadow-card">
           {s.empty}
         </p>
       ) : (

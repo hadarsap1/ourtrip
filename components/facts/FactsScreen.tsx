@@ -241,7 +241,7 @@ export function FactsScreen() {
           {strings.common.loading}
         </p>
       ) : facts.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-line bg-surface p-8 text-center">
+        <div className="rounded-card bg-surface p-8 text-center shadow-card">
           <p className="text-sm font-medium text-ink">
             {isOwner ? s.empty : s.emptyKid}
           </p>
