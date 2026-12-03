@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ComponentType } from "react";
+import { useState, type ComponentType } from "react";
 import {
   BellIcon,
   CameraIcon,
@@ -13,10 +13,13 @@ import {
   type IconProps,
 } from "@/components/icons";
 import { attentionRows } from "@/lib/approvals";
+import { newFeedbackTargets } from "@/lib/feedback";
+import { clearAllNotifications } from "@/lib/push";
 import { strings } from "@/lib/strings";
-import { useNewFeedback } from "@/lib/useNewFeedback";
+import { useFeedbackSeen } from "@/lib/useFeedbackSeen";
+import { currentFeedbackStamps, useNewFeedback } from "@/lib/useNewFeedback";
 import { usePendingApprovals } from "@/lib/usePendingApprovals";
-import { useUnreadWall } from "@/lib/useUnreadWall";
+import { markAllWallRead, useUnreadWall } from "@/lib/useUnreadWall";
 
 /**
  * "מחכה לך" on the parents' home: approvals, unread chat and new likes and
@@ -31,16 +34,46 @@ export function PendingApprovalsCard({ tripId }: { tripId: string }) {
   const pending = usePendingApprovals(tripId);
   const unread = useUnreadWall();
   const fresh = useNewFeedback(tripId);
+  const { memberId, since, markSeen } = useFeedbackSeen();
+  const [busy, setBusy] = useState(false);
   if (!pending) return null;
   const rows = attentionRows(pending, unread, fresh);
   if (rows.length === 0) return null;
+  const hasNews = rows.some((row) => row.tone === "news");
+
+  // "סמן הכל כנקרא" (Hadar 03/12/2026): every new like and comment seen, the
+  // chat read and the phone's notifications gone, without opening each one.
+  // Approvals are not news - they stay until a parent decides.
+  const markAllRead = async () => {
+    if (!memberId || busy) return;
+    setBusy(true);
+    const { ids, upTo } = newFeedbackTargets(currentFeedbackStamps(), since);
+    if (ids.length > 0) markSeen(ids, upTo ?? undefined);
+    await Promise.allSettled([
+      unread > 0 ? markAllWallRead(tripId, memberId) : Promise.resolve(),
+      clearAllNotifications(),
+    ]);
+    setBusy(false);
+  };
 
   // Apple polish (30/11/2026, Hadar approved the mockup): an iOS inset
   // grouped list, one row per thing, each with its colored icon and count.
   // Replaces the pills of 15/11; still nothing at all on a quiet day.
   return (
     <section aria-label={strings.attention.title}>
-      <h2 className="ot-section">{strings.attention.title}</h2>
+      <div className="flex items-end justify-between gap-3">
+        <h2 className="ot-section">{strings.attention.title}</h2>
+        {hasNews && (
+          <button
+            type="button"
+            onClick={() => void markAllRead()}
+            disabled={busy}
+            className="ot-press mb-[5px] shrink-0 pe-4 text-sm font-semibold text-sea disabled:opacity-50"
+          >
+            {strings.attention.markAllRead}
+          </button>
+        )}
+      </div>
       <ul className="ot-group">
         {rows.map((row) => {
           const { Icon, tone } = rowLook(row.href);

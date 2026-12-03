@@ -50,6 +50,12 @@ function subscribe(notify: () => void): () => void {
   };
 }
 
+/** The likes and comments as last loaded - for "סמן הכל כנקרא", which
+ *  needs the targets, not just the counts. */
+export function currentFeedbackStamps(): FeedbackStamp[] {
+  return stamps;
+}
+
 /** tripId null = not a parent: nothing is loaded and nothing is new. */
 export function useNewFeedback(tripId: string | null, refreshKey?: string): NewFeedbackByKind {
   const { memberId, since } = useFeedbackSeen();

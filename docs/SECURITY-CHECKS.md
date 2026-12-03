@@ -3694,3 +3694,15 @@ game in the URL fragment and stays in that browser's storage; it reads nothing.
 | Rule 2: the dashboard reads no documents, budget or bookings; titles shown are of items the guest already saw or reacted to | ✅ by construction (only posts/episodes/photos titles joined to the guest's own rows) |
 | Full RLS suite (0 FAIL, incl. the 00086 once-per-query guard), tsc, lint, vitest (902), build | ✅ local |
 | 00118 applied to production | ✅ 02/12/2026 (MCP `apply_migration`, live was at 00117). Checked live: RLS on, one policy (owner SELECT), grant authenticated SELECT only, anon cannot execute either function, authenticated cannot execute the prune, cron `23 2 * * *`; `guest_activity` as a parent (rolled-back transaction) returned the roster and the feed |
+
+## Push count fix + "סמן הכל כנקרא" (03/12/2026)
+
+No schema change, no new policy. The button only calls what each screen already calls for its own member.
+
+| Check | Result |
+|---|---|
+| Feedback seen marks: written through `markSeen` (existing `feedback_seen` policies, own member only) | ✅ by construction |
+| Chat read: `mark_wall_read` RPC (00060, security invoker, inserts under `message_reads` WITH CHECK member_id = current_member_id()) | ✅ by construction |
+| Button rendered only in the parents' "מחכה לך" card (owners only, TodayScreen parents' branch) | ✅ by construction |
+| Push counts kept in the service worker's META_CACHE on the device only - no server data | ✅ |
+| tsc, lint, vitest (911), build | ✅ local |

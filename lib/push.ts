@@ -106,17 +106,58 @@ export async function clearFeedbackBadge(): Promise<void> {
  *  the number on the app icon is what is left (a friend chat, 00112). Best
  *  effort, as above. */
 export async function clearNotifications(tag: string): Promise<void> {
+  return clearShown((n) => n.tag === tag, [tag]);
+}
+
+/** "סמן הכל כנקרא" (Hadar 03/12/2026): every notification of this app on the
+ *  device goes at once, and the number on the app icon with them. */
+export async function clearAllNotifications(): Promise<void> {
+  return clearShown(() => true, null);
+}
+
+// The worker's running count per tag (public/sw.js PUSH_COUNTS_KEY): the
+// number on a folded notification and on the app icon come from it, so a
+// clear here resets it too - else the next push would go on from the old sum.
+const META_CACHE = "ourtrip-meta-v1";
+const PUSH_COUNTS_KEY = "/__ourtrip/push-counts";
+type PushCounts = Record<string, { count: number; badge: boolean }>;
+
+async function readPushCounts(): Promise<PushCounts> {
+  try {
+    const res = await (await caches.open(META_CACHE)).match(PUSH_COUNTS_KEY);
+    const parsed: unknown = res ? await res.json() : null;
+    return parsed && typeof parsed === "object" ? (parsed as PushCounts) : {};
+  } catch {
+    return {};
+  }
+}
+
+async function clearShown(close: (n: Notification) => boolean, tags: string[] | null): Promise<void> {
   if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
   try {
     const reg = await navigator.serviceWorker.getRegistration();
-    const showing = reg ? await reg.getNotifications({ tag }) : [];
-    for (const n of showing) n.close();
-    const others = reg ? await reg.getNotifications() : [];
-    const left = others.reduce(
-      (sum, n) => sum + (n.data?.badge ? Number(n.data.count) || 1 : 0),
-      0,
-    );
-    if (left > 0) await navigator.setAppBadge?.(left);
+    const showing = reg ? await reg.getNotifications() : [];
+    for (const n of showing) if (close(n)) n.close();
+
+    const counts = await readPushCounts();
+    if (tags === null) for (const key of Object.keys(counts)) delete counts[key];
+    else for (const tag of tags) delete counts[tag];
+    if (typeof caches !== "undefined") {
+      await (await caches.open(META_CACHE)).put(
+        PUSH_COUNTS_KEY,
+        new Response(JSON.stringify(counts), { headers: { "content-type": "application/json" } })
+      );
+    }
+
+    // what is left: the stored count of each badge tag still showing
+    const left = showing.filter((n) => !close(n));
+    const leftTags = new Set(left.map((n) => n.tag));
+    let badge = 0;
+    for (const [tag, entry] of Object.entries(counts)) {
+      if (entry?.badge && leftTags.has(tag)) badge += Number(entry.count) || 0;
+    }
+    badge += left.filter((n) => !n.tag && n.data?.badge).length;
+    if (badge > 0) await navigator.setAppBadge?.(badge);
     else await navigator.clearAppBadge?.();
   } catch {
     // best effort

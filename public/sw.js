@@ -20,7 +20,7 @@
 //   4. Navigations are network-first with a short timeout, so a slow mobile
 //      connection falls back to the cached shell instead of hanging.
 
-const SHELL_CACHE = "ourtrip-shell-v37";
+const SHELL_CACHE = "ourtrip-shell-v38";
 const ASSET_CACHE = "ourtrip-assets-v1"; // content-hashed URLs - safe to keep
 // Photos by storage path (rule 0). Same name as MEDIA_CACHE in
 // lib/supabase.ts, which deletes it on sign-out.
@@ -356,12 +356,50 @@ self.addEventListener("fetch", (event) => {
 // toward the number on the app icon (Badging API - iPhone/iPad home-screen app
 // and desktop; Android shows its own dot from the notification). The app
 // clears both when it is opened (components/RegisterSW.tsx).
+//
+// The running count per tag lives in META_CACHE (PUSH_COUNTS_KEY), not in the
+// notifications themselves (Hadar 03/12/2026: "52693 תגובות" a minute before
+// "104503"). The old code summed the counts of every notification
+// getNotifications() returned, and on iPhone it keeps returning ones already
+// closed - each carrying the running total - so every push doubled the number.
+// Now the stored total only goes up by what the push carries, and it starts
+// again from 0 when nothing with that tag is showing or the app clears it
+// (lib/push.ts writes the same key).
+const PUSH_COUNTS_KEY = "/__ourtrip/push-counts";
+
+async function readPushCounts() {
+  try {
+    const res = await (await caches.open(META_CACHE)).match(PUSH_COUNTS_KEY);
+    const parsed = res ? await res.json() : null;
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+async function writePushCounts(counts) {
+  try {
+    const meta = await caches.open(META_CACHE);
+    await meta.put(
+      PUSH_COUNTS_KEY,
+      new Response(JSON.stringify(counts), { headers: { "content-type": "application/json" } })
+    );
+  } catch {
+    // best effort - the next push starts from 1
+  }
+}
+
 async function badgeCount() {
+  const counts = await readPushCounts();
   const showing = await self.registration.getNotifications().catch(() => []);
-  return showing.reduce(
-    (n, shown) => n + (shown.data && shown.data.badge ? shown.data.count || 1 : 0),
-    0
-  );
+  const tags = new Set(showing.map((shown) => shown.tag));
+  let n = 0;
+  for (const [tag, entry] of Object.entries(counts)) {
+    if (entry && entry.badge && tags.has(tag)) n += Number(entry.count) || 0;
+  }
+  // a badge push without a tag counts once while it shows
+  n += showing.filter((shown) => !shown.tag && shown.data && shown.data.badge).length;
+  return n;
 }
 
 async function refreshBadge() {
@@ -388,16 +426,21 @@ async function showPush(data) {
     silent: data.silent === true,
     data: { url: data.url || "/", count, badge: data.badge === true },
   };
-  if (data.tag && data.many) {
+  if (data.tag) {
+    const counts = await readPushCounts();
     const showing = await self.registration.getNotifications({ tag: data.tag }).catch(() => []);
-    const before = showing.reduce((n, shown) => n + ((shown.data && shown.data.count) || 1), 0);
-    if (before > 0) {
+    // nothing showing = everything before was seen or dismissed: start over
+    const before = showing.length > 0 ? Number(counts[data.tag] && counts[data.tag].count) || 0 : 0;
+    const total = before + count;
+    counts[data.tag] = { count: total, badge: data.badge === true };
+    await writePushCounts(counts);
+    options.data.count = total;
+    if (data.many && before > 0) {
       // closed first: not every platform replaces by tag on its own
       for (const shown of showing) shown.close();
-      options.data.count = before + count;
       options.data.url = data.manyUrl || options.data.url;
       options.silent = true;
-      await self.registration.showNotification(data.many.replace("{n}", String(before + count)), options);
+      await self.registration.showNotification(data.many.replace("{n}", String(total)), options);
       return refreshBadge();
     }
   }

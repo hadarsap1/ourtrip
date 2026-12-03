@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
-import { countUnread, subscribeMessages, type WallChange } from "@/lib/data/messages";
+import { countUnread, markWallRead, subscribeMessages, type WallChange } from "@/lib/data/messages";
 import { getActiveTrip } from "@/lib/data/trip";
 import { spreadDelay } from "@/lib/realtimeTopic";
 import { useMember } from "@/lib/useMember";
@@ -99,6 +99,18 @@ function subscribe(notify: () => void): () => void {
   return () => {
     listeners.delete(notify);
   };
+}
+
+/** "סמן הכל כנקרא" on "מחכה לך" (Hadar 03/12/2026): the whole wall read for
+ *  me, through the same mark_wall_read call the wall makes when opened (RLS:
+ *  only my own read rows). The badge drops at once and is recounted after. */
+export async function markAllWallRead(tripId: string, memberId: string): Promise<void> {
+  publish(0);
+  try {
+    await markWallRead(tripId, memberId, []);
+  } finally {
+    if (watching?.memberId === memberId) scheduleRecount(memberId, 500);
+  }
 }
 
 export function useUnreadWall() {

@@ -174,6 +174,27 @@ export function newFeedbackByKind(
   return { stories: stories.size, photos: photos.size, episodes: episodes.size, newest };
 }
 
+/** Every update, photo and episode with a like or comment new to me, and the
+ *  newest of those times - for "סמן הכל כנקרא" on "מחכה לך" (Hadar
+ *  03/12/2026), which marks them all seen in one go. Same rules as
+ *  newFeedbackByKind. */
+export function newFeedbackTargets(
+  stamps: { post_id: string | null; episode_id: string | null; photo_id: string | null; created_at: string }[],
+  since: (targetId: string) => string | null
+): { ids: string[]; upTo: string | null } {
+  const ids = new Set<string>();
+  let upTo: string | null = null;
+  for (const s of stamps) {
+    const id = s.post_id ?? s.photo_id ?? s.episode_id;
+    if (!id) continue;
+    const from = since(id);
+    if (from === null || Date.parse(s.created_at) <= Date.parse(from)) continue;
+    ids.add(id);
+    if (!upTo || Date.parse(s.created_at) > Date.parse(upTo)) upTo = s.created_at;
+  }
+  return { ids: [...ids], upTo };
+}
+
 // ---------- replies (00102) ----------
 
 export type CommentThread = { comment: Comment; replies: Comment[] };
