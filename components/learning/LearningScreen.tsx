@@ -7,10 +7,12 @@ import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ScreenSkeleton } from "@/components/ui/Skeleton";
 import { loadLearning } from "@/lib/data/learning";
-import { formatShortDate, todayISO } from "@/lib/format";
+import { formatDate, formatShortDate, todayISO } from "@/lib/format";
 import { dayRows, weekSummary, type DayRow, type LearningChild } from "@/lib/learning";
+import { shareFile } from "@/lib/shareFile";
 import { strings } from "@/lib/strings";
 import { useMember } from "@/lib/useMember";
+import { readWorkbook, workbookPdf, type Workbook } from "@/lib/workbook";
 
 const s = strings.learning;
 const REFRESH_MS = 60_000;
@@ -66,12 +68,73 @@ function DayChart({
 
 const card = "space-y-3 rounded-card bg-surface p-4 shadow-soft";
 
+/** The class workbook from the game, made into a PDF as soon as the card
+ *  shows, so the share tap opens the sheet (WhatsApp to the teacher) at once. */
+function WorkbookCard({ book, name }: { book: Workbook; name: string }) {
+  const [made, setMade] = useState<{ file: File; preview: string } | null>(null);
+  const [status, setStatus] = useState("");
+  const fill = (t: string) =>
+    t
+      .replace("{book}", book.t)
+      .replace("{name}", name)
+      .replace("{n}", String(book.first))
+      .replace("{total}", String(book.total))
+      .replace("{date}", formatDate(book.done || todayISO()));
+  useEffect(() => {
+    let alive = true;
+    workbookPdf(
+      book,
+      { title: fill(s.pdfTitle), summary: fill(s.pdfSummary), legend: s.pdfLegend },
+      fill(s.pdfFile).replace(/[\\/:*?"<>|]/g, ""),
+    )
+      .then((m) => alive && setMade(m))
+      .catch(() => alive && setStatus(s.workbookFailed));
+    return () => {
+      alive = false;
+    };
+    // the card is keyed by the snapshot, so one run per workbook is enough
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <section className={card}>
+      <div>
+        <h2 className="text-lg font-extrabold text-ink">
+          {s.workbook}: <bdi>{book.t}</bdi>
+        </h2>
+        <p className="text-sm text-muted">{book.done ? fill(s.workbookDone) : s.workbookOpen}</p>
+      </div>
+      <p className="text-ink">{fill(s.workbookFirst)}</p>
+      {made && (
+        // a JPEG data URL drawn here from checked data, never markup
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={made.preview} alt={s.workbookPreview} className="w-full rounded-2xl border border-line" />
+      )}
+      <Button
+        loading={!made && !status}
+        disabled={!made}
+        onClick={() => {
+          if (!made) return;
+          void shareFile(made.file).then((r) =>
+            setStatus(r === "shared" ? s.workbookShared : r === "saved" ? s.workbookSaved : ""),
+          );
+        }}
+      >
+        {s.workbookShare}
+      </Button>
+      <p aria-live="polite" className="min-h-5 text-sm text-muted">
+        {status}
+      </p>
+    </section>
+  );
+}
+
 function ChildReport({ child }: { child: LearningChild }) {
   const rows = dayRows(child.days, todayISO());
   const week = weekSummary(rows);
   const active = rows.filter((r) => r.a || r.s).reverse();
   const weak = child.snapshot?.weak ?? [];
   const groups = child.snapshot?.groups ?? [];
+  const book = readWorkbook(child.snapshot?.book);
   if (!child.updated)
     return <p className={`${card} text-ink-soft`}>{s.nothingYet.replace("{name}", child.name)}</p>;
   const updated = new Date(child.updated).toLocaleString("he-IL", {
@@ -142,6 +205,8 @@ function ChildReport({ child }: { child: LearningChild }) {
           </table>
         </details>
       </section>
+
+      {book && <WorkbookCard key={`${book.id}-${child.updated}`} book={book} name={child.name} />}
 
       <section className={card}>
         <h2 className="text-lg font-extrabold text-ink">{s.weak}</h2>

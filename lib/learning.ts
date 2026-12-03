@@ -26,6 +26,8 @@ export type LearningChild = {
     note?: string;
     weak?: { t: string; n: string }[];
     groups?: { g: string; st: LearningStation[] }[];
+    /** the class workbook, read through readWorkbook() before use */
+    book?: unknown;
   } | null;
   days: LearningDay[];
 };
