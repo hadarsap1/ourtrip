@@ -50,6 +50,19 @@ describe("readWorkbooks", () => {
     expect(readWorkbooks({ book: good })).toHaveLength(1);
     expect(readWorkbooks(null)).toEqual([]);
   });
+  it("reads the questions in words and the maze marks", () => {
+    const words = {
+      ...good,
+      pages: [
+        { n: 2, l: [], a: [], x: [{ q: "מִי?", o: ["אַבָּא", "אִמָּא"], a: { ans: 0, t: [1, 0] } }] },
+        { n: 10, l: ["doll ?b suf ?b"], a: [[{ ans: 0, t: [1, 0] }, { ans: 1, t: [1] }]] },
+      ],
+    };
+    const [b] = readWorkbooks({ books: [words] });
+    expect(b.pages[0].x[0].a).toEqual({ ans: 0, t: [1, 0] });
+    expect(b.pages[1].a[0]).toHaveLength(2);
+    expect(readWorkbook({ ...words, pages: [{ n: 2, l: [], a: [], x: [{ q: 5, o: [], a: { ans: 0, t: [] } }] }] })).toBeNull();
+  });
   it("refuses a row whose answers do not match its places", () => {
     const bad = { ...math, pages: [{ n: 4, l: ["8*suf ? ?s"], a: [[{ ans: 8, t: [] }]] }] };
     expect(readWorkbooks({ books: [bad] })).toEqual([]);

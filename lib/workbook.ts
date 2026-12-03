@@ -8,7 +8,9 @@
 export type BookAnswer = { ans: number; t: number[] };
 /** A row as on paper: tokens (a number, a symbol, "3*sym" a group, + - =, and the answer places
  *  "?" a number, "?s" which side is bigger, "?i" a symbol of `o`), with what he answered at each place. */
-export type BookPage = { n: number; l: string[][]; a: BookAnswer[][]; o: string[]; h: string; i: string };
+/** A question in words: the question, the choices that matter, what he answered (indices into o). */
+export type BookText = { q: string; o: string[]; a: BookAnswer };
+export type BookPage = { n: number; l: string[][]; a: BookAnswer[][]; o: string[]; h: string; i: string; x: BookText[] };
 export type Workbook = {
   id: string;
   t: string;
@@ -20,7 +22,7 @@ export type Workbook = {
 };
 
 const isNum = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x);
-const TOKEN = /^(\d{1,3}|[a-zA-Z]{1,20}|\d{1,2}\*[a-zA-Z]{1,20}|[+\-=]|\?|\?s|\?i)$/;
+const TOKEN = /^(\d{1,3}|[a-zA-Z]{1,20}|\d{1,2}\*[a-zA-Z]{1,20}|[+\-=]|\?|\?s|\?i|\?b)$/;
 const SYMBOL = /^[a-zA-Z]{1,20}$/;
 const OLD_LINE = /^[a-zA-Z0-9+\-]+=(\d+|\?)$/;
 
@@ -56,8 +58,8 @@ export function readWorkbook(raw: unknown): Workbook | null {
   const pages: BookPage[] = [];
   for (const p of b.pages as unknown[]) {
     if (!p || typeof p !== "object") return null;
-    const { n, l, a, o, h, i: ins } = p as Record<string, unknown>;
-    if (!isNum(n) || !Array.isArray(l) || !Array.isArray(a) || l.length !== a.length || l.length > 12) return null;
+    const { n, l, a, o, h, i: ins, x } = p as Record<string, unknown>;
+    if (!isNum(n) || !Array.isArray(l) || !Array.isArray(a) || l.length !== a.length || l.length > 24) return null;
     const rows: string[][] = [];
     const answers: BookAnswer[][] = [];
     for (let i = 0; i < l.length; i++) {
@@ -73,7 +75,18 @@ export function readWorkbook(raw: unknown): Workbook | null {
     const syms = Array.isArray(o) ? o.filter((x): x is string => typeof x === "string" && SYMBOL.test(x)).slice(0, 8) : [];
     // the page title and instruction, as on the worksheet; only ever drawn on the canvas
     const text = (x: unknown) => (typeof x === "string" && x.length <= 200 ? x : "");
-    pages.push({ n, l: rows, a: answers, o: syms, h: text(h), i: text(ins) });
+    const texts: BookText[] = [];
+    if (x !== undefined) {
+      if (!Array.isArray(x) || x.length > 20) return null;
+      for (const it of x) {
+        const { q, o: opts, a: ans } = (it ?? {}) as Record<string, unknown>;
+        const got = readAnswer(ans);
+        if (typeof q !== "string" || q.length > 200 || !Array.isArray(opts) || opts.length > 12 || !got) return null;
+        if (!opts.every((v) => typeof v === "string" && v.length <= 80)) return null;
+        texts.push({ q, o: opts as string[], a: got });
+      }
+    }
+    pages.push({ n, l: rows, a: answers, o: syms, h: text(h), i: text(ins), x: texts });
   }
   return {
     id: typeof b.id === "string" ? b.id : "",
@@ -105,16 +118,38 @@ const loadImg = (src: string) =>
 const SIGN: Record<number, string> = { 1: ">", 2: "<", 3: "=" };
 type Imgs = Record<string, HTMLImageElement>;
 
-/** A row of a symbol grid (the sudoku): fixed cells, the answer framed (green on the first try,
- *  orange after mistakes), the wrong symbols small and crossed out beside it. */
+/** A row of a symbol grid (the sudoku, the maze): fixed cells, the answer framed (green on the first
+ *  try, orange after mistakes), the wrong symbols small and crossed out beside it. "?b" marks the
+ *  cell before it: a right thing framed, a wrong pick crossed out. */
 function gridRow(g: CanvasRenderingContext2D, toks: string[], ans: BookAnswer[], o: string[], imgs: Imgs, x0: number, cy: number) {
   const CW = 150, IC = 76, SM = 34;
-  let ai = 0;
+  const cells = toks.filter((t) => t !== "?b").length;
+  let ai = 0, c = -1;
   const pic = (id: string | undefined, px: number, py: number, sz: number) => {
     if (id && imgs[id]) g.drawImage(imgs[id], px, py - sz / 2, sz, sz);
   };
-  toks.forEach((t, i) => {
-    const x = x0 + i * CW;
+  toks.forEach((t) => {
+    if (t === "?b") {
+      const a = ans[ai++] ?? { ans: 0, t: [] };
+      const x = x0 + c * CW;
+      if (!a.t.length) return;
+      if (a.ans === 1) {
+        g.strokeStyle = a.t[0] === 1 ? "#16a34a" : "#f59e0b";
+        g.lineWidth = 5;
+        g.strokeRect(x + 8, cy - IC / 2 - 4, IC + 8, IC + 8);
+      }
+      if (a.ans === 0 && a.t.includes(1)) {
+        g.strokeStyle = "#dc2626";
+        g.lineWidth = 5;
+        g.beginPath();
+        g.moveTo(x + 8, cy + IC / 2);
+        g.lineTo(x + IC + 16, cy - IC / 2);
+        g.stroke();
+      }
+      return;
+    }
+    c++;
+    const x = x0 + c * CW;
     g.strokeStyle = "#94a3b8";
     g.lineWidth = 2;
     g.strokeRect(x, cy - 48, CW, 96);
@@ -141,12 +176,47 @@ function gridRow(g: CanvasRenderingContext2D, toks: string[], ans: BookAnswer[],
       g.stroke();
     });
   });
-  return toks.length * CW;
+  return cells * CW;
+}
+
+/** A question in words, right to left: the question, the wrong answers crossed out, the right one in green. */
+function textRow(g: CanvasRenderingContext2D, it: BookText, right: number, cy: number) {
+  let xr = right;
+  g.direction = "rtl";
+  g.textAlign = "right";
+  g.font = "32px Arial";
+  g.fillStyle = "#111";
+  g.fillText(it.q, xr, cy);
+  xr -= g.measureText(it.q).width + 40;
+  const put = (t: string, color: string, cross = false) => {
+    g.font = "bold 32px Arial";
+    g.fillStyle = color;
+    g.fillText(t, xr, cy);
+    const w = g.measureText(t).width;
+    if (cross) {
+      g.strokeStyle = "#dc2626";
+      g.lineWidth = 4;
+      g.beginPath();
+      g.moveTo(xr + 4, cy - 12);
+      g.lineTo(xr - w - 4, cy + 12);
+      g.stroke();
+    }
+    xr -= w + 24;
+  };
+  const a = it.a;
+  for (const v of a.t) if (v !== a.ans) put(it.o[v] ?? "?", "#dc2626", true);
+  if (!a.t.length) put("?", "#94a3b8");
+  else {
+    put(it.o[a.ans] ?? "", "#16a34a");
+    if (a.t[0] === a.ans) put("✓", "#16a34a");
+  }
+  g.direction = "ltr";
+  g.textAlign = "left";
 }
 
 /** One row left to right at scale s; returns its width (dry: measure only). */
 function drawRow(g: CanvasRenderingContext2D, toks: string[], ans: BookAnswer[], o: string[], imgs: Imgs, x0: number, cy: number, s: number, dry: boolean) {
-  if (o.length) return dry ? toks.length * 150 : gridRow(g, toks, ans, o, imgs, x0, cy);
+  if (o.length || toks.includes("?b")) return dry ? toks.filter((t) => t !== "?b").length * 150 : gridRow(g, toks, ans, o, imgs, x0, cy);
   let x = x0, ai = 0;
   const IC = 76 * s, GAP = 18 * s;
   const txt = (t: string, color: string, size = 58) => {
@@ -262,7 +332,11 @@ export async function workbookCanvases(b: Workbook, text: PdfText): Promise<HTML
   for (const p of b.pages) {
     const head = headLines(g, p, W - 2 * M - 60);
     const headH = head.length ? head.length * 44 + 20 : 0;
-    const h = headH + p.l.length * ROW + 50;
+    const XR = 58;
+    const fix = headH + p.x.length * XR + 50;
+    // a long page (16 exercises) gets shorter rows, to stay on one sheet
+    const row = Math.min(ROW, p.l.length ? (H - 2 * M - fix) / p.l.length : ROW);
+    const h = fix + p.l.length * row;
     if (y + h > H - M) page();
     g.direction = "ltr";
     g.textAlign = "left";
@@ -282,10 +356,11 @@ export async function workbookCanvases(b: Workbook, text: PdfText): Promise<HTML
     g.direction = "ltr";
     g.textAlign = "left";
     p.l.forEach((toks, i) => {
-      const cy = y + headH + 30 + i * ROW + ROW / 2;
+      const cy = y + headH + 30 + i * row + row / 2;
       const w = drawRow(g, toks, p.a[i], p.o, imgs, LEFT, cy, 1, true);
-      drawRow(g, toks, p.a[i], p.o, imgs, LEFT, cy, Math.min(1, (W - M - 30 - LEFT) / w), false);
+      drawRow(g, toks, p.a[i], p.o, imgs, LEFT, cy, Math.min(row / ROW, (W - M - 30 - LEFT) / w), false);
     });
+    p.x.forEach((it, k) => textRow(g, it, W - M - 30, y + headH + 30 + p.l.length * row + k * XR + XR / 2));
     y += h + 36;
   }
   return out;
