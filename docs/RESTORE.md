@@ -23,7 +23,7 @@
 ## הפעלה חד-פעמית (כ-15 דקות)
 
 ### 1. Google Cloud - הרשאה ל-Drive
-1. נכנסים ל-[Google Cloud Console](https://console.cloud.google.com/), לאותו פרויקט שבו מוגדרת ההתחברות עם Google (או לפרויקט חדש).
+1. יוצרים **פרויקט נפרד** ב-[Google Cloud](https://console.cloud.google.com/projectcreate) בשם `OurTrip Backup`. לא משתמשים בפרויקט של ההתחברות: שם מוגדרת גם הרשאת Gmail, ופרסום שלו ל-In production עלול לדרוש אימות מ-Google ולפגוע בהתחברות.
 2. **APIs & Services → Library** → מחפשים **Google Drive API** → **Enable**.
 3. **OAuth consent screen** (או **Google Auth Platform → Audience**): מוודאים שהסטטוס הוא **In production**. אם הוא Testing, ההרשאה פגה אחרי 7 ימים והגיבוי ייפסק.
 4. **Credentials → Create credentials → OAuth client ID**:
