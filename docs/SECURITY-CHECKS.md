@@ -3723,3 +3723,4 @@ No table and no policy change. One new function, one changed.
 | Response carries counts and file names only, no row data | ✅ |
 | vitest (923), lint, build | ✅ local |
 | Live (04/12): `backup_kids_progress` anon=false, authenticated=false, service_role=true, no `access` key; backup-drive without the cron secret → 401 | ✅ live |
+| Live first run (04/12, after the Google secrets): 52 tables, 0 failed, 7/7 episodes (60.8 MB) in 28 s; second run copied 0 audio and replaced the day's texts file; `check_backup_freshness()` → weekly ok, drive ok | ✅ live |
