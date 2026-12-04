@@ -37,7 +37,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { cronSecretOk } from "../_shared/cronAuth.ts";
-import { DRIVE_TABLES } from "../_shared/backupTables.ts";
+import { DRIVE_TABLES, orderKeysFor } from "../_shared/backupTables.ts";
 import {
   AUDIO_FOLDER,
   CHUNK_BYTES,
@@ -151,9 +151,9 @@ async function putJson(token: string, folder: string, name: string, content: str
 // ---------- Supabase reads ----------
 
 async function readTable(table: string) {
-  return selectAllRows(async (from, to, orderById) => {
+  return selectAllRows(orderKeysFor(table), async (from, to, order) => {
     let query = service.from(table).select("*");
-    if (orderById) query = query.order("id");
+    for (const col of order) query = query.order(col);
     return await query.range(from, to);
   });
 }

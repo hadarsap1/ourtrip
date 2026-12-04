@@ -25,7 +25,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { cronSecretOk } from "../_shared/cronAuth.ts";
-import { TABLES } from "../_shared/backupTables.ts";
+import { TABLES, orderKeysFor } from "../_shared/backupTables.ts";
 import { selectAllRows } from "../_shared/driveBackup.ts";
 
 // Since 00052 the secret is generated and kept in the database (it never
@@ -65,9 +65,9 @@ Deno.serve(async (req) => {
   for (const table of TABLES) {
     // Paged (04/12/2026): a single select returns at most 1000 rows and does
     // not say it stopped, so a table past 1000 rows was silently cut short.
-    const { rows, error } = await selectAllRows(async (from, to, orderById) => {
+    const { rows, error } = await selectAllRows(orderKeysFor(table), async (from, to, order) => {
       let query = service.from(table).select("*");
-      if (orderById) query = query.order("id");
+      for (const col of order) query = query.order(col);
       return await query.range(from, to);
     });
     if (error) {

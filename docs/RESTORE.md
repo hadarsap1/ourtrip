@@ -40,13 +40,15 @@
 
 ההרשאה `drive.file` מאפשרת לגיבוי לראות רק קבצים שהוא עצמו יצר, ולא שום דבר אחר ב-Drive שלך.
 
-### 3. Supabase - סודות, פונקציה, מיגרציה
-1. Supabase Dashboard → **Edge Functions → Secrets** → מוסיפים שלושה:
-   - `GOOGLE_DRIVE_CLIENT_ID`
-   - `GOOGLE_DRIVE_CLIENT_SECRET`
-   - `GOOGLE_DRIVE_REFRESH_TOKEN`
-2. מפעילים את הפונקציה `backup-drive` (עם `verify_jwt = false`, כמו ב-`supabase/config.toml`), ופורסים מחדש את `backup-weekly` ואת `push-send`.
-3. מריצים את המיגרציה `00119_backup_drive.sql`.
+### 3. Supabase - שלושה סודות
+הפונקציה, המיגרציה והתזמון כבר פרוסים (04/12/2026). נשאר רק להוסיף את הסודות:
+
+Supabase Dashboard → **Edge Functions → Secrets** → מוסיפים שלושה:
+- `GOOGLE_DRIVE_CLIENT_ID`
+- `GOOGLE_DRIVE_CLIENT_SECRET`
+- `GOOGLE_DRIVE_REFRESH_TOKEN`
+
+עד שהסודות מוגדרים, תגיע כל בוקר התראה "הגיבוי ל-Google Drive לא הצליח". זה בכוונה, כדי שלא יישכח.
 
 ### 4. בדיקה
 ב-SQL Editor מריצים פעם אחת ידנית:

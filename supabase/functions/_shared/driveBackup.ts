@@ -98,20 +98,21 @@ export type PageResult = { data: Row[] | null; error: { message: string; code?: 
  * Every row of a table, a page at a time. PostgREST returns at most
  * `max_rows` (1000 on Supabase) for one select, and says nothing when it cuts
  * a result short - a plain select("*") on a table past 1000 rows is a backup
- * that silently loses the rest. Pages are ordered by id; a table without an
- * id column (read receipts, steps) is paged unordered, which is safe for the
- * small tables that are like that.
+ * that silently loses the rest (place_options had 1218 on 04/12/2026). Pages
+ * are ordered by `orderBy` (backupTables.orderKeysFor); if that column does
+ * not exist the table is read unordered rather than not at all.
  */
 export async function selectAllRows(
-  page: (from: number, to: number, orderById: boolean) => Promise<PageResult>,
+  orderBy: string[],
+  page: (from: number, to: number, orderBy: string[]) => Promise<PageResult>,
 ): Promise<{ rows: Row[]; error: string | null }> {
-  let orderById = true;
+  let order = orderBy;
   const rows: Row[] = [];
   for (let from = 0; ; from += PAGE_ROWS) {
-    let res = await page(from, from + PAGE_ROWS - 1, orderById);
-    if (res.error && orderById && from === 0 && (res.error.code === "42703" || /column .*id.* does not exist/i.test(res.error.message))) {
-      orderById = false;
-      res = await page(from, from + PAGE_ROWS - 1, false);
+    let res = await page(from, from + PAGE_ROWS - 1, order);
+    if (res.error && order.length > 0 && from === 0 && (res.error.code === "42703" || /column .* does not exist/i.test(res.error.message))) {
+      order = [];
+      res = await page(from, from + PAGE_ROWS - 1, order);
     }
     if (res.error) return { rows, error: res.error.message };
     const got = res.data ?? [];

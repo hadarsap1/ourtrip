@@ -100,6 +100,36 @@ export const DRIVE_EXCLUDED: readonly string[] = [
   "kid_device_registrations",
   "step_tokens",
   "guest_join_links",
+  // the FX cache (23k rows by 12/2026): fetched again from the rate API
+  "fx_rates",
 ];
 
 export const DRIVE_TABLES: readonly string[] = TABLES.filter((t) => !DRIVE_EXCLUDED.includes(t));
+
+/**
+ * Page order for tables without an `id` column: their primary key (read from
+ * the live schema 04/12/2026). Paging without an order can repeat or skip
+ * rows between pages. Every other table is ordered by id.
+ */
+export const ORDER_KEYS: Record<string, string[]> = {
+  ai_usage: ["member_id", "fn", "day"],
+  daily_steps: ["member_id", "date"],
+  document_pin: ["trip_id"],
+  emergency_info: ["trip_id", "country_code"],
+  feedback_pushes: ["target_id"],
+  feedback_seen: ["member_id", "target_id"],
+  friend_push_settings: ["trip_id"],
+  friend_push_state: ["link_id", "member_id"],
+  friend_reads: ["link_id", "member_id"],
+  fx_rates: ["day", "currency"],
+  guest_email_optins: ["member_id"],
+  guest_join_links: ["trip_id"],
+  guest_update_pushes: ["target_id"],
+  guests_allowlist: ["trip_id", "email"],
+  message_reads: ["message_id", "member_id"],
+  post_photos: ["post_id", "photo_id"],
+  trip_ai_settings: ["trip_id"],
+  trip_budget: ["trip_id"],
+};
+
+export const orderKeysFor = (table: string): string[] => ORDER_KEYS[table] ?? ["id"];

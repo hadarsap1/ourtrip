@@ -9,7 +9,7 @@ import {
   totalFromContentRange,
   selectAllRows,
 } from "./driveBackup";
-import { DRIVE_EXCLUDED, DRIVE_TABLES, TABLES } from "./backupTables";
+import { DRIVE_EXCLUDED, DRIVE_TABLES, ORDER_KEYS, TABLES, orderKeysFor } from "./backupTables";
 
 const ep = (id: string, file_path: string, extra: Partial<{ title: string; mime_type: string }> = {}) => ({
   id,
@@ -27,6 +27,12 @@ describe("drive backup tables", () => {
     for (const t of ["documents", "document_pin", "document_passkeys", "push_subscriptions", "kid_devices", "step_tokens"]) {
       expect(DRIVE_TABLES).not.toContain(t);
     }
+  });
+  it("leaves the FX cache out and orders id-less tables by their key", () => {
+    expect(DRIVE_TABLES).not.toContain("fx_rates");
+    expect(orderKeysFor("fx_rates")).toEqual(["day", "currency"]);
+    expect(orderKeysFor("posts")).toEqual(["id"]);
+    for (const t of Object.keys(ORDER_KEYS)) expect(TABLES as readonly string[]).toContain(t);
   });
   it("excludes only tables that exist in the backup list", () => {
     for (const t of DRIVE_EXCLUDED) expect(TABLES as readonly string[]).toContain(t);
@@ -70,22 +76,22 @@ describe("chunks", () => {
 });
 
 describe("selectAllRows", () => {
-  const table = (n: number, hasId = true) => async (from: number, to: number, orderById: boolean) => {
-    if (orderById && !hasId) return { data: null, error: { message: "column x.id does not exist", code: "42703" } };
+  const table = (n: number, hasId = true) => async (from: number, to: number, order: string[]) => {
+    if (order.includes("id") && !hasId) return { data: null, error: { message: "column x.id does not exist", code: "42703" } };
     const all = Array.from({ length: n }, (_, i) => ({ id: String(i) }));
     return { data: all.slice(from, to + 1), error: null };
   };
   it("reads past the 1000-row cap", async () => {
-    const r = await selectAllRows(table(2500));
+    const r = await selectAllRows(["id"], table(2500));
     expect(r.error).toBeNull();
     expect(r.rows).toHaveLength(2500);
   });
   it("falls back to unordered pages for a table without id", async () => {
-    const r = await selectAllRows(table(10, false));
+    const r = await selectAllRows(["id"], table(10, false));
     expect(r.rows).toHaveLength(10);
   });
   it("reports an error", async () => {
-    const r = await selectAllRows(async () => ({ data: null, error: { message: "nope" } }));
+    const r = await selectAllRows(["id"], async () => ({ data: null, error: { message: "nope" } }));
     expect(r.error).toBe("nope");
   });
 });

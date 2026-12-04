@@ -3721,4 +3721,5 @@ No table and no policy change. One new function, one changed.
 | Drive copy leaves out the vault (`documents`, `document_pin`, `document_passkeys`) and live credentials (push endpoints, kid device secrets, step tokens, guest join token) | ✅ `DRIVE_EXCLUDED`, driveBackup.test.ts |
 | Google credential: refresh token in function secrets only, never in the repo or DB; scope `drive.file` | ✅ by construction |
 | Response carries counts and file names only, no row data | ✅ |
-| vitest (922), lint, build | ✅ local |
+| vitest (923), lint, build | ✅ local |
+| Live (04/12): `backup_kids_progress` anon=false, authenticated=false, service_role=true, no `access` key; backup-drive without the cron secret → 401 | ✅ live |
