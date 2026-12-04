@@ -25,6 +25,8 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { cronSecretOk } from "../_shared/cronAuth.ts";
+import { TABLES } from "../_shared/backupTables.ts";
+import { selectAllRows } from "../_shared/driveBackup.ts";
 
 // Since 00052 the secret is generated and kept in the database (it never
 // passes through a file or a dashboard): the jobs send it, and this asks the
@@ -44,84 +46,9 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
-// Every public table carrying trip content. Storage objects (photos, docs,
-// booking files) are backed by Supabase's own bucket durability and are not
-// re-exported here - this is a structured-data snapshot.
-//
-// Keep this in step with the schema. `document_pin` in particular is not
-// optional: it holds the per-vault salt, and without that row the passphrase
-// cannot re-derive the key, so every locked document is lost for good.
-const TABLES = [
-  "trips",
-  "members",
-  "kid_devices",
-  "kid_device_registrations",
-  "itinerary_days",
-  "itinerary_items",
-  "bookings",
-  "booking_files",
-  "budget_categories",
-  "expenses",
-  "expense_receipts",
-  "cash_adjustments",
-  "documents",
-  "document_pin",
-  "document_passkeys",
-  // before photos: photos.album_id points here (00087)
-  "albums",
-  "photos",
-  "google_photos",
-  "messages",
-  "message_reads",
-  "guests_allowlist",
-  "guest_join_links",
-  "guest_join_requests",
-  "map_pins",
-  "routes",
-  "place_options",
-  "destination_facts",
-  "country_profiles",
-  "jar_quotes",
-  "visa_requirements",
-  "checklists",
-  "checklist_items",
-  "pocket_money",
-  "pocket_expenses",
-  "emergency_info",
-  "phrasebook_entries",
-  "push_subscriptions",
-  // what guests were already told by push (00100): restored with it, a
-  // restore does not push every old update again
-  "guest_update_pushes",
-  // comments and likes parents were already told about (00104): restored
-  // with it, a restore does not push every old comment again
-  "feedback_pushes",
-  // guests who asked for the daily email (00101)
-  "guest_email_optins",
-  "fx_rates",
-  // sharing (00043-00045) and steps (00041-00042) - lib/backupTables.test.ts
-  // now fails the build when a table is missing here
-  "posts",
-  "post_photos",
-  "episodes",
-  "comments",
-  "reactions",
-  "feedback_seen",
-  "content_views",
-  // guests opening the app (00118); kept 90 days
-  "guest_visits",
-  "daily_steps",
-  "step_tokens",
-  "ai_usage",
-  "trip_ai_settings",
-  "trip_budget",
-  // friends and their private chats (00110)
-  "friend_links",
-  "friend_messages",
-  "friend_reads",
-  "friend_push_settings",
-  "friend_push_state",
-] as const;
+// The table list lives in _shared/backupTables.ts since the Drive backup
+// (backup-drive) reads the same tables.
+
 
 Deno.serve(async (req) => {
   if (!(await cronAuthorized(req))) return json({ ok: false, error: "forbidden" }, 401);
@@ -136,15 +63,21 @@ Deno.serve(async (req) => {
   const failed: Record<string, string> = {};
 
   for (const table of TABLES) {
-    const { data, error } = await service.from(table).select("*");
+    // Paged (04/12/2026): a single select returns at most 1000 rows and does
+    // not say it stopped, so a table past 1000 rows was silently cut short.
+    const { rows, error } = await selectAllRows(async (from, to, orderById) => {
+      let query = service.from(table).select("*");
+      if (orderById) query = query.order("id");
+      return await query.range(from, to);
+    });
     if (error) {
       // Do not abort - see the incident note at the top of this file.
-      failed[table] = error.message;
-      console.error(`backup-weekly: ${table}: ${error.message}`);
+      failed[table] = error;
+      console.error(`backup-weekly: ${table}: ${error}`);
       continue;
     }
-    tables[table] = data ?? [];
-    counts[table] = data?.length ?? 0;
+    tables[table] = rows;
+    counts[table] = rows.length;
   }
 
   // A run where nothing at all could be read is a real failure - writing an

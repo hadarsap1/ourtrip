@@ -27,8 +27,8 @@ function tablesFromMigrations(): Set<string> {
 }
 
 function tablesInBackup(): Set<string> {
-  const src = readFileSync(join(root, "supabase/functions/backup-weekly/index.ts"), "utf8");
-  const list = src.slice(src.indexOf("const TABLES = ["), src.indexOf("] as const"));
+  const src = readFileSync(join(root, "supabase/functions/_shared/backupTables.ts"), "utf8");
+  const list = src.slice(src.indexOf("export const TABLES = ["), src.indexOf("] as const"));
   return new Set([...list.matchAll(/"([a-z_]+)"/g)].map((m) => m[1]));
 }
 

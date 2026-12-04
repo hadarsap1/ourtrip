@@ -3706,3 +3706,19 @@ No schema change, no new policy. The button only calls what each screen already 
 | Button rendered only in the parents' "מחכה לך" card (owners only, TodayScreen parents' branch) | ✅ by construction |
 | Push counts kept in the service worker's META_CACHE on the device only - no server data | ✅ |
 | tsc, lint, vitest (911), build | ✅ local |
+
+## Daily backup to Google Drive (04/12/2026, 00119, DECISIONS #87)
+
+No table and no policy change. One new function, one changed.
+
+| Check | Result |
+|---|---|
+| `backup_kids_progress()`: anon cannot execute | ✅ probe 119 (local, all 119 migrations) |
+| `backup_kids_progress()`: authenticated (owner, kid, guest) cannot execute | ✅ probe 119 |
+| `backup_kids_progress()`: service_role can; never returns `kids_progress.access` (code hashes) or `.token` | ✅ probe 119 |
+| `check_backup_freshness()` still not executable by authenticated | ✅ probe 119 |
+| `backup-drive` refuses a call without the cron secret (`cronSecretOk`, fails closed) | ✅ by construction (same helper as backup-weekly) |
+| Drive copy leaves out the vault (`documents`, `document_pin`, `document_passkeys`) and live credentials (push endpoints, kid device secrets, step tokens, guest join token) | ✅ `DRIVE_EXCLUDED`, driveBackup.test.ts |
+| Google credential: refresh token in function secrets only, never in the repo or DB; scope `drive.file` | ✅ by construction |
+| Response carries counts and file names only, no row data | ✅ |
+| vitest (922), lint, build | ✅ local |

@@ -7,7 +7,8 @@
 //   - guest-request : someone asked to join through the join link (00054) → owners
 //   - daily (cron)  : rain-on-outdoor-day alert + flight check-in 24h reminder
 //   - backup-stale  : the weekly backup has not landed → owners (migration
-//                     00026; see the incident note in backup-weekly)
+//                     00026; see the incident note in backup-weekly);
+//                     kind=drive: the daily Google Drive copy (00119)
 //   - hourly (cron, 1.11): in the family's LOCAL time - 09:00 cancellation +
 //                     visa deadlines, 19:00 tomorrow digest (silent when
 //                     tomorrow is empty and nothing is pending), 20:00 evening
@@ -480,7 +481,7 @@ async function handleFriendMessages(): Promise<number | string> {
 /** The weekly backup has gone stale. Sent by check_backup_freshness (00026),
  *  which exists because a failing backup is otherwise completely silent -
  *  cron reports success for a merely-queued request. Owners only. */
-async function handleBackupStale(ageDays: number): Promise<number> {
+async function handleBackupStale(ageDays: number, kind: "weekly" | "drive" = "weekly"): Promise<number> {
   const { data: trip } = await service
     .from("trips")
     .select("id")
@@ -488,6 +489,20 @@ async function handleBackupStale(ageDays: number): Promise<number> {
     .limit(1)
     .maybeSingle();
   if (!trip) return 0;
+
+  // kind=drive (00119): the daily copy to Google Drive (backup-drive) failed,
+  // or check_backup_freshness found its last success too old
+  if (kind === "drive") {
+    return pushToMembers(await ownerIds(trip.id), {
+      title: "⚠️ הגיבוי ל-Google Drive לא הצליח",
+      body:
+        ageDays < 0
+          ? "הגיבוי היומי של הטקסטים והפודקאסט לא נשמר - כדאי לבדוק מה קרה"
+          : `הגיבוי האחרון ל-Drive בן ${ageDays} ימים - כדאי לבדוק מה קרה`,
+      url: "/more",
+      tag: "backup-drive",
+    });
+  }
 
   return pushToMembers(await ownerIds(trip.id), {
     title: "⚠️ הגיבוי השבועי לא רץ",
@@ -746,6 +761,7 @@ Deno.serve(async (req) => {
     request_id?: string;
     link_id?: string;
     age_days?: number;
+    kind?: string;
   };
   try {
     body = await req.json();
@@ -795,7 +811,7 @@ Deno.serve(async (req) => {
       }
       case "backup-stale": {
         const age = typeof body.age_days === "number" ? body.age_days : -1;
-        return json({ ok: true, sent: await handleBackupStale(age) });
+        return json({ ok: true, sent: await handleBackupStale(age, body.kind === "drive" ? "drive" : "weekly") });
       }
       default:
         return json({ ok: false, error: "unknown type" }, 400);

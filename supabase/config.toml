@@ -43,6 +43,11 @@ verify_jwt = false
 [functions.backup-weekly]
 verify_jwt = false
 
+# Invoked daily by pg_cron (00119): copies texts and podcast audio to the
+# owner's Google Drive. Checks the shared cron secret.
+[functions.backup-drive]
+verify_jwt = false
+
 # Invoked hourly by pg_cron (00101), checks the shared cron secret, sends the
 # guests' daily email in the 08:00 hour in Israel. Returns only counts.
 [functions.guest-digest]
