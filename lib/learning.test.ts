@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayRows, gameFor, gameLink, toMinutes, weekSummary } from "./learning";
+import { activeMarks, dayRows, gameFor, gameLink, READING_MARKS, toggleMark, toMinutes, weekSummary } from "./learning";
 
 describe("learning", () => {
   it("gives each kid their own game and nobody else one", () => {
@@ -32,5 +32,17 @@ describe("learning", () => {
     );
     expect(weekSummary(rows)).toEqual({ days: 2, minutes: 3, answers: 10, percent: 70 });
     expect(toMinutes(0)).toBe(0);
+  });
+
+  it("uses every mark until the parents set them, and only known marks after", () => {
+    expect(activeMarks(null).size).toBe(READING_MARKS.length);
+    expect(activeMarks(undefined).size).toBe(READING_MARKS.length);
+    expect([...activeMarks(["patah", "kamatz", "nope"])]).toEqual(["kamatz", "patah"]);
+    expect(activeMarks([]).size).toBe(0);
+  });
+
+  it("toggles a mark and keeps the teaching order", () => {
+    expect(toggleMark(activeMarks(["patah"]), "kamatz")).toEqual(["kamatz", "patah"]);
+    expect(toggleMark(activeMarks(["kamatz", "patah"]), "kamatz")).toEqual(["patah"]);
   });
 });

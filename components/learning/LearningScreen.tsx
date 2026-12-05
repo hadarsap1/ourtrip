@@ -6,9 +6,21 @@ import { SegmentedControl } from "@/components/SegmentedControl";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ScreenSkeleton } from "@/components/ui/Skeleton";
-import { loadLearning } from "@/lib/data/learning";
+import { useOfflineStatus } from "@/components/OfflineBanner";
+import { Chip } from "@/components/ui/Chip";
+import { loadLearning, saveReadingMarks } from "@/lib/data/learning";
 import { formatDate, formatShortDate, todayISO } from "@/lib/format";
-import { dayRows, weekSummary, type DayRow, type LearningChild } from "@/lib/learning";
+import {
+  activeMarks,
+  dayRows,
+  READING_MARK_KIDS,
+  READING_MARKS,
+  toggleMark,
+  weekSummary,
+  type DayRow,
+  type LearningChild,
+  type ReadingMark,
+} from "@/lib/learning";
 import { shareFile } from "@/lib/shareFile";
 import { strings } from "@/lib/strings";
 import { useMember } from "@/lib/useMember";
@@ -128,6 +140,62 @@ function WorkbookCard({ book, name }: { book: Workbook; name: string }) {
   );
 }
 
+/** The niqqud marks the kid knows (00119). Each tap saves at once; the game
+ *  pulls them the next time it opens online. Shown before any practice came
+ *  in, so the parents can set them before the first game. */
+function MarksCard({ child }: { child: LearningChild }) {
+  const { online } = useOfflineStatus();
+  const [marks, setMarks] = useState(() => activeMarks(child.marks));
+  const [set, setSet] = useState(Array.isArray(child.marks));
+  const [status, setStatus] = useState("");
+  const [saving, setSaving] = useState(false);
+  const tap = (mark: ReadingMark) => {
+    if (saving || !online) return;
+    const next = toggleMark(marks, mark);
+    if (next.length === 0) return setStatus(s.marksNone);
+    const before = marks;
+    setMarks(new Set(next));
+    setSaving(true);
+    setStatus(s.marksSaving);
+    saveReadingMarks(child.id, next)
+      .then(() => {
+        setSet(true);
+        setStatus(s.marksSaved);
+      })
+      .catch(() => {
+        setMarks(before);
+        setStatus(s.marksFailed);
+      })
+      .finally(() => setSaving(false));
+  };
+  return (
+    <section className={card}>
+      <div>
+        <h2 className="text-lg font-extrabold text-ink">{s.marksTitle.replace("{name}", child.name)}</h2>
+        <p className="text-sm text-muted">
+          {set
+            ? s.marksCount.replace("{n}", String(marks.size)).replace("{total}", String(READING_MARKS.length))
+            : s.marksUnset}
+        </p>
+      </div>
+      <p className="text-sm text-ink-soft">{s.marksHint}</p>
+      <div className="flex flex-wrap gap-2">
+        {READING_MARKS.map((m) => (
+          <Chip key={m} selected={marks.has(m)} disabled={!online} onClick={() => tap(m)} className="min-h-11">
+            <span aria-hidden="true" className="text-lg leading-none">
+              {s.mark[m].sample}
+            </span>
+            {s.mark[m].name}
+          </Chip>
+        ))}
+      </div>
+      <p aria-live="polite" className="min-h-5 text-sm text-muted">
+        {online ? status : s.marksOffline}
+      </p>
+    </section>
+  );
+}
+
 function ChildReport({ child }: { child: LearningChild }) {
   const rows = dayRows(child.days, todayISO());
   const week = weekSummary(rows);
@@ -135,8 +203,16 @@ function ChildReport({ child }: { child: LearningChild }) {
   const weak = child.snapshot?.weak ?? [];
   const groups = child.snapshot?.groups ?? [];
   const books = readWorkbooks(child.snapshot);
+  const marksCard = READING_MARK_KIDS.has(child.id) ? (
+    <MarksCard key={JSON.stringify(child.marks ?? null)} child={child} />
+  ) : null;
   if (!child.updated)
-    return <p className={`${card} text-ink-soft`}>{s.nothingYet.replace("{name}", child.name)}</p>;
+    return (
+      <>
+        <p className={`${card} text-ink-soft`}>{s.nothingYet.replace("{name}", child.name)}</p>
+        {marksCard}
+      </>
+    );
   const updated = new Date(child.updated).toLocaleString("he-IL", {
     day: "2-digit",
     month: "2-digit",
@@ -205,6 +281,8 @@ function ChildReport({ child }: { child: LearningChild }) {
           </table>
         </details>
       </section>
+
+      {marksCard}
 
       {books.map((book) => (
         <WorkbookCard key={`${book.id}-${child.updated}`} book={book} name={child.name} />

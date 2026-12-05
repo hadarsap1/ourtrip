@@ -31,7 +31,31 @@ export type LearningChild = {
     book?: unknown;
   } | null;
   days: LearningDay[];
+  /** the niqqud marks the kid knows (00119); null = not set, the game uses every mark */
+  marks?: string[] | null;
 };
+
+/** The niqqud marks parents tick for a reading game (00119), in teaching
+ *  order. The keys match the database check and the game (masa-omer). */
+export const READING_MARKS = [
+  "kamatz", "patah", "hiriq", "tsere", "segol", "holam", "holam_male",
+  "shuruk", "kubutz", "shva", "hataf", "dagesh",
+] as const;
+export type ReadingMark = (typeof READING_MARKS)[number];
+
+/** Kids whose game reads the marks (only Omer's game has reading). */
+export const READING_MARK_KIDS = new Set(["omer"]);
+
+/** The marks a child's game uses now: every mark until the parents set them. */
+export function activeMarks(marks: string[] | null | undefined): Set<ReadingMark> {
+  if (!Array.isArray(marks)) return new Set(READING_MARKS);
+  return new Set(READING_MARKS.filter((m) => marks.includes(m)));
+}
+
+/** Toggle one mark; the result keeps the teaching order. */
+export function toggleMark(current: Set<ReadingMark>, mark: ReadingMark): ReadingMark[] {
+  return READING_MARKS.filter((m) => (m === mark ? !current.has(m) : current.has(m)));
+}
 
 export type DayRow = LearningDay & { minutes: number; percent: number | null };
 

@@ -2799,9 +2799,14 @@ export type Database = {
       day_trip_id: { Args: { p_day_id: string }; Returns: string }
       kids_game_token: { Args: never; Returns: string }
       kids_learning_report: { Args: never; Returns: Json }
+      kids_marks: { Args: { p_child: string; p_code: string }; Returns: Json }
       kids_push: {
         Args: { p_child: string; p_code: string; p_payload: Json }
         Returns: string
+      }
+      kids_set_marks: {
+        Args: { p_child: string; p_marks: string[] }
+        Returns: string[]
       }
       friend_redeem: {
         Args: {
