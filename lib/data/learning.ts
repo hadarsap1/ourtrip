@@ -34,3 +34,13 @@ export async function loadLearning(): Promise<{ children: LearningChild[]; saved
   if (hit) return { children: hit.data, savedAt: hit.savedAt };
   throw error ?? new Error("no data");
 }
+
+/** Parents only (kids_set_marks checks the role, 00120). Online only: the
+ *  game pulls the marks from the server, so a copy kept here would not reach it. */
+export async function saveReadingMarks(child: string, marks: string[]): Promise<string[]> {
+  const supabase = getSupabase();
+  if (!supabase) throw new Error("supabase not configured");
+  const { data, error } = await supabase.rpc("kids_set_marks", { p_child: child, p_marks: marks });
+  if (error || !Array.isArray(data)) throw error ?? new Error("not saved");
+  return data as string[];
+}

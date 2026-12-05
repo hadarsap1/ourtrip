@@ -3706,3 +3706,19 @@ No schema change, no new policy. The button only calls what each screen already 
 | Button rendered only in the parents' "מחכה לך" card (owners only, TodayScreen parents' branch) | ✅ by construction |
 | Push counts kept in the service worker's META_CACHE on the device only - no server data | ✅ |
 | tsc, lint, vitest (911), build | ✅ local |
+
+## 05/12/2026 - niqqud marks for Omer's reading game (decision 88, migration 00120)
+
+`kids_progress.child` gets `marks text[]` + `marks_at`, with a check constraint that allows only the 12 known mark keys. The schema stays closed (no grant to anon/authenticated, RLS on, as in 00113). Two new SECURITY DEFINER functions: `kids_set_marks(child, marks)` refuses every role but owner (checked in the function, not in the screen); `kids_marks(token, child)` is the game's only way in, gated by that kid's own token from 00115, the same gate as `kids_push`, and returns only that kid's marks. `kids_learning_report()` is unchanged apart from the extra `marks` field (still owners only). Rule 2: the marks are no document, budget or unshared content; kids and guests can neither read them through OurTrip nor change them.
+
+| Check | Result |
+|---|---|
+| Anon, kid, guest, revoked guest, outsider cannot set marks | ✅ probe 120 |
+| Owner sets marks; duplicates collapse, order fixed; the report carries them | ✅ probe 120 |
+| An unknown mark is refused (check constraint); an unknown child is refused | ✅ probe 120 |
+| Owner can clear to none; owner still cannot read `kids_progress.child` directly | ✅ probe 120 |
+| The game reads its marks with its own token; not with the other kid's token, a wrong one or none; the other kid's marks untouched | ✅ probe 120 |
+| Probe 113 (tokens, report) still passes with the new report | ✅ |
+| tsc, lint, vitest (914), build | ✅ local |
+| 00120 applied to production | ✅ 05/12/2026 (MCP `apply_migration`; live was at `00119_backup_drive`, so this one is 00120). Checked live: anon executes `kids_marks` only, not `kids_set_marks` nor the report; authenticated executes `kids_set_marks`, not `kids_marks`; `kids_progress.child` RLS on, no select for anon/authenticated; both kids' marks null (game uses every mark until set) |
+

@@ -2308,6 +2308,31 @@ export const strings = {
     pdfSummary: "{date} · {n} מתוך {total} נכונות בניסיון הראשון",
     pdfLegend: "ירוק: התשובה הנכונה · אדום מחוק: תשובה שגויה שניתנה קודם",
     pdfFile: "{book} - {name}.pdf",
+    // the niqqud marks the kid knows (00120): the reading game shows only
+    // words and sentences made of them (Hadar 05/12/2026)
+    marksTitle: "ניקוד ש{name} מכיר",
+    marksHint: "המשחק יציג רק מילים ומשפטים עם הסימנים המסומנים. אפשר להוסיף סימן בכל פעם שלומדים סימן חדש.",
+    marksUnset: "עוד לא נבחרו סימנים - המשחק משתמש בכל הסימנים",
+    marksCount: "{n} מתוך {total} סימנים",
+    marksSaving: "שומר...",
+    marksSaved: "נשמר. המשחק יתעדכן בפעם הבאה שייפתח עם חיבור",
+    marksFailed: "לא נשמר - צריך חיבור לרשת",
+    marksOffline: "אין חיבור - אפשר לשנות כשיחזור החיבור",
+    marksNone: "צריך לסמן לפחות סימן אחד",
+    mark: {
+      kamatz: { name: "קָמָץ", sample: "בָּ" },
+      patah: { name: "פַּתָּח", sample: "בַ" },
+      hiriq: { name: "חִירִיק", sample: "בִ" },
+      tsere: { name: "צֵירֵה", sample: "בֵ" },
+      segol: { name: "סֶגּוֹל", sample: "בֶ" },
+      holam: { name: "חוֹלָם חָסֵר", sample: "בֹ" },
+      holam_male: { name: "חוֹלָם מָלֵא", sample: "בוֹ" },
+      shuruk: { name: "שׁוּרוּק", sample: "בוּ" },
+      kubutz: { name: "קֻבּוּץ", sample: "בֻ" },
+      shva: { name: "שְׁוָא", sample: "בְ" },
+      hataf: { name: "חֲטָפִים", sample: "אֲ אֱ אֳ" },
+      dagesh: { name: "דָּגֵשׁ", sample: "בּ כּ פּ" },
+    },
   },
 
   // the quick paths into the journal (00078: one feed with the stories)
