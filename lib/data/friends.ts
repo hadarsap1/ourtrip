@@ -5,7 +5,9 @@ import type { Database } from "@/lib/database.types";
 
 // Friends and their private chats (migrations 00110, 00111, DECISIONS #79). A
 // kid and a friend write; they and the parents read. One friend may have a
-// separate chat with each of several kids. All of it enforced by RLS.
+// separate chat with each of several kids. A guest already on the trip (a
+// grandparent) may have the same chats, with no code (00122, DECISIONS #91).
+// All of it enforced by RLS.
 
 export type FriendChannel = Database["public"]["Functions"]["my_friend_channels"]["Returns"][number];
 export type FriendMessage = Database["public"]["Tables"]["friend_messages"]["Row"];
@@ -13,7 +15,7 @@ export type FriendMessage = Database["public"]["Tables"]["friend_messages"]["Row
 export type FriendLink = Omit<Database["public"]["Tables"]["friend_links"]["Row"], "code_hash">;
 
 const LINK_COLUMNS =
-  "id, trip_id, kid_member_id, member_id, friend_name, labels, expires_at, used_at, revoked_at, created_by, created_at";
+  "id, trip_id, kid_member_id, member_id, friend_name, labels, expires_at, used_at, revoked_at, created_by, created_at, via_guest";
 
 function requireClient() {
   const supabase = getSupabase();
@@ -131,6 +133,18 @@ export async function addFriendKid(linkId: string, kidMemberId: string): Promise
   });
   if (error) throw new Error(error.message);
   if (!data) throw new Error("not allowed");
+}
+
+/** A chat between a kid and a guest already on the trip, such as a
+ *  grandparent (00122): no code, no tablet. Returns the chat's id. */
+export async function openGuestChat(guestMemberId: string, kidMemberId: string): Promise<string> {
+  const { data, error } = await requireClient().rpc("guest_chat_open", {
+    p_guest_member_id: guestMemberId,
+    p_kid_member_id: kidMemberId,
+  });
+  if (error) throw new Error(error.message);
+  if (!data) throw new Error("not allowed");
+  return data;
 }
 
 /** Closes one chat; the friend stays connected through the others. Closing

@@ -3747,3 +3747,21 @@ The games move from their own sites to OurTrip's address (`public/games/omer/`, 
 | `/games/omer` and `/games/ella` land on the page; the back link lands on `/` | ✅ |
 | OurTrip's security headers (CSP, X-Frame-Options DENY) apply to the games too | ✅ same `headers()` |
 | tsc, lint, vitest (914), build | ✅ local |
+
+## 05/12/2026 - a kid's chat with a guest already on the trip (decision 91, migration 00122)
+
+`friend_links.via_guest` marks a chat with an existing guest (no code, no tablet). `guest_chat_open(guest, kid)` is SECURITY DEFINER and refuses every caller but a parent of the trip, and every guest but one of the same trip who has a member row, is on the guest list now, is not the "view as" test guest and is not a kid's friend; the kid must be a real kid of the trip. The friend condition of `current_member_id()` (open chat + bound tablet) now reads only friends' rows, so a chat never locks a guest out. `friend_revoke` / `friend_close_chat` on a guest's chat close chats only and never touch the guest list or devices. Reading and writing stay on the 00110 policies (`friend_messages_member_select/insert` through `my_friend_link_ids()`, which for a guest requires `active_guest_trip()`; `friend_messages_owner_select/delete`). Rule 2: the guest still reads no documents, budget or unshared content; the chat is the kid's own words, readable by the parents (#79).
+
+| Check | Result |
+|---|---|
+| Guest, kid and anon cannot open a guest chat; a parent cannot open one with a removed guest, a kid's friend, a parent, or a guest as the kid | ✅ probe 122 |
+| Opening twice returns the same open chat; the row is `via_guest` and named after the guest | ✅ probe 122 |
+| The guest still resolves with no device, sees one chat per kid, writes in each; cannot write as the kid; still reads no documents and no `friend_links` | ✅ probe 122 |
+| A removed guest sees no chats and no messages | ✅ probe 122 |
+| Each kid reads and writes only their own chat with the guest; the parents read all | ✅ probe 122 |
+| The guests' activity page does not mark the guest a friend | ✅ probe 122 |
+| Closing the last chat and closing all: the guest stays a member on the list, no device row, sees no chat and cannot write; a friend's chat untouched; opening again makes a new chat | ✅ probe 122 |
+| Probes 110, 111, 112, 117, 118 still pass | ✅ |
+| Rollback applies and 00122 re-applies on the probe database | ✅ |
+| tsc, lint, vitest (914), build | ✅ local |
+| 00122 applied to production | ✅ 05/12/2026 (MCP `apply_migration`, live was at 00121). Before: `current_member_id`, `friend_revoke`, `friend_close_chat` identical to the repo (md5); `guest_activity` differed by one comment line only. Checked live: column + authenticated column SELECT, `guest_chat_open` SECURITY DEFINER, anon cannot execute; the one connected friend still resolves and reads their chat |

@@ -31,7 +31,6 @@ import { listEpisodes } from "@/lib/data/podcast";
 import { latestStory, listStoryStamps } from "@/lib/data/stories";
 import { listMembers } from "@/lib/data/trip";
 import { formatDate, formatWeekday, todayISO } from "@/lib/format";
-import { isFriendEmail } from "@/lib/friends";
 import { countSince, newLabel, pickQuote, takeLastVisit } from "@/lib/guestVisit";
 import { familyClock } from "@/lib/inTrip";
 import { kidTagText } from "@/lib/kidTag";
@@ -80,9 +79,9 @@ export function GuestHome({
   albumFresh: number;
   unreadWall: number;
 }) {
-  // a kid's friend (00110) has a private chat; every other guest gets none,
-  // so they never ask
-  const friends = useFriendChannels(isFriendEmail(member.email));
+  // a kid's friend (00110) has a private chat, and so may any guest a parent
+  // opened one for (00122, a grandparent): every guest asks, most get none
+  const friends = useFriendChannels(true);
   const g = strings.guestHome;
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   // bumped by "try again" on the partial-load line

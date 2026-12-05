@@ -1345,6 +1345,7 @@ export type Database = {
           revoked_at: string | null
           trip_id: string
           used_at: string | null
+          via_guest: boolean
         }
         Insert: {
           code_hash?: string | null
@@ -1359,6 +1360,7 @@ export type Database = {
           revoked_at?: string | null
           trip_id: string
           used_at?: string | null
+          via_guest?: boolean
         }
         Update: {
           code_hash?: string | null
@@ -1373,6 +1375,7 @@ export type Database = {
           revoked_at?: string | null
           trip_id?: string
           used_at?: string | null
+          via_guest?: boolean
         }
         Relationships: []
       }
@@ -2827,6 +2830,10 @@ export type Database = {
       friend_close_chat: { Args: { p_link_id: string }; Returns: boolean }
       friend_remove_code: { Args: { p_link_id: string }; Returns: boolean }
       friend_revoke: { Args: { p_link_id: string }; Returns: boolean }
+      guest_chat_open: {
+        Args: { p_guest_member_id: string; p_kid_member_id: string }
+        Returns: string | null
+      }
       functions_base_url: { Args: never; Returns: string }
       mark_friend_read: { Args: { p_link_id: string }; Returns: undefined }
       my_friend_channels: {
