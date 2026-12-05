@@ -8,11 +8,13 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { ScreenSkeleton } from "@/components/ui/Skeleton";
 import { useOfflineStatus } from "@/components/OfflineBanner";
 import { Chip } from "@/components/ui/Chip";
-import { loadLearning, saveReadingMarks } from "@/lib/data/learning";
+import { loadGameTokenFor, loadLearning, saveReadingMarks } from "@/lib/data/learning";
 import { formatDate, formatShortDate, todayISO } from "@/lib/format";
 import {
   activeMarks,
   dayRows,
+  gameFor,
+  gameLink,
   READING_MARK_KIDS,
   READING_MARKS,
   toggleMark,
@@ -196,6 +198,45 @@ function MarksCard({ child }: { child: LearningChild }) {
   );
 }
 
+/** The kid's game on this (parent's) device, with the kid's token: the game
+ *  then reads and writes the same progress as the tablet (00121). */
+function PlayCard({ child, url }: { child: LearningChild; url: string }) {
+  const { online } = useOfflineStatus();
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState("");
+  const open = () => {
+    // opened before the await, so the browser does not block it as a popup
+    const tab = window.open("", "_blank");
+    setBusy(true);
+    setStatus("");
+    loadGameTokenFor(child.id)
+      .then((token) => {
+        const link = gameLink(url, token);
+        if (tab) tab.location.href = link;
+        else window.location.href = link;
+      })
+      .catch(() => {
+        tab?.close();
+        setStatus(s.playFailed);
+      })
+      .finally(() => setBusy(false));
+  };
+  return (
+    <section className={card}>
+      <div>
+        <h2 className="text-lg font-extrabold text-ink">{s.playTitle.replace("{name}", child.name)}</h2>
+        <p className="text-sm text-muted">{s.playHint}</p>
+      </div>
+      <Button loading={busy} disabled={!online} onClick={open}>
+        {s.playOpen}
+      </Button>
+      <p aria-live="polite" className="min-h-5 text-sm text-muted">
+        {online ? status : s.playOffline}
+      </p>
+    </section>
+  );
+}
+
 function ChildReport({ child }: { child: LearningChild }) {
   const rows = dayRows(child.days, todayISO());
   const week = weekSummary(rows);
@@ -203,6 +244,8 @@ function ChildReport({ child }: { child: LearningChild }) {
   const weak = child.snapshot?.weak ?? [];
   const groups = child.snapshot?.groups ?? [];
   const books = readWorkbooks(child.snapshot);
+  const game = gameFor(child.name);
+  const playCard = game ? <PlayCard child={child} url={game.url} /> : null;
   const marksCard = READING_MARK_KIDS.has(child.id) ? (
     <MarksCard key={JSON.stringify(child.marks ?? null)} child={child} />
   ) : null;
@@ -210,6 +253,7 @@ function ChildReport({ child }: { child: LearningChild }) {
     return (
       <>
         <p className={`${card} text-ink-soft`}>{s.nothingYet.replace("{name}", child.name)}</p>
+        {playCard}
         {marksCard}
       </>
     );
@@ -281,6 +325,8 @@ function ChildReport({ child }: { child: LearningChild }) {
           </table>
         </details>
       </section>
+
+      {playCard}
 
       {marksCard}
 

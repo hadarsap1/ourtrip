@@ -44,3 +44,13 @@ export async function saveReadingMarks(child: string, marks: string[]): Promise<
   if (error || !Array.isArray(data)) throw error ?? new Error("not saved");
   return data as string[];
 }
+
+/** Parents only (kids_game_token_for checks the role, 00121): the kid's game
+ *  token, so a parent's device opens the game with the kid's shared progress. */
+export async function loadGameTokenFor(child: string): Promise<string> {
+  const supabase = getSupabase();
+  if (!supabase) throw new Error("supabase not configured");
+  const { data, error } = await supabase.rpc("kids_game_token_for", { p_child: child });
+  if (error || typeof data !== "string" || !data) throw error ?? new Error("no token");
+  return data;
+}

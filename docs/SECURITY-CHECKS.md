@@ -3722,3 +3722,15 @@ No schema change, no new policy. The button only calls what each screen already 
 | tsc, lint, vitest (914), build | ✅ local |
 | 00120 applied to production | ✅ 05/12/2026 (MCP `apply_migration`; live was at `00119_backup_drive`, so this one is 00120). Checked live: anon executes `kids_marks` only, not `kids_set_marks` nor the report; authenticated executes `kids_set_marks`, not `kids_marks`; `kids_progress.child` RLS on, no select for anon/authenticated; both kids' marks null (game uses every mark until set) |
 
+## 05/12/2026 - kids' games on a parent's device, shared progress (decision 89, migration 00121)
+
+`kids_progress.child` gets `state jsonb` + `state_v int`; the schema stays closed (RLS on, no grants). `kids_state_get(token, child)` / `kids_state_put(token, child, state, v)` are SECURITY DEFINER and gated by that kid's own token (00115), the same gate as `kids_push`; a write goes through only over the version read, a state must be a JSON object under 500 KB. `kids_game_token_for(child)` refuses every role but owner: a parent's device then holds the kid's token, which only lets it write that kid's practice and progress. Rule 2: the progress is no document, budget or unshared content.
+
+| Check | Result |
+|---|---|
+| Game reads and writes its kid's progress with its token; a write over an older version or with none is refused and changes nothing | ✅ probe 121 |
+| Not with the other kid's token, a wrong token or none; the other kid untouched; a non-object state refused | ✅ probe 121 |
+| Anon, kid, guest, revoked guest, outsider cannot get a kid's token; owner gets each kid's own; owner still cannot read the tables | ✅ probe 121 |
+| Probes 113, 120 still pass | ✅ |
+| Two devices in Chromium against a mock server (both games): the phone continues from the tablet, the tablet gets the phone's play (day counters add up), a stale write is refused and merged again, nothing swaps during an exercise | ✅ |
+
