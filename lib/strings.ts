@@ -2310,6 +2310,13 @@ export const strings = {
     pdfFile: "{book} - {name}.pdf",
     // the niqqud marks the kid knows (00120): the reading game shows only
     // words and sentences made of them (Hadar 05/12/2026)
+    // a kid's game on the parent's own device (00121): same progress as the
+    // tablet (Hadar 05/12/2026: when the tablet is not around)
+    playTitle: "המשחק של {name} במכשיר הזה",
+    playHint: "כשהטאבלט לא זמין: המשחק נפתח עם אותה התקדמות, והתרגול נספר כרגיל.",
+    playOpen: "פתיחת המשחק",
+    playFailed: "לא הצלחנו לפתוח - צריך חיבור לרשת",
+    playOffline: "אין חיבור - אפשר לפתוח כשיחזור החיבור",
     marksTitle: "ניקוד ש{name} מכיר",
     marksHint: "המשחק יציג רק מילים ומשפטים עם הסימנים המסומנים. אפשר להוסיף סימן בכל פעם שלומדים סימן חדש.",
     marksUnset: "עוד לא נבחרו סימנים - המשחק משתמש בכל הסימנים",
