@@ -3764,4 +3764,4 @@ The games move from their own sites to OurTrip's address (`public/games/omer/`, 
 | Probes 110, 111, 112, 117, 118 still pass | ✅ |
 | Rollback applies and 00122 re-applies on the probe database | ✅ |
 | tsc, lint, vitest (914), build | ✅ local |
-| 00122 applied to production | ⏳ not yet (the Supabase connector did not connect in this session) |
+| 00122 applied to production | ✅ 05/12/2026 (MCP `apply_migration`, live was at 00121). Before: `current_member_id`, `friend_revoke`, `friend_close_chat` identical to the repo (md5); `guest_activity` differed by one comment line only. Checked live: column + authenticated column SELECT, `guest_chat_open` SECURITY DEFINER, anon cannot execute; the one connected friend still resolves and reads their chat |
