@@ -12,8 +12,8 @@ import { strings } from "@/lib/strings";
 import { useMember } from "@/lib/useMember";
 
 /** The friends screen for the three who have one: a kid (their friends), a
- *  friend (their chats, one per kid; a single one opens at once) and a parent
- *  (invite, read, cut off). */
+ *  friend or a guest with a chat (00122) (their chats, one per kid; a single
+ *  one opens at once) and a parent (invite, read, cut off). */
 export function FriendsScreen() {
   const f = strings.friends;
   const { member, memberLoading } = useMember();
@@ -74,7 +74,7 @@ export function FriendsScreen() {
 
   return (
     <div className="mx-auto flex max-w-lg flex-col gap-4 px-4 pt-5 pb-8 sm:max-w-2xl">
-      <PageHeader title={isParent ? f.ownerTitle : f.title} />
+      <PageHeader title={isParent ? f.ownerTitle : member.role === "guest" ? f.guestTitle : f.title} />
 
       {!isParent && <ChatPushInvite />}
 

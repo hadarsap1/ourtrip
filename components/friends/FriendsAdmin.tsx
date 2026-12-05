@@ -10,18 +10,22 @@ import {
   closeFriendChat,
   createFriendCode,
   listFriendLinks,
+  openGuestChat,
   removeFriendCode,
   revokeFriend,
   type FriendLink,
 } from "@/lib/data/friends";
 import { listMyGroups } from "@/lib/data/groups";
+import { listAllowlist } from "@/lib/data/guests";
 import { listKids } from "@/lib/data/kids";
-import { friendInvite, friendState, groupFriendLinks } from "@/lib/friends";
+import { listMembers } from "@/lib/data/trip";
+import { friendInvite, friendState, groupFriendLinks, isFriendEmail } from "@/lib/friends";
 import { strings } from "@/lib/strings";
 import type { Member } from "@/lib/types";
 
-/** Parents: make a friend code, see who is connected, add a chat with another
- *  kid, close one chat, cut a friend off. */
+/** Parents: make a friend code, open a chat with a guest already on the trip
+ *  (00122), see who is connected, add a chat with another kid, close one
+ *  chat, cut a friend off. */
 export function FriendsAdmin({
   tripId,
   onChange,
@@ -41,6 +45,10 @@ export function FriendsAdmin({
   const [name, setName] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  // guests who signed in and are on the list now: the ones a chat can open with
+  const [guests, setGuests] = useState<Member[]>([]);
+  const [guestId, setGuestId] = useState("");
+  const [guestKidId, setGuestKidId] = useState("");
   const [invite, setInvite] = useState<{ code: string; kid: string } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -55,12 +63,28 @@ export function FriendsAdmin({
 
   useEffect(() => {
     let cancelled = false;
-    void Promise.all([listKids(tripId), listMyGroups("owner").catch(() => []), listFriendLinks(tripId)])
-      .then(([nextKids, nextGroups, nextLinks]) => {
+    void Promise.all([
+      listKids(tripId),
+      listMyGroups("owner").catch(() => []),
+      listFriendLinks(tripId),
+      Promise.all([listMembers(tripId), listAllowlist(tripId)]).catch(() => [[], []] as const),
+    ])
+      .then(([nextKids, nextGroups, nextLinks, [members, allowlist]]) => {
         if (cancelled) return;
+        const live = new Set(allowlist.filter((g) => !g.revoked_at).map((g) => g.email.toLowerCase()));
         setKids(nextKids);
         setGroups(nextGroups);
         setLinks(nextLinks);
+        setGuests(
+          members.filter(
+            (m) =>
+              m.role === "guest" &&
+              !m.is_preview &&
+              !isFriendEmail(m.email) &&
+              !!m.email &&
+              live.has(m.email.toLowerCase())
+          )
+        );
       })
       .catch(() => {
         if (!cancelled) showToast(strings.common.error);
@@ -71,6 +95,29 @@ export function FriendsAdmin({
   }, [tripId, showToast]);
 
   const selectedKid = kids.find((k) => k.id === kidId) ?? kids[0] ?? null;
+  const guestKid = kids.find((k) => k.id === guestKidId) ?? kids[0] ?? null;
+  // a guest who already has an open chat with this kid is not offered again
+  const guestChoices = guests.filter(
+    (g) => !links.some((l) => l.member_id === g.id && l.kid_member_id === guestKid?.id && !l.revoked_at)
+  );
+  const selectedGuest = guestChoices.find((g) => g.id === guestId) ?? null;
+
+  async function handleOpenGuest() {
+    if (busy || !guestKid || !selectedGuest) return;
+    setBusy(true);
+    try {
+      const id = await openGuestChat(selectedGuest.id, guestKid.id);
+      await refresh();
+      onChange();
+      setGuestId("");
+      showToast(f.guestOpened.replace("{kid}", guestKid.display_name).replace("{guest}", selectedGuest.display_name));
+      onOpen(id);
+    } catch {
+      showToast(strings.common.error);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
@@ -110,7 +157,8 @@ export function FriendsAdmin({
 
   async function handleRevoke(link: FriendLink) {
     const waiting = friendState(link) !== "connected";
-    if (!waiting && !(await askConfirm(f.revokeConfirm.replace("{name}", link.friend_name)))) return;
+    const confirm = link.via_guest ? f.guestCloseAllConfirm : f.revokeConfirm;
+    if (!waiting && !(await askConfirm(confirm.replaceAll("{name}", link.friend_name)))) return;
     try {
       await revokeFriend(link.id);
       await refresh();
@@ -130,7 +178,9 @@ export function FriendsAdmin({
   }
 
   async function handleClose(link: FriendLink, kid: string) {
-    const text = f.closeChatConfirm.replaceAll("{friend}", link.friend_name).replace("{kid}", kid);
+    const text = link.via_guest
+      ? f.guestCloseChatConfirm.replaceAll("{guest}", link.friend_name).replace("{kid}", kid)
+      : f.closeChatConfirm.replaceAll("{friend}", link.friend_name).replace("{kid}", kid);
     if (!(await askConfirm(text))) return;
     try {
       await closeFriendChat(link.id);
@@ -145,7 +195,8 @@ export function FriendsAdmin({
     if (busy) return;
     setBusy(true);
     try {
-      await addFriendKid(link.id, kid.id);
+      if (link.via_guest && link.member_id) await openGuestChat(link.member_id, kid.id);
+      else await addFriendKid(link.id, kid.id);
       await refresh();
       onChange();
       showToast(f.kidAdded.replace("{kid}", kid.display_name));
@@ -225,6 +276,55 @@ export function FriendsAdmin({
         </form>
       </section>
 
+      <section className="space-y-3 rounded-card bg-surface p-4 shadow-soft">
+        <h2 className="text-lg font-bold text-ink">{f.guestNewTitle}</h2>
+        <p className="text-sm text-ink-soft">{f.guestNewHint}</p>
+        <fieldset>
+          <legend className="mb-1 text-sm font-medium text-ink-soft">{f.guestKidLabel}</legend>
+          <div className="flex flex-wrap gap-1.5">
+            {kids.map((k) => (
+              <button
+                key={k.id}
+                type="button"
+                aria-pressed={guestKid?.id === k.id}
+                onClick={() => setGuestKidId(k.id)}
+                className={chip(guestKid?.id === k.id)}
+              >
+                {k.display_name}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend className="mb-1 text-sm font-medium text-ink-soft">{f.guestLabel}</legend>
+          {guestChoices.length === 0 ? (
+            <p className="text-sm text-ink-soft">{f.guestNone}</p>
+          ) : (
+            <div className="flex flex-wrap gap-1.5">
+              {guestChoices.map((g) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  aria-pressed={selectedGuest?.id === g.id}
+                  onClick={() => setGuestId(g.id)}
+                  className={chip(selectedGuest?.id === g.id)}
+                >
+                  {g.display_name}
+                </button>
+              ))}
+            </div>
+          )}
+        </fieldset>
+        <button
+          type="button"
+          onClick={() => void handleOpenGuest()}
+          disabled={busy || !guestKid || !selectedGuest}
+          className="w-full rounded-xl bg-sea py-3 font-semibold text-on-sea disabled:opacity-50"
+        >
+          {f.guestOpen}
+        </button>
+      </section>
+
       {links.length > 0 && (
         <ul className="space-y-2">
           {groupFriendLinks(links).map(({ key, links: chats }) => {
@@ -265,7 +365,9 @@ export function FriendsAdmin({
                 </li>
               );
             }
-            // a connected friend: every chat of theirs, one per kid
+            // a connected friend, or a guest with chats (00122): every chat of
+            // theirs, one per kid
+            const isGuest = first.via_guest;
             const open = chats.filter((c) => !c.revoked_at);
             const missing = open.length > 0 ? kids.filter((k) => !open.some((c) => c.kid_member_id === k.id)) : [];
             return (
@@ -274,7 +376,7 @@ export function FriendsAdmin({
                   <span className="min-w-0">
                     <span className="block truncate font-bold text-ink">{first.friend_name}</span>
                     <span className="block text-sm text-ink-soft">
-                      {open.length > 0 ? f.connected : f.revoked}
+                      {isGuest ? (open.length > 0 ? f.guestBadge : f.chatClosed) : open.length > 0 ? f.connected : f.revoked}
                     </span>
                   </span>
                   {open.length > 0 && (
@@ -283,7 +385,7 @@ export function FriendsAdmin({
                       onClick={() => void handleRevoke(open[0])}
                       className="min-h-11 shrink-0 font-semibold text-alert"
                     >
-                      {f.revoke}
+                      {isGuest ? f.guestCloseAll : f.revoke}
                     </button>
                   )}
                 </div>
@@ -301,8 +403,9 @@ export function FriendsAdmin({
                         </span>
                         <ChevronForwardIcon className="h-4 w-4 shrink-0 text-ink-soft" />
                       </button>
-                      {/* the last open chat is closed by cutting the friend off */}
-                      {!c.revoked_at && open.length > 1 && (
+                      {/* a friend's last open chat is closed by cutting them off;
+                          a guest's can always be closed, the guest stays */}
+                      {!c.revoked_at && (isGuest || open.length > 1) && (
                         <button
                           type="button"
                           onClick={() => void handleClose(c, kidName(c.kid_member_id))}
@@ -329,7 +432,7 @@ export function FriendsAdmin({
                         </button>
                       ))}
                     </div>
-                    <p className="text-xs text-ink-soft">{f.addKidHint}</p>
+                    <p className="text-xs text-ink-soft">{isGuest ? f.guestAddKidHint : f.addKidHint}</p>
                   </div>
                 )}
               </li>
