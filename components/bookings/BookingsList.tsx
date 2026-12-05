@@ -13,6 +13,7 @@ import {
   type IconProps,
   LinkIcon,
   MailIcon,
+  PlusIcon,
   PinIcon,
   PlaneIcon,
   TrainIcon,
@@ -151,6 +152,36 @@ export function BookingsList({
         </p>
       )}
 
+      {/* The two ways to add a booking open the screen instead of waiting
+          under every leg: with a full trip the bottom row was a long scroll
+          away (feedback 05/12/2026). The secondary tools stay at the end. */}
+      <div className="grid grid-cols-[1fr_auto] gap-2.5">
+        <button
+          type="button"
+          onClick={onAdd}
+          className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-2xl bg-sea py-3 text-sm font-bold text-on-sea hover:bg-sea-deep ot-press"
+        >
+          <PlusIcon className="h-[17px] w-[17px]" />
+          {strings.bookings.add}
+        </button>
+        {/* Typing a confirmation in by hand is the slow path, so the fast one
+            sits next to it rather than behind a menu.
+
+            Shown even when Google is not configured, and the sheet says so on
+            open. Hiding it was worse: a missing env var produced a feature that
+            was simply absent, with nothing on screen to explain why - which is
+            indistinguishable from a failed deploy or the wrong tab. The Google
+            Photos import already makes this choice. */}
+        <button
+          type="button"
+          onClick={onImportMail}
+          className="flex min-h-[44px] items-center justify-center gap-2 rounded-2xl bg-surface px-4 py-3 text-sm font-bold text-ink-soft shadow-soft ot-press"
+        >
+          <MailIcon className="h-[17px] w-[17px]" />
+          {strings.mailImport.open}
+        </button>
+      </div>
+
       {v2 && <TypeTiles bookings={bookings} icons={TYPE_ICON} value={typeFilter} onChange={setTypeFilter} />}
 
       {groups.map((group) => (
@@ -190,29 +221,6 @@ export function BookingsList({
       )}
 
       <div className="grid gap-2.5 sm:grid-cols-2">
-        <button
-          type="button"
-          onClick={onAdd}
-          className="rounded-2xl bg-sea py-3 text-sm font-bold text-on-sea hover:bg-sea-deep"
-        >
-          {strings.bookings.add}
-        </button>
-        {/* Typing a confirmation in by hand is the slow path, so the fast one
-            sits next to it rather than behind a menu.
-
-            Shown even when Google is not configured, and the sheet says so on
-            open. Hiding it was worse: a missing env var produced a feature that
-            was simply absent, with nothing on screen to explain why - which is
-            indistinguishable from a failed deploy or the wrong tab. The Google
-            Photos import already makes this choice. */}
-        <button
-          type="button"
-          onClick={onImportMail}
-          className="flex items-center justify-center gap-2 rounded-2xl bg-surface py-3 text-sm font-bold text-ink-soft shadow-soft ot-press"
-        >
-          <MailIcon className="h-[17px] w-[17px]" />
-          {strings.mailImport.open}
-        </button>
         {onExportIcs && (
           <button
             type="button"

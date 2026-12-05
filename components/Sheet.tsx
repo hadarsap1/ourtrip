@@ -45,11 +45,17 @@ export function Sheet({
   onClose,
   title,
   children,
+  footer,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   children: React.ReactNode;
+  /** Actions pinned under the scrolling body (save / cancel). Rendered
+   *  outside the scroll container, so it never floats over the fields: a
+   *  sticky footer inside the scroller sat ~110px above the bottom edge on
+   *  iOS Safari, with fields showing beneath it (QA 05/12/2026). */
+  footer?: React.ReactNode;
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -171,7 +177,7 @@ export function Sheet({
         // slides up on a spring
         // overscroll-contain: a flick past the end of the sheet no longer
         // carries on into the page behind it
-        className={`ot-sheet-in absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-[28px] bg-surface px-4 pt-2 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl ${dragY === 0 ? "motion-safe:transition-transform motion-safe:duration-[250ms]" : ""}`}
+        className={`ot-sheet-in absolute inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[28px] bg-surface px-4 pt-2 shadow-2xl ${footer ? "flex flex-col" : "overflow-y-auto overscroll-contain pb-[calc(1.5rem+env(safe-area-inset-bottom))]"} ${dragY === 0 ? "motion-safe:transition-transform motion-safe:duration-[250ms]" : ""}`}
         // translate, not transform: the slide-in animation owns transform
         style={dragY > 0 ? { translate: `0 ${dragY}px` } : undefined}
       >
@@ -215,7 +221,19 @@ export function Sheet({
           </button>
         </div>
         </div>
-        {children}
+        {footer ? (
+          <>
+            {/* the body scrolls, the header and footer stay put */}
+            <div className="-mx-4 min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
+              {children}
+            </div>
+            <div className="-mx-4 flex shrink-0 gap-2 border-t border-hairline bg-surface px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+              {footer}
+            </div>
+          </>
+        ) : (
+          children
+        )}
       </div>
     </div>
   );
