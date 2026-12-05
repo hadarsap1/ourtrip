@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Deno runtime, not part of the Next.js app:
     "supabase/functions/**",
+    // The kids' games: static pages kept in their own compact style (decision 90):
+    "public/games/**",
   ]),
 ]);
 

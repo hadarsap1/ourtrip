@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0f766e">
+<meta name="robots" content="noindex">
+<title>המסע של עומר</title>
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,Rubik,Arial,sans-serif;background:linear-gradient(#bae6fd,#fef9c3) fixed;color:#134e4a;min-height:100vh;user-select:none}
+#app{max-width:900px;margin:auto;padding:16px}
+h1{font-size:30px}h2{font-size:24px;margin:8px 0}
+button{font:inherit;border:0;border-radius:18px;background:#fff;color:inherit;padding:12px 18px;font-size:20px;box-shadow:0 4px 0 #0002;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #0002}
+button:disabled{opacity:.45;cursor:default}
+.main{background:#0f766e;color:#fff;font-weight:700}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin:12px 0}
+.st{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:150px;justify-content:center}
+.st b{font-size:17px}.st small{font-size:15px}.st .ic{font-size:48px}
+.next{outline:5px solid #f59e0b}
+.card{background:#fff;border-radius:24px;padding:18px;margin:12px 0;text-align:center;box-shadow:0 4px 12px #0001}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.q{font-size:64px;font-weight:800}
+.ans{display:inline-block;min-width:2.2em;border-bottom:6px solid #f59e0b;text-align:center}
+.pad{display:grid;direction:ltr;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:420px;margin:auto}
+.pad button{font-size:36px;font-weight:700;padding:14px}
+.play{display:grid;gap:12px}
+@media(orientation:landscape){.play{grid-template-columns:1fr 1fr;align-items:center}}
+.msg{min-height:34px;font-size:24px;font-weight:700}
+.dots{direction:ltr;display:inline-grid;gap:4px;margin:8px}
+.dots i{width:14px;height:14px;border-radius:50%;background:#f59e0b}
+.bar{height:14px;background:#0001;border-radius:9px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:#0f766e}
+.big{font-size:100px}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.album div{background:#fff;border-radius:18px;padding:10px;text-align:center;font-size:15px}
+.album span{display:block;font-size:46px}
+table{border-collapse:collapse;margin:auto;direction:ltr}
+td,th{width:38px;height:34px;border:2px solid #fff;text-align:center;font-size:14px}
+.c0{background:#e5e7eb}.c1{background:#fca5a5}.c2{background:#fde68a}.c3{background:#86efac}
+input,textarea{font:inherit;font-size:20px;border:2px solid #0f766e;border-radius:12px;padding:10px;text-align:center;max-width:100%}
+.q{font-size:56px}.q .ans{min-width:1.6em}
+.hdr .ic{font-size:40px}.st .eq{direction:ltr;font-weight:700;font-size:22px}.st small{font-size:13px;opacity:.7}
+.frames{display:flex;direction:ltr;gap:12px;justify-content:center;flex-wrap:wrap;margin:10px}
+.frame{display:grid;grid-template-columns:repeat(5,24px);gap:3px;padding:4px;border:3px solid #134e4a;border-radius:10px}
+.frame i{height:24px;border-radius:50%;background:#0000000d;position:relative}
+.frame .g0{background:#f59e0b}.frame .g1{background:#0ea5e9}.frame .g2{background:#a855f7}
+.frame .x{opacity:.4}.frame .x:after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;font:900 24px/1 sans-serif;color:#000}
+.steps{font-size:26px;letter-spacing:2px;direction:ltr}.icon{font-size:34px;min-width:76px}
+.skills td,.skills th{width:auto;padding:4px 10px}
+.claim{color:#7c3aed}
+.tf{display:grid;direction:ltr;grid-template-columns:1fr 1fr;gap:16px;width:100%;max-width:420px;margin:auto}
+.tf button{font-size:64px;padding:32px 0}.tf[hidden],.pad[hidden]{display:none}
+.blocks{display:flex;direction:ltr;gap:28px;justify-content:center;flex-wrap:wrap;margin:10px}
+.group{display:flex;gap:5px;align-items:flex-end;flex-wrap:wrap;justify-content:center}
+.blocks b{width:14px;height:120px;border-radius:4px;background-image:repeating-linear-gradient(#0000 0 10px,#fff 10px 12px);position:relative}
+.units{display:grid;grid-auto-flow:column;grid-template-rows:repeat(10,10px);gap:2px;align-content:end}
+.units i{width:10px;border-radius:2px}
+.blocks .g0{background-color:#f59e0b}.blocks .g1{background-color:#0ea5e9}.blocks .x{opacity:.3}
+.blocks b.x:after{content:"✕";position:absolute;left:0;top:45px;width:14px;text-align:center;font:900 20px/1 sans-serif;color:#000}
+.units .x{outline:2px solid #000}
+@font-face{font-family:KtavYad;src:url(ktavyad.woff2) format('woff2');font-display:block}
+.prn{font-family:"Noto Sans Hebrew","Arial Hebrew",Arial,sans-serif}
+.kty{font-family:KtavYad,sans-serif;font-weight:400}
+.rdt{font-size:clamp(32px,7.5vw,50px);line-height:2.1;font-weight:600;margin:6px 0}
+.rdt.kty{font-size:clamp(40px,9vw,62px);line-height:1.9}
+.psg{text-align:right;font-size:clamp(26px,6vw,40px);line-height:2.2;font-weight:600}
+.psg.kty{font-size:clamp(32px,7vw,48px);line-height:2}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:460px;margin:12px auto}
+.pics button{font-size:46px;min-height:104px;padding:12px 4px;letter-spacing:4px}
+.pics.wd button{font-size:clamp(28px,6.5vw,42px);letter-spacing:0;font-weight:600}.pics.wd button.kty{font-size:clamp(34px,7.5vw,50px);font-weight:400}
+.pics button.no{opacity:.25}.pics button.yes{outline:5px solid #22c55e}
+.hint{font-size:26px;color:#64748b;line-height:1.9}
+.par{display:grid;gap:10px;max-width:460px;margin:14px auto}
+.par button{font-size:24px}
+.sample{font-size:30px}
+.hubt .ic{font-size:80px}.hubt{min-height:200px}
+.bi{width:1.25em;height:1.25em;vertical-align:middle}.big2{width:52px;height:52px}.big3{width:110px;height:110px}.hubt .bi.big3{width:84px;height:84px}
+.ins{direction:rtl;text-align:start;font-size:clamp(19px,4.4vw,26px);line-height:1.7;margin:0 4px 6px;color:#134e4a}.ins b{display:block;font-size:1.2em}
+.sheet{direction:ltr;display:grid;gap:10px;justify-content:center;margin:6px 0}
+.sheet .ln{display:flex;align-items:center;gap:8px;font-size:clamp(34px,8vw,52px);font-weight:800;min-height:1.6em}
+.sheet .ln .bi{width:1.5em;height:1.5em}
+.sheet .box{font-size:inherit;font-weight:800;min-width:1.7em;padding:0 10px;border:3px dashed #0f766e;border-radius:14px;box-shadow:none;background:#fff;display:inline-block;text-align:center}
+.sheet .box.sel{background:#fef3c7;border-style:solid;border-color:#f59e0b}
+.sheet .box.good{border:3px solid #16a34a;color:#16a34a}.sheet .box.shown{border:3px solid #f59e0b;color:#b45309}
+.sheet .box.bad{background:#fecaca;border-color:#dc2626}
+.sheet .grp{display:inline-flex;flex-wrap:wrap;max-width:6.2em;gap:2px;justify-content:center}.sheet .grp .bi{width:.95em;height:.95em}
+.sheet .drops{flex-wrap:nowrap;justify-content:center;gap:3px;font-size:clamp(17px,3.9vw,38px)}
+.sheet .drops b,.sheet .drops .box{min-width:1.45em;min-height:2em;padding:0;display:inline-flex;align-items:center;justify-content:center;border:3px solid #0f766e;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:#fff}
+.sheet .drops .box{border-style:dashed}.sheet .drops .box.sel{border-style:solid}
+.sud{display:grid;grid-template-columns:repeat(4,1fr);width:min(88vw,420px);border:4px solid #334155;margin:auto}
+.sud .cell{aspect-ratio:1;border:1px solid #94a3b8;display:flex;align-items:center;justify-content:center}
+.sud .cell:nth-child(4n+2){border-right:3px solid #334155}.sud .cell:nth-child(n+5):nth-child(-n+8){border-bottom:3px solid #334155}
+.sud .bi{width:70%;height:70%}.sud .box{width:80%;height:80%;min-width:0;padding:0;display:flex;align-items:center;justify-content:center}.sud .box .bi{width:85%;height:85%}
+.cmpr{display:grid;grid-template-columns:1fr 64px 1fr;align-items:center;gap:6px;margin:6px 0;position:relative}
+.cbox{border:4px solid #334155;border-radius:16px;min-height:110px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px;background:#fff}
+.cbox .grp{max-width:none;flex:1}.cbox .grp .bi{width:34px;height:34px}.cbox .box{font-size:34px}
+.cbox.pick{cursor:pointer;background:#fef3c7}.cbox.won{border-color:#16a34a;box-shadow:0 0 0 5px #bbf7d0}
+.cbox[data-draw]{cursor:copy;background:#f0fdfa}.cmpr .mid{font-size:44px;font-weight:800;text-align:center}.cmpr .mid .box{font-size:40px}
+.cmpr .undo{position:absolute;inset-inline-start:-6px;top:-10px;font-size:20px;min-width:0;padding:2px 8px}
+.meno{position:relative;margin:10px auto;width:min(92vw,520px)}.cands{display:flex;justify-content:space-between;align-items:flex-end;direction:ltr}
+.cand{width:9%;height:120px;padding:0;min-width:0;border:none;background:none;box-shadow:none;display:flex;align-items:flex-end;justify-content:center;position:relative}
+.cand i{display:block;width:60%;height:70%;border:3px solid #64748b;border-radius:4px;background:#fff}.cand.tall i{height:90%}
+.cand.on i{background:#f59e0b;border-color:#b45309}.cand.fixed i{background:#0f766e;border-color:#134e4a}
+.cand.on::before{content:"";position:absolute;top:2px;width:22px;height:30px;background:radial-gradient(circle at 50% 70%,#fde68a,#f97316);border-radius:50% 50% 50% 50%/60% 60% 40% 40%}
+.cand.tall.on::before{top:-22px}
+.arms{height:70px;border:5px solid #b45309;border-top:none;border-radius:0 0 50% 50%;margin:0 4%}
+.num{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:74px;height:74px;border-radius:50%;background:#fff;border:4px solid #b45309;font-size:46px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.meno.bad{animation:shake .4s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.holders{display:flex;direction:ltr;justify-content:center;gap:5px;margin:8px 0}
+.hold{width:10%;min-width:0;height:150px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;border:3px dashed #b45309;border-radius:10px;background:#fff;box-shadow:none}
+.hold b{font-size:26px}.hold.full{border-style:solid;background:#fef3c7}.hold.sh{border:none;justify-content:flex-end}.hold.sh i{width:60%;height:120px;background:#fde68a;border:3px solid #b45309;border-radius:4px}
+.ex{writing-mode:vertical-lr;transform:rotate(180deg);font-weight:800;font-size:22px;direction:ltr}
+.exs{display:flex;direction:ltr;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
+.exc{width:52px;height:120px;min-width:0;padding:0;display:flex;align-items:center;justify-content:center;background:#fff7ed;border:3px solid #f97316;border-radius:8px}.exc.sel{background:#fde68a;border-color:#b45309;transform:translateY(-8px)}
+.exc.bad,.hold.bad{background:#fecaca}
+.nl{display:flex;direction:ltr;justify-content:center;gap:4px;margin:4px 0 10px}.nl span{width:30px;height:30px;border-radius:50%;background:#fde68a;border:2px solid #b45309;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px}
+.sheet .cols{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;justify-content:center}.sheet .cols .ln{font-size:clamp(24px,5.2vw,40px)}
+.scene{position:relative;width:min(92vw,560px);aspect-ratio:1;margin:0 auto 10px;border:4px solid #3f2a1d;border-radius:14px;background:#fff}
+.scene .bi{position:absolute;width:12%;height:12%;transform:translate(-50%,-50%)}
+.story{direction:rtl;text-align:right;font-size:clamp(24px,5.5vw,34px);line-height:1.9;border:3px solid #334155;border-radius:14px;padding:10px 16px;margin:0 0 12px;position:relative;font-weight:600}
+.story .pic{position:absolute;left:10px;bottom:10px;width:70px;height:70px}.story .bi{width:1.3em;height:1.3em}
+.xq{direction:rtl;text-align:right;padding:8px;border-radius:12px;margin:6px 0}.xq.sel{background:#fef3c7}.xq.bad{background:#fecaca}
+.xq .q{font-size:clamp(22px,5vw,30px);font-weight:700;margin-bottom:6px}.xq .bi,.card1 .bi{width:1.3em;height:1.3em;vertical-align:middle}
+.opts{display:flex;flex-wrap:wrap;gap:8px}.opt{font-size:clamp(20px,4.6vw,28px);padding:8px 16px;border:3px solid #0f766e;border-radius:14px;background:#fff;font-family:inherit}
+.opt.good{border-color:#16a34a;background:#dcfce7}.opt.shown{border-color:#f59e0b;background:#fef3c7}
+.card1{direction:rtl;font-size:clamp(34px,8vw,52px);font-weight:700;border:4px solid #64748b;border-radius:16px;padding:22px;margin:12px auto;max-width:520px;background:#fff}
+.card1.bad{background:#fecaca}
+.words{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;direction:rtl}
+.word{font-size:clamp(20px,4.8vw,30px);padding:16px 4px;border:3px solid #334155;border-radius:18px 18px 40px 40px;background:#fff;font-family:inherit;font-weight:700}
+.word.sel{background:#fef3c7;border-color:#f59e0b;transform:translateY(-4px)}.word:disabled{opacity:1;color:#111}.word.bad{background:#fecaca}
+.picks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.pk{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:3px solid #cbd5e1;border-radius:16px;background:#fff;padding:6px}
+.pk .bi{width:80%;height:80%}.pk.on{border-color:#f59e0b;background:#fef3c7}.pk.yes{border-color:#16a34a;background:#dcfce7}.pk.no{opacity:.35}
+.otb{display:block;max-width:900px;margin:auto;padding:10px 16px 0;font-size:17px;font-weight:600;color:#0f766e;text-decoration:none}
+</style>
+</head>
+<body>
+<!-- the game opens inside OurTrip (decision 90); an installed iPhone app has no back button -->
+<a class="otb" href="/">→ חזרה ל-OurTrip</a>
+<div id="app"></div>
+<script src="book.js"></script>
+<script src="reading.js"></script>
+<script>
+'use strict';
+const KEY='omer-math-v1';
+const range=(a,b)=>Array.from({length:Math.max(0,b-a+1)},(_,i)=>a+i);
+const gen=(as,fn)=>as.flatMap(a=>fn(a)||[]);
+/* each exercise is a string with "_" for the missing number, or a plain expression */
+const P={
+ add10:gen(range(1,9),a=>range(a,10-a).filter(b=>a+b>=4).map(b=>a+'+'+b)),
+ sub10:gen(range(3,10),a=>range(1,a).map(b=>a+'-'+b)),
+ ten:gen(range(1,9),a=>[a+'+_=10','10-'+a]),
+ teen:gen(range(1,10),n=>['10+'+n,(10+n)+'-'+n,(10+n)+'-10']),
+ addT:gen(range(1,9),x=>range(1,10-x).map(b=>(10+x)+'+'+b)),
+ subT:gen(range(1,9),x=>range(1,x).map(b=>(10+x)+'-'+b)),
+ dbl:gen(range(2,10),a=>[a+'+'+a,(2*a)+'-'+a]),
+ cross9:gen([9,8],a=>range(11-a,9).map(b=>a+'+'+b)),
+ cross:gen(range(2,9),a=>range(Math.max(a,11-a),9).map(b=>a+'+'+b)),
+ subC:gen(range(11,18),a=>range(a-9,9).map(b=>a+'-'+b)),
+ missA:gen(range(11,20),c=>range(Math.max(2,c-10),Math.min(c-2,10)).map(a=>a+'+_='+c)),
+ missS:gen(range(11,20),c=>range(2,9).map(b=>c+'-_='+(c-b))),
+ three:gen(range(2,9),a=>range(a,9).flatMap(b=>range(b,9).filter(d=>a+b+d<=20).map(d=>a+'+'+b+'+'+d)))};
+P.mix=[...new Set([...P.addT,...P.subT,...P.cross,...P.subC])];
+/* tiers up to 50 and up to 100. kind: u = two digits with units, t = with whole tens, d = two two-digit numbers */
+function tier(lo,max){
+ const out={tens:[],units:[],plusT:[],two:[],crossU:[],crossT:[]};
+ const add=(l,a,b)=>{if(a+b<=max&&a+b>lo)l.push(a+'+'+b)},sub=(l,a,b)=>{if(a<=max&&a>lo&&b<a)l.push(a+'-'+b)};
+ for(let a=10;a<=max;a++)for(let b=2;b<=max;b++){
+  const au=a%10,bu=b%10,oneD=b<10,roundB=bu===0,twoD=b>10&&bu>0;
+  if(au===0&&roundB){if(a+b<=max&&(max===50||a+b>50))out.tens.push(a+'+'+b);if(b<a&&a<=max&&a>(max===50?10:50))out.tens.push(a+'-'+b);
+   if(max===50&&b>a&&b<=max)out.tens.push(a+'+_='+b)}
+  if(oneD){if(au+b<=9)add(out.units,a,b);else if(au+b>10)add(out.crossU,a,b);
+   if(au>=b&&au>0)sub(out.units,a,b);else if(au<b&&au>0)sub(out.crossU,a,b)}
+  if(roundB&&b>=10&&au>0){add(out.plusT,a,b);sub(out.plusT,a,b)}
+  if(twoD&&au>0){if(au+bu<=9)add(out.two,a,b);else if(au+bu>10)add(out.crossT,a,b);
+   if(au>=bu)sub(out.two,a,b);else sub(out.crossT,a,b)}}
+ return out}
+const T50=tier(20,50),T100=tier(50,100);
+Object.assign(P,{a_tens:T50.tens,a_units:T50.units,a_cross:T50.crossU,a_plusT:T50.plusT,a_two:T50.two,
+ b_tens:T100.tens,b_units:T100.units,b_plusT:T100.plusT,b_two:T100.two,b_cross:T100.crossU,b_crossT:T100.crossT});
+P.mix50=[...P.a_tens,...P.a_units,...P.a_cross,...P.a_plusT,...P.a_two];
+P.mix100=[...P.b_units,...P.b_plusT,...P.b_two,...P.b_cross,...P.b_crossT];
+Object.keys(P).forEach(t=>P[t]=[...new Set(P[t])]);
+const ST=[
+ {t:'add10',e:'3+4',p:'האנוי, וייטנאם',a:'🐃',h:'חיבור עד 10'},
+ {t:'sub10',e:'9−3',p:'מפרץ הא לונג',a:'🦅',h:'חיסור עד 10'},
+ {t:'ten',e:'7+?=10',p:'צ׳יאנג מאי',a:'🐘',h:'השלמה ל-10'},
+ {t:'teen',e:'10+4',p:'בנגקוק',a:'🦎',h:'עשר ועוד'},
+ {t:'addT',e:'13+4',p:'אנגקור, קמבודיה',a:'🐒',h:'חיבור 11-20 בלי מעבר עשרת'},
+ {t:'subT',e:'17−5',p:'הוי אן',a:'🐢',h:'חיסור 11-20 בלי מעבר עשרת'},
+ {t:'dbl',e:'7+7',p:'פלאוואן, פיליפינים',a:'🐠',h:'כפילויות וחצאים'},
+ {t:'cross9',e:'9+4',p:'בוהול',a:'🐬',h:'מעבר עשרת עם 9 ו-8'},
+ {t:'cross',e:'7+5',p:'טוקיו, יפן',a:'🐕',h:'חיבור עם מעבר עשרת'},
+ {t:'subC',e:'13−5',p:'נארה',a:'🦌',h:'חיסור עם מעבר עשרת'},
+ {t:'mix',e:'+ −',p:'טביליסי, גאורגיה',a:'🐺',h:'ערבוב עד 20'},
+ {t:'missA',e:'8+?=15',p:'אוסטרליה',a:'🦘',h:'מחובר חסר',adv:1},
+ {t:'missS',e:'15−?=8',p:'קניה',a:'🦒',h:'מחסר חסר',adv:1},
+ {t:'three',e:'3+4+5',p:'אנטארקטיקה',a:'🐧',h:'שלושה מחוברים',adv:1},
+ /* new stations go at the end: saved progress is stored by position */
+ {t:'a_tens',e:'20+30',p:'אתונה, יוון',a:'🐓',h:'עשרות שלמות עד 50',tier:50},
+ {t:'a_units',e:'23+4',p:'רומא, איטליה',a:'🐇',h:'עד 50: יחידות בלי מעבר עשרת',tier:50},
+ {t:'a_plusT',e:'23+20',p:'ברצלונה, ספרד',a:'🐎',h:'עד 50: הוספה והורדה של עשרות',tier:50},
+ {t:'a_two',e:'24+13',p:'פריז, צרפת',a:'🐖',h:'עד 50: דו-ספרתי בלי מעבר עשרת',tier:50},
+ {t:'a_cross',e:'28+5',p:'לונדון, אנגליה',a:'🐄',h:'עד 50: יחידות עם מעבר עשרת',tier:50},
+ {t:'mix50',e:'50',p:'אמסטרדם, הולנד',a:'🐏',h:'ערבוב עד 50',tier:50},
+ {t:'b_tens',e:'40+50',p:'ניו יורק',a:'🦃',h:'עשרות שלמות עד 100',tier:100},
+ {t:'b_units',e:'63+4',p:'קנקון, מקסיקו',a:'🐡',h:'עד 100: יחידות בלי מעבר עשרת',tier:100},
+ {t:'b_plusT',e:'53+30',p:'קוסטה ריקה',a:'🐌',h:'עד 100: הוספה והורדה של עשרות',tier:100},
+ {t:'b_two',e:'54+32',p:'איי גלפגוס',a:'🦀',h:'עד 100: דו-ספרתי בלי מעבר עשרת',tier:100},
+ {t:'b_cross',e:'68+7',p:'ארגנטינה',a:'🦕',h:'עד 100: יחידות עם מעבר עשרת',tier:100},
+ {t:'b_crossT',e:'38+25',p:'מרוקו',a:'🐫',h:'עד 100: דו-ספרתי עם מעבר עשרת',tier:100},
+ {t:'mix100',e:'100',p:'רואנדה',a:'🦍',h:'ערבוב עד 100',tier:100}];
+const BONUS=['🐼','🦁','🐯','🐨','🦊','🐸','🦋','🐙','🦜','🦩','🐳','🦓','🦏','🐪','🦥','🦦','🦔','🐿️','🦉','🐊','🦈','🦚','🐝','🦛','🐆','🦙','🦭','🐞','🦢','🦄'];
+const HISTORY=40;
+const TF=3; /* true/false exercises per round */
+const N=8, NEED=6, EVERY=10, SLOW=12000, GOAL=.85, RECENT=40;
+const fresh=()=>({facts:{},passed:{},correct:0,best:0,days:{},recent:[],last:[],skill:{},mute:false,rd:{passed:{},st:{},last:{}}});
+let S=fresh();
+try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+S.rd=Object.assign({passed:{},st:{},last:{}},S.rd);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const view=h=>{$('#app').innerHTML=h;window.scrollTo(0,0)};
+const on=(s,f)=>document.querySelectorAll(s).forEach(e=>e.onclick=()=>f(e));
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const fact=k=>S.facts[k]||{box:0,ok:0,bad:0,ms:0};
+function solve(k){
+ const [l,r]=k.split('='),nums=l.match(/\d+|_/g).map(x=>x==='_'?null:+x),ops=l.match(/[+-]/g);
+ if(r!==undefined){const [a]=nums,c=+r;return ops[0]==='+'?c-a:a-c}
+ return nums.slice(1).reduce((s,n,i)=>ops[i]==='+'?s+n:s-n,nums[0])}
+const big=k=>Math.max(solve(k),...(k.match(/\d+/g)||[]).map(Number))>20;
+const wrongFor=(v,max)=>{const o=[v-2,v-1,v+1,v+2,v-10,v+10].filter(x=>x>=0&&x<=max&&x!==v);return o[rnd(o.length)]};
+const slowFor=k=>big(k)?SLOW*2:SLOW;
+const recentRate=()=>S.recent.length?S.recent.reduce((a,b)=>a+b,0)/S.recent.length:0;
+const basicsPassed=()=>ST.every((s,i)=>s.adv||s.tier||S.passed[i]);
+const advOpen=()=>ST.some((s,i)=>s.adv&&S.passed[i])||(basicsPassed()&&S.recent.length>=RECENT&&recentRate()>=GOAL);
+/* the up-to-50 tier follows the basic stations (not the rocket ones), and 100 follows 50 */
+const before=i=>ST[i].tier===50&&ST[i-1].tier!==50?basicsPassed():ST[i].tier===100&&ST[i-1].tier!==100?!!S.passed[i-1]:!!S.passed[i-1];
+const isOpen=i=>!!S.passed[i]||((!ST[i].adv||advOpen())&&(i===0||before(i)));
+let ac;
+function beep(good){if(S.mute)return;try{ac=ac||new AudioContext();ac.resume();(good?[660,880]:[300]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.12;o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
+/* Choose n different exercises: weak ones come first, recently shown ones are pushed back,
+   and one round avoids repeating the same answer, the same numbers or only one operation */
+function pick(list,n,chosen=[]){
+ const out=[],win=Math.min(HISTORY,Math.max(0,list.length-3)),last=S.last.slice(-win||S.last.length);
+ const base=list.filter(k=>!chosen.includes(k)).map(k=>{const age=last.length-1-last.lastIndexOf(k);
+  return {k,w:fact(k).box*.6+Math.random()*2.5+(win&&last.includes(k)?4+4*(win-age)/win:0)}});
+ while(out.length<n&&base.length){
+  const used=chosen.concat(out).map(parts);
+  let bi=0,bw=Infinity;
+  base.forEach((c,i)=>{if(c.w>=bw)return;const x=parts(c.k);let w=c.w;
+   for(const u of used){if(u.v===x.v)w+=1.5;if(u.n[0]===x.n[0])w+=.6;if(u.n[1]===x.n[1])w+=.6}
+   if(used.filter(u=>u.op===x.op).length>used.length/2)w+=1.5;
+   if(w<bw){bw=w;bi=i}});
+  out.push(base.splice(bi,1)[0].k)}
+ return out}
+const parts=k=>({v:solve(k),n:k.match(/\d+/g),op:k.includes('-')?'-':'+'});
+/* mixed stations take turns between the skills, so a large pool cannot take over */
+const MIX={mix:['addT','subT','cross','subC'],mix50:['a_units','a_cross','a_plusT','a_two'],mix100:['b_units','b_plusT','b_two','b_cross','b_crossT']};
+const remember=k=>{S.last=S.last.concat(k).slice(-HISTORY)};
+/* swap the two sides of a simple addition, for variety. The stored key never changes */
+const show=k=>{const m=k.match(/^(\d+)\+(\d+)$/);return m&&Math.random()<.5?m[2]+'+'+m[1]:k};
+function stationQuestions(i){
+ const t=ST[i].t;
+ if(MIX[t]){const q=[],skills=shuffle(MIX[t].slice());for(let j=0;j<N;j++)q.push(...pick(P[skills[j%skills.length]],1,q));return shuffle(q)}
+ const main=pool(i),old=[...new Set(ST.slice(0,i).filter(s=>!MIX[s.t]&&s.tier===ST[i].tier).flatMap(s=>P[s.t]))].filter(k=>!main.includes(k));
+ const q=pick(main,N-Math.min(2,old.length));
+ return shuffle(q.concat(pick(old,N-q.length,q)))}
+function pool(i){return P[ST[i].t]}
+const pretty=k=>k.replace(/-/g,' − ').replace(/\+/g,' + ').replace('=',' = ');
+/* ten frames: groups of coloured dots, "x" marks dots that were taken away */
+function blocks(k){
+ let [a,b]=k.match(/\d+/g).map(Number);const minus=k.includes('-');if(k.includes('_'))b=solve(k);
+ let tens=Math.floor(a/10),ones=a%10;const bt=Math.floor(b/10),bu=b%10;
+ const rods=(n,g,x=0)=>range(0,n-1).map(i=>`<b class="g${g}${i>=n-x?' x':''}"></b>`).join('');
+ const units=(n,g,x=0)=>'<span class="units">'+range(0,n-1).map(i=>`<i class="g${g}${i>=n-x?' x':''}"></i>`).join('')+'</span>';
+ const group=h=>'<div class="group">'+h+'</div>';
+ if(!minus)return '<div class="blocks">'+group(rods(tens,0)+units(ones,0))+group(rods(bt,1)+units(bu,1))+'</div>';
+ if(ones<bu){tens--;ones+=10} /* break one ten into ten ones */
+ return '<div class="blocks">'+group(rods(tens,0,bt)+units(ones,0,bu))+'</div>'}
+function frames(k){
+ if(big(k))return blocks(k);
+ const [l,r]=k.split('='),nums=(l.match(/\d+/g)||[]).map(Number),minus=l.includes('-');
+ let dots=[];
+ const fill=(n,g)=>{for(let i=0;i<n;i++)dots.push('g'+g)};
+ if(r!==undefined){const a=nums[0];
+  if(minus){fill(a,0);for(let i=+r;i<a;i++)dots[i]='g0 x'}else{fill(a,0);fill(+r-a,1)}}
+ else if(minus){fill(nums[0],0);for(let i=nums[0]-nums[1];i<nums[0];i++)dots[i]='g0 x'}
+ else nums.forEach(fill);
+ const cells=Math.max(1,Math.ceil(dots.length/10));
+ return '<div class="frames">'+range(0,cells-1).map(f=>'<div class="frame">'+range(0,9).map(i=>`<i class="${dots[f*10+i]||''}"></i>`).join('')+'</div>').join('')+'</div>'}
+
+function mathHome(){
+ const nextI=ST.findIndex((s,i)=>!S.passed[i]&&isOpen(i));
+ const card=(s,i)=>`<button class="st ${i===nextI?'next':''}" data-i="${i}" ${isOpen(i)?'':'disabled'}><span class="ic">${isOpen(i)?s.a:'🔒'}</span><span class="eq">${s.e}</span><small>${s.p}</small><span>${S.passed[i]?'⭐'.repeat(S.passed[i]):'&nbsp;'}</span></button>`;
+ view(`<div class="top"><button class="icon" id="hub" aria-label="הביתה">🏠</button><h1>🔢</h1><span></span></div>
+ <div class="row"><button class="icon" id="rec" aria-label="אתגר השיא" ${S.passed[0]?'':'disabled'}>🏆 ${S.best}</button></div>
+ <div class="map">${ST.map((s,i)=>s.adv||s.tier?'':card(s,i)).join('')}</div>
+ ${[50,100].map(n=>`<h2 style="text-align:center">${ST.some((s,i)=>s.tier===n&&isOpen(i))?'':'🔒 '}<span class="ltr">⛰️ ${n}</span></h2><div class="map">${ST.map((s,i)=>s.tier===n?card(s,i):'').join('')}</div>`).join('')}
+ <h2 style="text-align:center">${advOpen()?'🚀':'🔒 🚀'}</h2>
+ <div class="map">${ST.map((s,i)=>s.adv?card(s,i):'').join('')}</div>`);
+ on('.st',e=>play(+e.dataset.i));on('#rec',()=>play(null));on('#hub',home)}
+
+function play(station){
+ const rec=station===null;
+ let queue=rec?[]:stationQuestions(station).map(k=>({k}));
+ const total=queue.length;
+ shuffle(queue.slice()).slice(0,TF).forEach(x=>x.tf=true);
+ let done=0,firstOk=0,streak=0,lives=3,cur,typed='',fixing=false,locked=false,hinted=false,judging=false,t0,won=[];
+
+ /* a missed question comes back only after GAP other questions, so it is solved again and not copied from memory.
+    near the end of a station, practice questions from the same station fill the gap (they do not count toward the station) */
+ const GAP=3;
+ function later(k,filler){
+  if(queue.length<GAP){
+   const t=ST[station].t,src=MIX[t]?MIX[t].flatMap(x=>P[x]):P[t],have=new Set(queue.map(x=>x.k).concat(k));
+   const more=shuffle([...new Set(src)].filter(q=>!have.has(q))).slice(0,GAP-queue.length);
+   queue.push(...more.map(q=>({k:q,filler:true})))}
+  queue.splice(GAP,0,{k,retry:true,filler})}
+ const recQuestion=()=>{const open=ST.filter((s,i)=>S.passed[i]),before=S.last.slice(-3);return pick(P[open[rnd(open.length)].t],1,before)[0]};
+ view(`<div class="top hdr"><button class="icon" id="back" aria-label="למפה">🗺️</button><span class="ic">${rec?'🏆':ST[station].a}</span><div id="info" class="steps"></div></div>
+ <div class="play"><div class="card"><div class="msg" id="msg"></div><div class="q ltr" id="ex"></div><div id="help"></div><button class="icon" id="hint" aria-label="רמז">👀</button></div>
+ <div class="tf" id="tf" hidden><button data-t="1" aria-label="נכון">✅</button><button data-t="0" aria-label="לא נכון">❌</button></div>
+ <div class="pad" id="pad">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k=>`<button data-k="${k}" class="${k==='✓'?'main':''}" aria-label="${k}">${k}</button>`).join('')}</div></div>`);
+ on('#back',mathHome);const root=$('#ex');
+ const info=()=>{$('#info').textContent=rec?`🔥${streak} ${'❤️'.repeat(lives)}`:'●'.repeat(done)+'○'.repeat(total-done)};
+ const paint=()=>{$('#ans').textContent=typed};
+ function next(){
+  if(rec?lives<=0:!queue.length)return finish();
+  if(rec)cur={k:recQuestion(),tf:Math.random()<.3};
+  else cur=queue.shift();
+  if(!cur.retry){remember(cur.k);save()}
+  typed='';fixing=false;locked=false;hinted=false;t0=Date.now();
+  cur.shown=show(cur.k);const q=pretty(cur.shown),box='<span class="ans" id="ans"></span>';
+  cur.html=q.includes('_')?q.replace('_',box):q+' = '+box;
+  judging=!!cur.tf;
+  if(judging){const v=solve(cur.k);cur.claim=Math.random()<.5?v:wrongFor(v,big(cur.k)?100:20);
+   const c='<span class="claim">'+cur.claim+'</span>';root.innerHTML=q.includes('_')?q.replace('_',c):q+' = '+c}
+  else root.innerHTML=cur.html;
+  mode(judging);
+  $('#msg').textContent=cur.retry?'🔁 💪':'';$('#help').innerHTML='';$('#hint').hidden=false;info()}
+ const mode=j=>{$('#tf').hidden=!j;$('#pad').hidden=j};
+ function submit(){
+  if(!typed||locked||judging)return;
+  const v=solve(cur.k),good=+typed===v;
+  if(fixing){if(good){locked=true;beep(true);$('#msg').textContent='👍';setTimeout(alive,700)}else{typed='';paint();beep(false)}return}
+  grade(good)}
+ function judge(says){
+  if(locked||!judging)return;
+  const right=cur.claim===solve(cur.k);
+  if(says!==right)return grade(false);
+  if(right)return grade(true);
+  /* spotted a mistake: now solve it */
+  judging=false;beep(true);root.innerHTML=cur.html;mode(false);$('#msg').textContent='👍 ✏️'}
+ function grade(good){
+  const k=cur.k,v=solve(k),verified=judging&&good;
+  const f=S.facts[k]=fact(k),ms=Math.min(Date.now()-t0,60000);
+  f.ms=f.ms?Math.round(f.ms*.7+ms*.3):ms;
+  const d=new Date().toLocaleDateString('sv'),day=S.days[d]=S.days[d]||[0,0];day[0]++;
+  if(!cur.retry){
+   S.recent=S.recent.concat(good?1:0).slice(-RECENT);
+   if(!rec){const t=ST[station].t;S.skill[t]=(S.skill[t]||[]).concat(good?1:0).slice(-20)}}
+  if(good){
+   /* the parents' report counts first tries only: a question that was shown and then asked again is not "correct" */
+   f.ok++;if(!cur.retry)day[1]++;if(!rec&&!cur.filler)done++;
+   if(!cur.retry){if(!cur.filler)firstOk++;if(!hinted&&!verified)f.box=ms<slowFor(k)?Math.min(5,f.box+1):Math.max(f.box,Math.min(2,f.box+1))}
+   streak++;if(rec&&streak>S.best)S.best=streak;
+   S.correct++;
+   let m=['🎉','⭐','🙌','💫'][rnd(4)],wait=900;
+   if(S.correct%EVERY===0&&S.correct/EVERY<=BONUS.length){const x=BONUS[S.correct/EVERY-1];won.push(x);m=`🎁 ${x} 🎁`;wait=1800}
+   locked=true;$('#msg').textContent=m;beep(true);save();info();setTimeout(alive,wait)
+  }else{
+   f.bad++;f.box=Math.max(0,Math.min(f.box,2)-1);streak=0;if(rec)lives--;
+   if(!rec)later(k,cur.filler);
+   fixing=true;judging=false;typed='';beep(false);save();info();root.innerHTML=cur.html;mode(false);paint();$('#hint').hidden=true;
+   $('#msg').innerHTML=`<span class="ltr">🤔 👉 ${v}</span>`;$('#help').innerHTML=frames(cur.shown)}}
+ on('.tf button',e=>judge(e.dataset.t==='1'));
+ const alive=()=>{if(root.isConnected)next()};
+ function press(k){
+  if(locked||!root.isConnected)return;
+  if(judging)return;
+  if(k==='✓')return submit();
+  if(k==='⌫')typed=typed.slice(0,-1);else if(typed.length<3)typed+=k;
+  paint()}
+ on('.pad button',e=>press(e.dataset.k));
+ on('#hint',()=>{if(locked)return;hinted=true;$('#help').innerHTML=frames(cur.shown);$('#hint').hidden=true});
+ document.onkeydown=e=>{if(/^\d$/.test(e.key))press(e.key);else if(e.key==='Enter'){e.preventDefault();press('✓')}else if(e.key==='Backspace')press('⌫')};
+ function finish(){
+  const extra=won.length?`<h1>🎁 ${won.join(' ')}</h1>`:'';
+  let h;
+  if(rec)h=`<div class="big">🏆</div><h1>🔥 ${streak>0?streak:''}</h1><h1>🥇 ${S.best}</h1>`;
+  else{
+   const stars=firstOk<NEED?0:Math.min(3,firstOk-NEED+1),s=ST[station];
+   if(stars){S.passed[station]=Math.max(stars,S.passed[station]||0);save()}
+   h=`<div class="big">${stars?s.a:'🧭'}</div><h1>${stars?'⭐'.repeat(stars):'💪 🔁'}</h1><div class="steps">${'✅'.repeat(firstOk)}${'⬜'.repeat(total-firstOk)}</div>`}
+  view(`<div class="card">${h}${extra}<div class="row"><button class="icon" id="again" aria-label="עוד סיבוב">🔁</button><button class="main icon" id="map" aria-label="למפה">🗺️</button></div></div>`);
+  on('#again',()=>play(station));on('#map',mathHome)}
+ next()}
+
+function album(){
+ const left=EVERY-S.correct%EVERY,got=Math.floor(S.correct/EVERY);
+ const it=(has,a)=>`<div><span>${has?a:'❔'}</span></div>`;
+ view(`<div class="top"><button class="icon" id="map" aria-label="למפה">🗺️</button><h1>🐾</h1><span></span></div>
+ <h2>🌏</h2><div class="album">${ST.map((s,i)=>it(S.passed[i],s.a)).join('')}</div><h2>📖</h2><div class="album">${RD.map((s,i)=>shown(i)?it(S.rd.passed[i],s.a):'').join('')}</div>
+ <h2>🎁</h2>${got<BONUS.length?`<div class="steps" style="text-align:center">${'●'.repeat(EVERY-left)}${'○'.repeat(left)} 🎁</div><br>`:''}<div class="album">${BONUS.map((x,i)=>it(i<got,x)).join('')}</div>`);
+ on('#map',home)}
+
+function gate(){
+ const a=13+rnd(7),b=13+rnd(7);
+ view(`<div class="card"><h2>כניסה להורים</h2><p class="q ltr">${a} × ${b}</p><br><input id="g" inputmode="numeric" autocomplete="off"><div class="row"><button id="map">חזרה</button><button class="main" id="ok">כניסה</button></div></div>`);
+ on('#map',home);on('#ok',()=>{if(+$('#g').value===a*b)parents();else gate()})}
+function parents(){
+ const rows=ST.map((s,i)=>{const l=S.skill[s.t]||[],ok=l.reduce((a,b)=>a+b,0),pc=l.length?Math.round(ok/l.length*100):null;
+  return `<tr class="${pc===null?'c0':pc>=85?'c3':pc>=60?'c2':'c1'}"><td>${S.passed[i]?'⭐'.repeat(S.passed[i]):''}</td><td>${pc===null?'-':pc+'%'}</td><td dir="rtl">${s.h}</td></tr>`}).join('');
+ const seen=Object.entries(S.facts);
+ const weak=seen.filter(([,f])=>f.bad&&f.box<3).sort((x,y)=>x[1].box-y[1].box||y[1].bad-x[1].bad).slice(0,8);
+ const slow=seen.filter(([k,f])=>f.ms>=slowFor(k)).sort((x,y)=>y[1].ms-x[1].ms).slice(0,8);
+ const list=(l,fn)=>l.length?l.map(([k,f])=>`<span class="ltr">${pretty(k).replace('_','?')}</span> (${fn(f)})`).join(' · '):'אין כרגע';
+ const days=Object.entries(S.days).sort().reverse().slice(0,7);
+ const locked=ST.findIndex((s,i)=>!s.adv&&!S.passed[i]);
+ view(`<div class="top"><button id="map">⬅ למפה</button><h1>מסך הורים</h1><span></span></div>
+ <div class="card"><h2>לפי מיומנות</h2><table class="skills">${rows}</table><p>אחוז הצלחה בניסיון ראשון (20 התשובות האחרונות בתחנה)</p><p>תחנה נפתחת אחרי ${NEED} מתוך ${N}. השלב המתקדם נפתח אחרי כל התחנות ו-${GOAL*100}% הצלחה ב-${RECENT} התשובות האחרונות (כעת ${Math.round(recentRate()*100)}%)</p></div>
+ ${readReport()}
+ <div class="card"><h2>לחזק</h2><p>${list(weak,f=>'טעויות: '+f.bad)}</p><h2>איטיים (מעל ${SLOW/1000} שניות, ובמספרים מעל 20: ${SLOW*2/1000})</h2><p>${list(slow,f=>Math.round(f.ms/1000)+' שנ׳')}</p></div>
+ <div class="card"><h2>7 ימי התרגול האחרונים</h2>${days.map(([d,[n,ok]])=>`<p><span class="ltr">${d.slice(8)}/${d.slice(5,7)}</span> : ${n} תשובות, ${Math.round(ok/n*100)}% נכונות</p>`).join('')||'<p>עוד אין נתונים</p>'}</div>
+ ${typeof syncCard==='function'?syncCard():''}
+ <div class="card"><h2>ניהול</h2><div class="row">${locked>=0?`<button id="skip">לדלג על: ${ST[locked].h}</button>`:''}<button id="exp">גיבוי</button><button id="imp">שחזור</button><button id="rst">איפוס</button></div><textarea id="bk" rows="3" cols="30" dir="ltr" placeholder="קוד גיבוי"></textarea></div>`);
+ on('#map',home);
+ on('#skip',()=>{S.passed[locked]=1;save();parents()});
+ on('#exp',()=>{const t=$('#bk');t.value=JSON.stringify(S);t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}});
+ on('#imp',()=>{try{const d=JSON.parse($('#bk').value);if(!d.facts||!d.passed)throw 0;S=Object.assign(fresh(),d);S.rd=Object.assign({passed:{},st:{},last:{}},S.rd);if(S.rdv!==2){S.rd={passed:{},st:{},last:{}};S.rdv=2}save();parents()}catch(e){alert('קוד הגיבוי לא תקין')}});
+ on('#rst',()=>{if(confirm('למחוק את כל ההתקדמות?')){S=fresh();save();home()}})}
+/* ---------- reading ----------
+   five levels (reading.js): a word and its picture, a picture and its word, short sentences,
+   long sentences, and a short story read sentence by sentence and then aloud to a parent.
+   the same levels come twice: first in print, then in handwriting (Ktav Yad).
+   only words and sentences made of the niqqud marks the parents ticked in OurTrip
+   (sync.js pulls them and keeps them here; until they are set, every mark) */
+const MKEY='omer-marks';
+const savedMarks=()=>{try{const m=JSON.parse(localStorage.getItem(MKEY)||'null');return m&&Array.isArray(m.marks)?m.marks.filter(x=>MARKS.includes(x)):null}catch(e){return null}};
+const knownMarks=()=>new Set(savedMarks()||MARKS);
+let POOL=readPool(knownMarks());
+/* new marks came from OurTrip: the map shows them at once, a round already open keeps its words */
+function marksChanged(){POOL=readPool(knownMarks());if($('.rdhome'))readHome()}
+/* the stations changed from fixed stories to these levels (05/12/2026): reading starts over */
+if(S.rdv!==2){S.rd={passed:{},st:{},last:{}};S.rdv=2;save()}
+/* new stations go at the end: saved progress is stored by position */
+const RD=[
+ ...[['סינגפור','🐥'],['באלי','🐱'],['לאוס','🐻'],['סרי לנקה','🦆'],['נפאל','🐑']].map(([p,a],l)=>({p,a,l,k:0})),
+ ...[['ניו זילנד','🐭'],['פיג׳י','🐹'],['הוואי','🦇'],['צ׳ילה','🐍'],['פרו','🐟']].map(([p,a],l)=>({p,a,l,k:1}))];
+const NL=RLV.length;
+/* handwriting (Ktav Yad) is off for now (Hadar 05/12/2026: only print at this stage).
+   true brings its stations back as they were; progress stays stored by position */
+const KTAV=false;
+const shown=i=>KTAV||!RD[i].k;
+const RD_NAME=i=>RLV[RD[i].l].h+(RD[i].k?' (כתב)':' (דפוס)');
+/* handwriting: shin and sin with their dot go to the precomposed letters, so the dot sits on the right side */
+const cur=t=>t.replace(/ש([ְ-ּ]*)ׁ/g,'שׁ$1').replace(/ש([ְ-ּ]*)ׂ/g,'שׂ$1');
+const txt=(t,k)=>k?cur(t):t;
+const fnt=k=>k?'kty':'prn';
+const items=i=>levelItems(POOL,RLV[RD[i].l]);
+const hasItems=i=>items(i).length>=RLV[RD[i].l].need;
+/* print opens level by level, skipping levels the marks do not fill yet;
+   a handwriting level opens after the same level in print */
+const rdOpen=i=>{
+ if(!shown(i)||!hasItems(i))return false;
+ if(S.rd.passed[i])return true;
+ const first=RD[i].k?NL:0;
+ for(let j=first;j<i;j++)if(hasItems(j)&&!S.rd.passed[j])return false;
+ return !RD[i].k||!!S.rd.passed[i-NL]};
+/* what the station shows: a word or the start of a sentence he can already read */
+function sample(i){
+ const lv=RLV[RD[i].l],it=items(i);
+ if(!it.length)return'🔤';
+ if(lv.kind==='word')return it[0].w;
+ if(lv.kind==='pic')return it[0].p;
+ if(lv.kind==='story')return'🗣️';
+ return it[0][0].split(' ').slice(0,2).join(' ')}
+function readHome(){
+ const nextI=RD.findIndex((s,i)=>!S.rd.passed[i]&&rdOpen(i));
+ /* 🔤: not enough words with the marks he knows yet */
+ const card=(s,i)=>`<button class="st ${i===nextI?'next':''}" data-i="${i}" ${rdOpen(i)?'':'disabled'}><span class="ic">${rdOpen(i)?s.a:hasItems(i)?'🔒':'🔤'}</span><span class="sample ${fnt(s.k)}">${hasItems(i)?txt(sample(i),s.k):'&nbsp;'}</span><small>${'📖'.repeat(s.l+1)}</small><span>${S.rd.passed[i]?'⭐'.repeat(S.rd.passed[i]):'&nbsp;'}</span></button>`;
+ view(`<div class="top rdhome"><button class="icon" id="hub" aria-label="הביתה">🏠</button><h1>📖</h1><span></span></div>
+ <h2 class="prn" style="text-align:center">אבג</h2><div class="map">${RD.map((s,i)=>s.k?'':card(s,i)).join('')}</div>
+ ${KTAV?`<h2 class="kty" style="text-align:center;font-size:40px">${cur('אבג')}</h2><div class="map">${RD.map((s,i)=>s.k?card(s,i):'').join('')}</div>`:''}`);
+ on('.st',e=>readPlay(+e.dataset.i));on('#hub',home)}
+/* one round: [{t: what he reads (or the picture), good, opts}] */
+function rdRound(i){
+ const lv=RLV[RD[i].l],it=items(i);
+ if(lv.kind==='story'){
+  /* the story he did not read last time */
+  const last=S.rd.last[i],others=it.filter(s=>s[0][0]!==last),st=(others.length?others:it)[rnd((others.length?others:it).length)];
+  S.rd.last[i]=st[0][0];save();
+  return st.map(l=>({t:l[0],good:l[1],opts:shuffle(l.slice(1))}))}
+ if(lv.kind==='word'||lv.kind==='pic'){
+  return shuffle(it.slice()).slice(0,lv.n).map(g=>lv.kind==='word'
+   ?{t:g.w,good:g.p,opts:shuffle([g.p,...pickOthers(it,g,3,x=>x.p).map(x=>x.p)])}
+   :{t:g.p,good:g.w,opts:shuffle([g.w,...pickOthers(it,g,3,x=>x.p,x=>alike(g.w,x.w)).map(x=>x.w)])})}
+ return shuffle(it.slice()).slice(0,lv.n).map(l=>({t:l[0],good:l[1],opts:shuffle(l.slice(1))}))}
+function readPlay(i){
+ const st=RD[i],lv=RLV[st.l];
+ if(!rdOpen(i))return readHome();
+ const qs=rdRound(i),total=qs.length,stat=S.rd.st[i]=S.rd.st[i]||[0,0,0,0],pic=lv.kind==='pic';
+ let n=0,firstOk=0,tried,locked,won=[],retries=0;
+ view(`<div class="top hdr"><button class="icon" id="back" aria-label="למפה">🗺️</button><span class="ic">${st.a}</span><div id="info" class="steps"></div></div>
+ <div class="card rd"><div class="msg" id="msg"></div><div id="body"></div></div>`);
+ on('#back',readHome);
+ const root=$('#body'),say=m=>$('#msg').textContent=m;
+ const info=t=>$('#info').textContent=t;
+ function question(){
+  if(n>=total)return lv.kind==='story'?aloud():finish();
+  const q=qs[n];
+  tried=false;locked=false;info('●'.repeat(n)+'○'.repeat(total-n));say('');
+  /* a picture and its word: he reads the words on the buttons */
+  root.innerHTML=(pic?`<div class="big">${q.t}</div>`:`<div class="rdt ${fnt(st.k)}">${txt(q.t,st.k)}</div>`)
+   +(st.k?`<div id="hlp"><button class="icon" id="hint" aria-label="בדפוס">👀</button></div>`:'')
+   +`<div class="pics ${pic?'wd':''}">${q.opts.map((o,j)=>`<button data-o="${j}" class="${pic?fnt(st.k):''}">${pic?txt(o,st.k):o}</button>`).join('')}</div>`;
+  /* in handwriting, the eyes show the same text in print (then it does not count as first try) */
+  on('#hint',()=>{tried=true;if(pic){document.querySelectorAll('.pics button').forEach((b,j)=>{b.className='prn'+(b.classList.contains('no')?' no':'');b.textContent=q.opts[j]});$('#hlp').innerHTML=''}else $('#hlp').innerHTML=`<div class="hint prn">${q.t}</div>`});
+  on('.pics button',e=>{
+   if(locked||e.classList.contains('no'))return;
+   const d=new Date().toLocaleDateString('sv'),day=S.days[d]=S.days[d]||[0,0];
+   if(q.opts[+e.dataset.o]!==q.good){if(!tried){tried=true;day[0]++;stat[0]++}e.classList.add('no');beep(false);say('🤔 📖');save();return}
+   locked=true;e.classList.add('yes');beep(true);
+   let m=['🎉','⭐','🙌','💫'][rnd(4)];
+   if(!tried){day[0]++;day[1]++;stat[0]++;stat[1]++;firstOk++;S.correct++;
+    if(S.correct%EVERY===0&&S.correct/EVERY<=BONUS.length){const x=BONUS[S.correct/EVERY-1];won.push(x);m=`🎁 ${x} 🎁`}}
+   save();say(m);
+   n++;setTimeout(()=>{if(root.isConnected)question()},1000)})}
+ /* the whole story, aloud, to a parent */
+ function aloud(){
+  info('●'.repeat(total));say('🗣️ 👪');
+  /* the buttons are for the parent: no niqqud, so they need no marks he may not know yet */
+  root.innerHTML=`<div class="psg ${fnt(st.k)}">${qs.map(q=>txt(q.t,st.k)).join(' ')}</div>
+   <div class="par"><button class="main" id="ok">👪 ✅ קרא יפה</button><button id="again">👪 🔁 עוד פעם</button></div>`;
+  on('#again',()=>{retries++;stat[3]++;save();beep(false);say('🔁 💪');window.scrollTo(0,0)});
+  on('#ok',()=>{if(!retries)stat[2]++;save();beep(true);finish()})}
+ function finish(){
+  const stars=firstOk===total?3:firstOk>=total-1?2:firstOk>=total-2?1:0;
+  if(stars)S.rd.passed[i]=Math.max(stars,S.rd.passed[i]||0);save();
+  view(`<div class="card"><div class="big">${stars?st.a:'🧭'}</div><h1>${stars?'⭐'.repeat(stars):'💪 🔁'}</h1><div class="steps">${'✅'.repeat(firstOk)}${'⬜'.repeat(total-firstOk)}</div>
+  ${won.length?`<h1>🎁 ${won.join(' ')}</h1>`:''}<div class="row"><button class="icon" id="again" aria-label="עוד סיבוב">🔁</button><button class="main icon" id="map" aria-label="למפה">🗺️</button></div></div>`);
+  on('#again',()=>readPlay(i));on('#map',readHome)}
+ question()}
+function home(){
+ const m=ST.filter((s,i)=>S.passed[i]).length,r=RD.filter((s,i)=>shown(i)&&S.rd.passed[i]).length;
+ view(`<div class="top"><h1>🌏 המסע של עומר</h1><div><button id="snd" aria-label="צליל">${S.mute?'🔇':'🔊'}</button> <button id="par" aria-label="להורים">👪</button></div></div>
+ <div class="row"><button class="icon" id="alb" aria-label="האוסף שלי">🐾</button></div>
+ <div class="map"><button class="st hubt" id="math"><span class="ic">🔢</span><span class="eq">1 + 2</span><small><span class="ltr">${m} / ${ST.length}</span> ⭐</small></button>
+ <button class="st hubt" id="read"><span class="ic">📖</span><span class="sample prn">${POOL.words.length?POOL.words[0].w:'📖'}</span><small><span class="ltr">${r} / ${RD.filter((s,i)=>shown(i)).length}</span> ⭐</small></button>
+ ${BOOKS.map((b,i)=>`<button class="st hubt" data-b="${i}"><span class="ic"><img class="bi big3" src="${iconUrl(b.ic)}" alt="${b.t}"></span><small><span class="ltr">${b.pages.filter(pg=>pageDone(b,pg)).length} / ${b.pages.length}</span> ✅</small></button>`).join('')}</div>`);
+ on('#math',mathHome);on('#read',readHome);on('[data-b]',e=>bookHome(+e.dataset.b));on('#alb',album);on('#par',gate);
+ on('#snd',()=>{S.mute=!S.mute;save();home()})}
+function readReport(){
+ const rows=RD.map((s,i)=>{if(!shown(i))return'';const x=S.rd.st[i]||[0,0,0,0],pc=x[0]?Math.round(x[1]/x[0]*100):null;
+  return `<tr class="${pc===null?'c0':pc>=85?'c3':pc>=60?'c2':'c1'}"><td>${S.rd.passed[i]?'⭐'.repeat(S.rd.passed[i]):''}</td><td>${pc===null?'-':pc+'%'}</td><td><span class="ltr">${x[2]+x[3]?x[2]+' / '+x[3]:'-'}</span></td><td dir="rtl">${hasItems(i)?'':'🔤 '}${RD_NAME(i)}</td></tr>`}).join('');
+ const m=savedMarks();
+ return `<div class="card"><h2>קריאה</h2><p>ניקוד: ${m?m.map(x=>MARK_NAME[x]).join(', ')||'לא נבחר סימן':'כל הסימנים (עוד לא נבחרו)'}. בוחרים בעמוד ההתקדמות ב-OurTrip, והמשחק מתעדכן כשהוא נפתח עם חיבור. מילים שמופיעות גם בלי הסימנים שלהן: ${[...SIGHT].join(', ')}</p>
+ <table class="skills"><tr><th></th><th>נכון בניסיון ראשון</th><th>סיפור בקול: אושר מיד / "עוד פעם"</th><th></th></tr>${rows}</table>
+ <p>תחנה עוברת עם ${'⭐'} אחד לפחות. בסיפור, אחרי שהורה אישר את הקריאה בקול. ${KTAV?'כתב יד נפתח אחרי אותה רמה בדפוס.':'כתב יד כבוי כרגע (רק דפוס).'} 🔤 = עוד אין מספיק מילים עם הסימנים שנבחרו</p></div>`}
+home();
+try{navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+<script src="sync.js"></script>
+<script src="share.js"></script>
+</body>
+</html>

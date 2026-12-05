@@ -1,8 +1,10 @@
-// The kids' math games (00113): separate static sites that work offline on
-// their own. A kid's home links to their own game, matched by display name.
+// The kids' math games: static pages inside OurTrip (decision 90, before it
+// separate sites, 00113), each in public/games/<kid>/ with its own service
+// worker for offline use. Opened in the same window, so an installed app
+// stays installed. A kid's home links to their own game, matched by display name.
 export const KID_GAMES: Record<string, { url: string }> = {
-  "אלה": { url: "https://masa-hakefel-sage.vercel.app/" },
-  "עומר": { url: "https://masa-omer.vercel.app/" },
+  "אלה": { url: "/games/ella/index.html" },
+  "עומר": { url: "/games/omer/index.html" },
 };
 
 export function gameFor(displayName: string) {

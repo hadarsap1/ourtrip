@@ -204,22 +204,19 @@ function PlayCard({ child, url }: { child: LearningChild; url: string }) {
   const { online } = useOfflineStatus();
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
+  // the game is a page of this app (decision 90): the same window, so an
+  // installed app does not hand it to the browser
   const open = () => {
-    // opened before the await, so the browser does not block it as a popup
-    const tab = window.open("", "_blank");
     setBusy(true);
     setStatus("");
     loadGameTokenFor(child.id)
       .then((token) => {
-        const link = gameLink(url, token);
-        if (tab) tab.location.href = link;
-        else window.location.href = link;
+        window.location.href = gameLink(url, token);
       })
       .catch(() => {
-        tab?.close();
         setStatus(s.playFailed);
-      })
-      .finally(() => setBusy(false));
+        setBusy(false);
+      });
   };
   return (
     <section className={card}>
