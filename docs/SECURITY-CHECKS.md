@@ -3734,3 +3734,16 @@ No schema change, no new policy. The button only calls what each screen already 
 | Probes 113, 120 still pass | ✅ |
 | Two devices in Chromium against a mock server (both games): the phone continues from the tablet, the tablet gets the phone's play (day counters add up), a stale write is refused and merged again, nothing swaps during an exercise | ✅ |
 
+## 05/12/2026 - kids' games inside OurTrip (decision 90, no migration)
+
+The games move from their own sites to OurTrip's address (`public/games/omer/`, `public/games/ella/`). No table, function or policy changes: the games call the same token-gated RPCs as before (`kids_push`, `kids_marks`, `kids_state_get/put`, 00113-00121). What changes is that the games' JavaScript now runs on the same origin as the parents' Supabase session. The risk: the server copy of a game's progress is written with the kid's token, and the games build screens with `innerHTML`, so markup planted in that copy would run in a parent's session (kid → owner). Closed in `share.js` (`cleanState`): every string and key of the server copy loses `< > & " ' ` \` and is cut to 200 characters, numbers must be finite, depth and length are capped, `__proto__` is dropped. The marks were already filtered against the 12 known keys.
+
+| Check | Result |
+|---|---|
+| A server copy with `<img onerror>` in the name and in an object key: nothing runs, the stored and the sent-back state hold no markup (both games) | ✅ Chromium, mocked RPCs |
+| Each game's worker leaves OurTrip's caches (and the other game's) in place after it activates | ✅ Chromium |
+| Each game's keys carry the kid (`omer:sync-token`, `ella:sync-token`); a parent's device holds both tokens | ✅ Chromium |
+| A game opened once works with the network off | ✅ Chromium |
+| `/games/omer` and `/games/ella` land on the page; the back link lands on `/` | ✅ |
+| OurTrip's security headers (CSP, X-Frame-Options DENY) apply to the games too | ✅ same `headers()` |
+| tsc, lint, vitest (914), build | ✅ local |

@@ -3,8 +3,8 @@ import { activeMarks, dayRows, gameFor, gameLink, READING_MARKS, toggleMark, toM
 
 describe("learning", () => {
   it("gives each kid their own game and nobody else one", () => {
-    expect(gameFor("אלה")?.url).toContain("masa-hakefel");
-    expect(gameFor(" עומר ")?.url).toContain("masa-omer");
+    expect(gameFor("אלה")?.url).toBe("/games/ella/index.html");
+    expect(gameFor(" עומר ")?.url).toBe("/games/omer/index.html");
     expect(gameFor("🧪 ילד בדיקה")).toBeNull();
     expect(gameFor("toString")).toBeNull();
   });

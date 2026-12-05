@@ -102,6 +102,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/j/:token", destination: "/join/:token", permanent: false },
       { source: "/journal", destination: "/stories", permanent: false },
+      // The kids' games are static files in public/games/<kid>/ (decision 90).
+      // Next does not serve a folder's index.html, so the folder lands on it.
+      { source: "/games/:kid(omer|ella)", destination: "/games/:kid/index.html", permanent: false },
     ];
   },
 

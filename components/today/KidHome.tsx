@@ -258,7 +258,7 @@ export function KidHome({
         </section>
       )}
 
-      {/* the kid's own math game, a separate site that also works offline */}
+      {/* the kid's own math game, a static page of this app that also works offline (decision 90) */}
       {game && (
         <a href={gameLink(game.url, gameToken)} className="block rounded-card bg-cat-food p-4 text-on-cat active:opacity-90">
           <span className="block text-xl font-bold">{k.gameTile}</span>
