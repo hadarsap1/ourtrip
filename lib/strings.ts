@@ -2308,7 +2308,7 @@ export const strings = {
     pdfSummary: "{date} · {n} מתוך {total} נכונות בניסיון הראשון",
     pdfLegend: "ירוק: התשובה הנכונה · אדום מחוק: תשובה שגויה שניתנה קודם",
     pdfFile: "{book} - {name}.pdf",
-    // the niqqud marks the kid knows (00119): the reading game shows only
+    // the niqqud marks the kid knows (00120): the reading game shows only
     // words and sentences made of them (Hadar 05/12/2026)
     marksTitle: "ניקוד ש{name} מכיר",
     marksHint: "המשחק יציג רק מילים ומשפטים עם הסימנים המסומנים. אפשר להוסיף סימן בכל פעם שלומדים סימן חדש.",

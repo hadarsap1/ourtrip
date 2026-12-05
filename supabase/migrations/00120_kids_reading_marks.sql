@@ -1,4 +1,4 @@
--- 00119: the niqqud marks a kid already knows (decision #87). Parents tick
+-- 00120: the niqqud marks a kid already knows (decision #88). Parents tick
 -- them in /learning; the kid's reading game pulls them with its own token and
 -- shows only words and sentences made of those marks. null = not set yet, the
 -- game then uses every mark (as before).

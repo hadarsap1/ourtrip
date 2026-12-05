@@ -31,11 +31,11 @@ export type LearningChild = {
     book?: unknown;
   } | null;
   days: LearningDay[];
-  /** the niqqud marks the kid knows (00119); null = not set, the game uses every mark */
+  /** the niqqud marks the kid knows (00120); null = not set, the game uses every mark */
   marks?: string[] | null;
 };
 
-/** The niqqud marks parents tick for a reading game (00119), in teaching
+/** The niqqud marks parents tick for a reading game (00120), in teaching
  *  order. The keys match the database check and the game (masa-omer). */
 export const READING_MARKS = [
   "kamatz", "patah", "hiriq", "tsere", "segol", "holam", "holam_male",

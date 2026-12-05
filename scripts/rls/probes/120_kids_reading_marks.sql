@@ -1,4 +1,4 @@
--- 00119: only parents set the niqqud marks; a game reads only its own kid's
+-- 00120: only parents set the niqqud marks; a game reads only its own kid's
 -- marks and only with that kid's token; unknown marks are refused.
 begin;
 \i scripts/rls/seed.sql

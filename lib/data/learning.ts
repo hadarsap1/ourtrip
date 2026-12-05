@@ -35,7 +35,7 @@ export async function loadLearning(): Promise<{ children: LearningChild[]; saved
   throw error ?? new Error("no data");
 }
 
-/** Parents only (kids_set_marks checks the role, 00119). Online only: the
+/** Parents only (kids_set_marks checks the role, 00120). Online only: the
  *  game pulls the marks from the server, so a copy kept here would not reach it. */
 export async function saveReadingMarks(child: string, marks: string[]): Promise<string[]> {
   const supabase = getSupabase();

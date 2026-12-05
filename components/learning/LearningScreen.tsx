@@ -140,7 +140,7 @@ function WorkbookCard({ book, name }: { book: Workbook; name: string }) {
   );
 }
 
-/** The niqqud marks the kid knows (00119). Each tap saves at once; the game
+/** The niqqud marks the kid knows (00120). Each tap saves at once; the game
  *  pulls them the next time it opens online. Shown before any practice came
  *  in, so the parents can set them before the first game. */
 function MarksCard({ child }: { child: LearningChild }) {
