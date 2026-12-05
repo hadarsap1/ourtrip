@@ -39,7 +39,7 @@ import type {
 
 const labelClass = "mb-1 block text-xs font-semibold text-ink-soft";
 const inputClass =
-  "w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-base text-ink focus:border-sea focus:outline-none";
+  "block w-full min-w-0 max-w-full min-h-[46px] appearance-none rounded-xl border border-line bg-surface px-3 py-2.5 text-base text-ink focus:border-sea focus:outline-none";
 
 const BOOKING_TYPES: { value: BookingType; Icon: React.FC<IconProps> }[] = [
   { value: "flight", Icon: PlaneIcon },
@@ -287,8 +287,32 @@ function BookingForm({
       open
       onClose={close}
       title={booking ? strings.bookings.edit : strings.bookings.add}
+      footer={
+        <>
+          <button
+            type="button"
+            onClick={close}
+            disabled={busy}
+            className="rounded-xl px-5 py-3 font-semibold text-ink-soft disabled:opacity-60 bg-track ot-press"
+          >
+            {strings.common.cancel}
+          </button>
+          <button
+            type="submit"
+            form="booking-form"
+            disabled={busy || datesContradict}
+            className="flex-1 rounded-xl bg-sea py-3 font-semibold text-on-sea hover:bg-sea-deep disabled:opacity-60"
+          >
+            {progress
+              ? strings.bookings.uploading
+                  .replace("{n}", String(progress.n))
+                  .replace("{total}", String(progress.total))
+              : strings.common.save}
+          </button>
+        </>
+      }
     >
-      <form onSubmit={(e) => void handleSave(e)} className="space-y-3">
+      <form id="booking-form" onSubmit={(e) => void handleSave(e)} className="space-y-3">
         <Section title={strings.bookings.sectionWhat}>
           <TypePicker value={type} onChange={setType} />
 
@@ -323,7 +347,7 @@ function BookingForm({
         </Section>
 
         <Section title={strings.bookings.sectionWhen} note={spanLabel(type, startDate, endDate)}>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
             <div>
               <label htmlFor="bk-start" className={labelClass}>
                 {strings.bookings.startDate}
@@ -372,7 +396,7 @@ function BookingForm({
 
           {/* type-specific times → details jsonb */}
           {type === "hotel" && (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
               <div>
                 <label htmlFor="bk-checkin" className={labelClass}>
                   {strings.bookings.checkIn}
@@ -405,7 +429,7 @@ function BookingForm({
 
         <Section title={strings.bookings.sectionDetails}>
           {type === "flight" && (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
               <div>
                 <label htmlFor="bk-flight-no" className={labelClass}>
                   {strings.bookings.flightNumber}
@@ -577,39 +601,6 @@ function BookingForm({
           </button>
         )}
 
-        {/* Gives back exactly the height the footer's negative bottom margin
-            takes off the form. Without it the scroll container stops that far
-            short and the last control never clears the footer. */}
-        <div
-          aria-hidden="true"
-          className="h-[calc(1.5rem+env(safe-area-inset-bottom))]"
-        />
-
-        {/* The sheet is the scroll container, so a sticky footer parks the
-            save button on screen instead of at the far end of twelve fields.
-            The negative margins let it span the sheet's padding, and the
-            safe-area inset it cancels is added back below the buttons. */}
-        <div className="sticky bottom-0 -mx-4 -mb-[calc(1.5rem+env(safe-area-inset-bottom))] flex gap-2 border-t border-hairline bg-surface/95 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur">
-          <button
-            type="button"
-            onClick={close}
-            disabled={busy}
-            className="rounded-xl px-5 py-3 font-semibold text-ink-soft disabled:opacity-60 bg-track ot-press"
-          >
-            {strings.common.cancel}
-          </button>
-          <button
-            type="submit"
-            disabled={busy || datesContradict}
-            className="flex-1 rounded-xl bg-sea py-3 font-semibold text-on-sea hover:bg-sea-deep disabled:opacity-60"
-          >
-            {progress
-              ? strings.bookings.uploading
-                  .replace("{n}", String(progress.n))
-                  .replace("{total}", String(progress.total))
-              : strings.common.save}
-          </button>
-        </div>
       </form>
     </Sheet>
   );
