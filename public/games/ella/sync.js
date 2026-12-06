@@ -1,12 +1,12 @@
 const CHILD='ella';
 function snapshot(){
  const mulWeak=Object.entries(S.facts).filter(([,f])=>f.bad&&f.box<3).sort((x,y)=>x[1].box-y[1].box||y[1].bad-x[1].bad).slice(0,6).map(([k,f])=>({t:k.replace('x',' × '),n:'טעויות: '+f.bad}));
- const names=ERR_NAMES,rd=rdSnap();
+ const names=ERR_NAMES,rd=rdSnap(),tk=tkSnap();
  const errs=k=>Object.entries(S.j[k].err).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([e,n])=>({t:J[k].title+': '+names[e],n:'פעמים: '+n}));
  return{note:'לוח הכפל בזיכרון: '+Math.round(mastery()*100)+'%',
   groups:[{g:'לוח הכפל',st:ST.map((s,i)=>({l:s.t==='mix'?'ערבוב':s.t==='big'?'מספרים גדולים':'כפולות '+s.t,s:S.passed[i]||0}))},
-   ...Object.entries(J).map(([k,j])=>({g:j.title,st:j.st.map((s,i)=>{const r=S.j[k].stats[i];return{l:s.judge?'בלשים':s.d,s:S.j[k].passed[i]||0,p:r&&r[0]?Math.round(r[1]/r[0]*100):null}})})),rd.group],
-  weak:[...mulWeak,...styleWeak(),...Object.keys(J).flatMap(errs),...rd.weak]}}
+   ...Object.entries(J).map(([k,j])=>({g:j.title,st:j.st.map((s,i)=>{const r=S.j[k].stats[i];return{l:s.judge?'בלשים':s.d,s:S.j[k].passed[i]||0,p:r&&r[0]?Math.round(r[1]/r[0]*100):null}})})),rd.group,tk.group],
+  weak:[...mulWeak,...styleWeak(),...Object.keys(J).flatMap(errs),...rd.weak,...tk.weak]}}
 /* exercise styles that need work show up in the parents' list (5 tries at least, under 75% right) */
 const styleWeak=()=>Object.entries(S.sty||{}).filter(([,v])=>v[0]>=5&&v[1]/v[0]<.75).map(([k,v])=>({t:'לוח הכפל: '+(STYLE_NAME[k]||k),n:Math.round(v[1]/v[0]*100)+'% נכון'}))
 /* progress sync to the family dashboard. Works offline: the service worker keeps the

@@ -104,6 +104,7 @@ input,textarea{font:inherit;font-size:20px;border:2px solid #0f766e;border-radiu
 <a class="otb" href="/">→ חזרה ל-OurTrip</a>
 <div id="app"></div>
 <script src="reading.js"></script>
+<script src="thinking.js"></script>
 <script>
 'use strict';
 const KEY='kefel-v1';
@@ -124,7 +125,7 @@ const ST=[
  {t:'big',p:'אנטארקטיקה',a:'🐧',n:'פינגווין',adv:1}];
 const BONUS=[['🐼','פנדה'],['🦁','אריה'],['🐯','נמר'],['🐨','קואלה'],['🦊','שועל'],['🐸','צפרדע'],['🦋','פרפר'],['🐙','תמנון'],['🦜','תוכי'],['🦩','פלמינגו'],['🐳','לוויתן'],['🦓','זברה'],['🦏','קרנף'],['🐪','גמל'],['🦥','עצלן'],['🦦','לוטרה'],['🦔','קיפוד'],['🐿️','סנאי'],['🦉','ינשוף'],['🐊','תנין'],['🦈','כריש'],['🦚','טווס'],['🐝','דבורה'],['🦛','היפופוטם'],['🐆','ברדלס'],['🦙','למה'],['🦭','כלב ים'],['🐞','חיפושית'],['🦢','ברבור'],['🦄','חד קרן']];
 const EVERY=12, SLOW=10000, GOAL=.85;
-const fresh=()=>({j:{ops:{passed:{},stats:{},err:{}},rem:{passed:{},stats:{},err:{}},add:{passed:{},stats:{},err:{}},tri:{passed:{},stats:{},err:{}}},rd:{passed:{},stats:{},sk:{},last:{}},name:'',facts:{},passed:{},correct:0,best:0,days:{},mute:false,sty:{},daily:''});
+const fresh=()=>({j:{ops:{passed:{},stats:{},err:{}},rem:{passed:{},stats:{},err:{}},add:{passed:{},stats:{},err:{}},tri:{passed:{},stats:{},err:{}}},rd:{passed:{},stats:{},sk:{},last:{}},tk:{passed:{},stats:{},sk:{},last:{}},name:'',facts:{},passed:{},correct:0,best:0,days:{},mute:false,sty:{},daily:''});
 let S=fresh();
 try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -344,7 +345,7 @@ function album(){
  const it=(has,a,n)=>`<div><span>${has?a:'❔'}</span>${has?n:'עוד לא'}</div>`;
  const left=EVERY-S.correct%EVERY,got=Math.floor(S.correct/EVERY);
  view(`<div class="top"><button id="map">⬅ למסעות</button><h1>🐾 האוסף שלי</h1><span></span></div>
- <h2>חיות המסע</h2><div class="album">${ST.map((s,i)=>it(S.passed[i],s.a,s.n)).join('')}${Object.entries(J).map(([k,j])=>j.st.map((s,i)=>it(S.j[k].passed[i],s.a,s.n)).join('')).join('')}${RJ.st.map((s,i)=>it(S.rd.passed[i],s.a,s.n)).join('')}</div>
+ <h2>חיות המסע</h2><div class="album">${ST.map((s,i)=>it(S.passed[i],s.a,s.n)).join('')}${Object.entries(J).map(([k,j])=>j.st.map((s,i)=>it(S.j[k].passed[i],s.a,s.n)).join('')).join('')}${RJ.st.map((s,i)=>it(S.rd.passed[i],s.a,s.n)).join('')}${TJ.st.map((s,i)=>it(S.tk.passed[i],s.a,s.n)).join('')}</div>
  <h2>חיות בונוס</h2>${got<BONUS.length?`<p>עוד ${left} תשובות נכונות לחיה הבאה</p>`:''}<div class="album">${BONUS.map((x,i)=>it(i<got,x[0],x[1])).join('')}</div>`);
  on('#map',home)}
 
@@ -368,6 +369,7 @@ function parents(){
  <div class="card"><h2>סגנונות תרגול בכפל</h2>${Object.entries(S.sty).filter(([,v])=>v[0]).map(([k,v])=>`<p>${STYLE_NAME[k]||k}: ${Math.round(v[1]/v[0]*100)}% נכון (${v[0]} תרגילים)</p>`).join('')||'<p>עוד אין נתונים</p>'}</div>
  ${Object.keys(J).map(jReport).join('')}
  ${rdReport()}
+ ${tkReport()}
  <div class="card"><h2>7 ימי התרגול האחרונים</h2>${days.map(([d,[n,ok]])=>`<p><span class="ltr">${d.slice(8)}/${d.slice(5,7)}</span> : ${n} תשובות, ${Math.round(ok/n*100)}% נכונות</p>`).join('')||'<p>עוד אין נתונים</p>'}</div>
  ${typeof syncCard==='function'?syncCard():''}
  <div class="card"><h2>ניהול</h2><div class="row">${locked>=0?`<button id="skip">לדלג על: ${ST[locked].p}</button>`:''}<button id="exp">גיבוי</button><button id="imp">שחזור</button><button id="rst">איפוס</button></div><textarea id="bk" rows="3" cols="40" dir="ltr" placeholder="קוד גיבוי"></textarea></div>`);
@@ -375,6 +377,7 @@ function parents(){
  
  on('.jskip',e=>{S.j[e.dataset.j].passed[e.dataset.i]=1;save();parents()});
  on('.rskip',e=>{S.rd.passed[e.dataset.i]=1;save();parents()});
+ on('.tskip',e=>{S.tk.passed[e.dataset.i]=1;save();parents()});
  on('#skip',()=>{S.passed[locked]=1;save();parents()});
  on('#exp',()=>{const t=$('#bk');t.value=JSON.stringify(S);t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}});
  on('#imp',()=>{try{const d=JSON.parse($('#bk').value);if(!d.facts||!d.passed)throw 0;S=Object.assign(fresh(),d);fixJ();save();parents()}catch(e){alert('קוד הגיבוי לא תקין')}});
@@ -411,7 +414,7 @@ const J={
   {p:'איסטנבול',a:'🕷️',n:'עכביש',d:'זוויות או צלעות',ask:'mix'},
   {p:'קפדוקיה',a:'🦖',n:'דינוזאור',d:'שתי שאלות על כל משולש',ask:['ang','side']},
   {p:'משרד הבלשים',a:'🐉',n:'דרקון',d:'נכון או לא?',judge:1}]}};
-const fixJ=()=>{for(const k in J)S.j[k]=Object.assign({passed:{},stats:{},err:{}},S.j[k]);S.rd=Object.assign({passed:{},stats:{},sk:{},last:{}},S.rd)};
+const fixJ=()=>{for(const k in J)S.j[k]=Object.assign({passed:{},stats:{},err:{}},S.j[k]);S.rd=Object.assign({passed:{},stats:{},sk:{},last:{}},S.rd);S.tk=Object.assign({passed:{},stats:{},sk:{},last:{}},S.tk)};
 const ERR_NAMES={par:'דילוג על סוגריים',md:'חיבור או חיסור לפני כפל או חילוק',ltr:'לא משמאל לימין',calc:'טעות חישוב',final:'תשובה סופית שגויה',div:'טעות בחילוק',bigrem:'שארית גדולה מהמחלק',judge:'שיפוט שגוי בבלשים',
  carry:'שכחה של ה-1 שעובר',borrow:'חיסור הקטן מהגדול במקום פריטה',noborrow:'שכחה שפרטו מהספרה',regroup:'טעות בהמרה (10 או 100)',ang:'זיהוי לפי זוויות',side:'זיהוי לפי צלעות'};
 /* ---------- addition and subtraction up to 1000 with regrouping ----------
@@ -796,8 +799,9 @@ function hub(){
  <div class="row"><button id="alb">🐾 האוסף שלי</button></div>
  <div class="map hub"><button class="st" data-j="mul"><span class="ic">✖️</span><b>לוח הכפל</b><small>${mulN} מתוך ${ST.length} תחנות</small></button>
  ${Object.entries(J).map(([k,j])=>`<button class="st" data-j="${k}"><span class="ic">${j.icon}</span><b>${j.title}</b><small>${count(k)} מתוך ${j.st.length} תחנות</small></button>`).join('')}
- <button class="st" data-j="read"><span class="ic">${RJ.icon}</span><b>${RJ.title}</b><small>${Object.keys(S.rd.passed).length} מתוך ${RJ.st.length} תחנות</small></button></div>`);
- on('.st',e=>e.dataset.j==='mul'?mulHome():e.dataset.j==='read'?rHome():journey(e.dataset.j));on('#alb',album);on('#par',gate);
+ <button class="st" data-j="read"><span class="ic">${RJ.icon}</span><b>${RJ.title}</b><small>${Object.keys(S.rd.passed).length} מתוך ${RJ.st.length} תחנות</small></button>
+ <button class="st" data-j="think"><span class="ic">${TJ.icon}</span><b>${TJ.title}</b><small>${Object.keys(S.tk.passed).length} מתוך ${TJ.st.length} תחנות</small></button></div>`);
+ on('.st',e=>e.dataset.j==='mul'?mulHome():e.dataset.j==='read'?rHome():e.dataset.j==='think'?tHome():journey(e.dataset.j));on('#alb',album);on('#par',gate);
  on('#snd',()=>{S.mute=!S.mute;save();hub()})}
 function jReport(k){
  const j=J[k],d=S.j[k],names=ERR_NAMES;
