@@ -102,6 +102,45 @@ export async function latestStory(
   return { story, photoUrl: urls.get(photoId) ?? null };
 }
 
+/**
+ * These updates with the first photo of each - the ones a guest has not read
+ * yet, for the top of the guest home (Hadar 06/12/2026). The same reads as
+ * latestStory: RLS returns only stories this member may read and post_photos
+ * rows whose photo is approved AND shared (rule 3), signed by guest-photos.
+ * Newest out first.
+ */
+export async function storiesWithCover(
+  tripId: string,
+  role: MemberRole | undefined,
+  ids: string[]
+): Promise<{ story: Post; photoUrl: string | null }[]> {
+  if (ids.length === 0) return [];
+  const supabase = requireClient();
+  const { data: posts, error } = await supabase
+    .from("posts")
+    .select("*")
+    .eq("trip_id", tripId)
+    .eq("status", "approved")
+    .in("id", ids);
+  if (error) throw new Error(error.message);
+  if (posts.length === 0) return [];
+  const { data: links } = await supabase
+    .from("post_photos")
+    .select("post_id, photo_id, position")
+    .in("post_id", posts.map((p) => p.id))
+    .order("position");
+  const cover = new Map<string, string>();
+  for (const l of links ?? []) if (!cover.has(l.post_id)) cover.set(l.post_id, l.photo_id);
+  const urls = await photoUrls(role, [...cover.values()]).catch(() => new Map<string, string | null>());
+  const out = (p: Post) => Date.parse(p.published_at ?? p.created_at);
+  return [...posts]
+    .sort((a, b) => out(b) - out(a))
+    .map((story) => {
+      const photoId = cover.get(story.id);
+      return { story, photoUrl: photoId ? (urls.get(photoId) ?? null) : null };
+    });
+}
+
 /** When each update this member may read went out - for "new since your last
  *  visit" on the guest home. Ids and times only; RLS decides which. */
 export async function listStoryStamps(tripId: string): Promise<{ id: string; at: string }[]> {

@@ -51,6 +51,8 @@ export const strings = {
     bottomBarLabel: "ניווט ראשי",
     moreHasNews: "יש חדש בעוד",
     unreadMessages: "יש הודעות חדשות בצ'אט",
+    // a guest's unread updates, on the "עדכונים" tab (06/12/2026)
+    unreadStories: "{n} עדכונים חדשים",
     photosWaiting: "{n} תמונות ממתינות לאישור",
     railLabel: "ניווט צדדי",
     today: "היום",
@@ -2128,8 +2130,11 @@ export const strings = {
     sinceSuffix: "{what} מאז שביקרת",
     // the family's local time under the greeting (קרם חם): "אצלם בווייטנאם 12:50"
     theirTime: "אצלם {where}",
-    newStory: "עדכון חדש",
-    newStories: "{n} עדכונים חדשים",
+    // the unread updates at the top of the guest home (06/12/2026)
+    freshOne: "עדכון חדש מחכה לך",
+    freshMany: "{n} עדכונים חדשים מחכים לך",
+    freshAll: "לכל {n} העדכונים החדשים",
+    freshRead: "לקריאת העדכונים",
     newPhoto: "תמונה חדשה",
     newPhotos: "{n} תמונות חדשות",
     newEpisode: "פרק חדש",
@@ -2785,6 +2790,11 @@ export const strings = {
     newStory: "עדכון חדש",
     empty: "עוד אין עדכונים. מה היה הכי כיף היום?",
     emptyGuest: "עוד לא שיתפנו כלום. זה יופיע כאן כשנתחיל לכתוב מהדרך",
+    // a guest's unread update in the feed, and the line above the feed (06/12/2026)
+    newTag: "חדש",
+    unreadOne: "עדכון חדש שעוד לא קראת",
+    unreadMany: "{n} עדכונים חדשים שעוד לא קראת",
+    unreadJump: "לעדכון הראשון",
     pendingTitle: "ממתינים לאישור",
     draftsTitle: "טיוטות",
     composerTitle: "עדכון חדש",
