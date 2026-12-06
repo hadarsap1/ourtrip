@@ -247,6 +247,8 @@ export function ItineraryScreen() {
   // link. Days that already show it as a linked itinerary item are excluded so
   // "add to day" - which still exists - cannot produce the same hotel twice on
   // one card.
+  const dayIdsWithItems = useMemo(() => new Set(items.map((i) => i.day_id)), [items]);
+
   const bookingsByDate = useMemo(() => {
     const dayDateById = new Map(days.map((d) => [d.id, d.date]));
     return buildBookingIndex(bookings, buildLinkedIndex(items, dayDateById));
@@ -849,6 +851,7 @@ export function ItineraryScreen() {
         <SegmentsSheet
           tripId={trip.id}
           days={days}
+          dayIdsWithItems={dayIdsWithItems}
           open={segmenting}
           onClose={() => setSegmenting(false)}
           onApplied={(updated) => {

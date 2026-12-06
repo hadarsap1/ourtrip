@@ -383,7 +383,7 @@ export function totalLegDays(legs: Leg[]): number {
 
 /** Moves a leg one place earlier or later. Returns a new array; a move off
  *  either end is a no-op, so the caller can wire both buttons unconditionally. */
-export function moveLeg(legs: Leg[], index: number, delta: number): Leg[] {
+export function moveLeg<T>(legs: T[], index: number, delta: number): T[] {
   const target = index + delta;
   if (index < 0 || index >= legs.length || target < 0 || target >= legs.length) {
     return legs;

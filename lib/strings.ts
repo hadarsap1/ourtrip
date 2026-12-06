@@ -1471,6 +1471,23 @@ export const strings = {
     apply: "שמירת המקטע",
     clear: "ניקוי הבחירה",
     applied: "‏{n} ימים עודכנו",
+    // ---- the route by countries ----
+    countriesOpen: "סדר המדינות והימים",
+    countriesHint: "שינוי מדינות, סדר ומספר ימים מהיום והלאה",
+    countriesTitle: "המסלול לפי מדינות",
+    countriesIntro:
+      "מהיום והלאה. משנים את מספר הימים בכל מדינה, מזיזים למעלה או למטה, ומוסיפים מדינה. הסכום חייב להישאר זהה - כך התאריכים שאחרי לא זזים ואין חורים במסלול.",
+    countriesSum: "{n} מתוך {total} ימים",
+    countriesMore: "עוד {n} ימים לחלק",
+    countriesLess: "{n} ימים יותר מדי - צריך להוריד",
+    countriesAdd: "הוספת מדינה",
+    countriesPick: "בחירת מדינה",
+    countriesRemove: "הסרת המדינה מהמסלול",
+    countriesItems: "‏{n} ימים עם פעילויות יעברו מדינה - הפעילויות נשארות בתאריך שלהן",
+    countriesTowns: "חלוקה לערים נשמרת רק בימים שנשארים באותה מדינה",
+    countriesBookings: "הזמנות לא זזות - כדאי לבדוק אותן אחרי השינוי",
+    countriesApply: "שמירת המסלול",
+    countriesNoChange: "אין שינוי לשמור",
   },
 
   itinerary: {
