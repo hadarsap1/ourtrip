@@ -1,5 +1,7 @@
 import { FunctionsHttpError } from "@supabase/supabase-js";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabase, storedAuthUserId } from "@/lib/supabase";
+import { forgetOfflinePin, rememberOfflinePin, unlockOffline } from "@/lib/kidPinOffline";
+import { offlineNow } from "@/lib/offline/network";
 import type { Tables } from "@/lib/database.types";
 import type { Member } from "@/lib/types";
 
@@ -135,6 +137,7 @@ export function forgetKidDevice(): void {
     localStorage.removeItem(DEVICE_TOKEN_KEY);
     localStorage.removeItem(KID_NAME_KEY);
     localStorage.removeItem(FRIEND_KEY);
+    forgetOfflinePin(localStorage);
     sessionStorage.removeItem(UNLOCK_FLAG);
   } catch {
     // ignore
@@ -238,17 +241,32 @@ export type UnlockResult =
   /** The project's Email auth provider is off, so no unlock can ever mint a
    *  session. A setting, not a fault - worth its own message. */
   | { status: "disabled" }
+  /** No network, and this tablet cannot check the PIN by itself yet. */
+  | { status: "offline" }
   | { status: "error" };
+
+/** No network: the PIN against the verifier kept on the tablet (decision 92). */
+async function unlockOnDevice(pin: string): Promise<UnlockResult> {
+  const result = await unlockOffline(localStorage, storedAuthUserId(), pin);
+  if (result.status === "unavailable") return { status: "offline" };
+  if (result.status !== "ok") return result;
+  sessionStorage.setItem(UNLOCK_FLAG, "1");
+  return { status: "ok", displayName: kidDisplayName() ?? "" };
+}
 
 export async function unlockWithPin(pin: string): Promise<UnlockResult> {
   const token = localStorage.getItem(DEVICE_TOKEN_KEY);
   if (!token) return { status: "error" };
 
-  const { status, data } = await invokeKidAuth({
-    action: "unlock",
-    device_token: token,
-    pin,
-  });
+  if (offlineNow()) return unlockOnDevice(pin);
+  let reply: Awaited<ReturnType<typeof invokeKidAuth>>;
+  try {
+    reply = await invokeKidAuth({ action: "unlock", device_token: token, pin });
+  } catch {
+    // no answer at all (no signal, a hotel Wi-Fi that does not really work)
+    return unlockOnDevice(pin);
+  }
+  const { status, data } = reply;
 
   if (status === 423) {
     return { status: "locked", lockedUntil: String(data.locked_until ?? "") };
@@ -272,6 +290,9 @@ export async function unlockWithPin(pin: string): Promise<UnlockResult> {
   if (error) return { status: "error" };
 
   const member = data.member as { display_name: string };
+  // for the next cold start with no network; failing here only costs that
+  const uid = storedAuthUserId();
+  if (uid) await rememberOfflinePin(localStorage, uid, pin).catch(() => {});
   sessionStorage.setItem(UNLOCK_FLAG, "1");
   localStorage.setItem(KID_NAME_KEY, member.display_name);
   return { status: "ok", displayName: member.display_name };
