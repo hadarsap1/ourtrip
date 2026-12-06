@@ -2162,6 +2162,8 @@ export const strings = {
     attemptsLeft: "נסיונות שנשארו",
     locked: "המכשיר נעול לכמה דקות - מנסים שוב מאוחר יותר",
     unlockError: "משהו השתבש - מנסים שוב",
+    // no network, and the tablet has not kept a PIN check yet (decision 92)
+    unlockOffline: "אין חיבור לאינטרנט. בפעם הראשונה צריך להיכנס כשיש רשת, ומאז זה עובד גם בלי",
     unlockDisabled: "הכניסה לילדים עדיין לא הופעלה - מראים את המסך הזה לאמא או אבא",
     backToParents: "כניסת הורים",
     delete: "מחיקה",

@@ -20,7 +20,7 @@
 //   4. Navigations are network-first with a short timeout, so a slow mobile
 //      connection falls back to the cached shell instead of hanging.
 
-const SHELL_CACHE = "ourtrip-shell-v38";
+const SHELL_CACHE = "ourtrip-shell-v39";
 const ASSET_CACHE = "ourtrip-assets-v1"; // content-hashed URLs - safe to keep
 // Photos by storage path (rule 0). Same name as MEDIA_CACHE in
 // lib/supabase.ts, which deletes it on sign-out.
@@ -54,10 +54,12 @@ const NAV_TIMEOUT_MS = 4000;
 const CORE_URLS = ["/", "/offline", "/manifest.webmanifest"];
 // a guest: nothing beyond the core is offline-critical for them
 const GUEST_URLS = [];
-// a kid: today's itinerary, emergency and the phrasebook
-const KID_URLS = ["/itinerary", "/emergency", "/phrasebook"];
+// a kid: today's itinerary, emergency and the phrasebook, and the PIN screen
+// in front of them on every cold start - offline it checks the PIN on the
+// tablet (decision 92), but only if the page itself is here
+const KID_URLS = ["/itinerary", "/emergency", "/phrasebook", "/kid-login"];
 // parents: the documents vault too, and the budget (Hadar 30/11/2026)
-const OWNER_URLS = [...KID_URLS, "/documents", "/budget"];
+const OWNER_URLS = ["/itinerary", "/emergency", "/phrasebook", "/documents", "/budget"];
 const ROLE_URLS = { guest: GUEST_URLS, kid: KID_URLS, owner: OWNER_URLS };
 const ROLE_KEY = "/__ourtrip/role";
 
