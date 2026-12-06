@@ -9,7 +9,6 @@ import {
   CameraIcon,
   ChevronForwardIcon,
   HeartIcon,
-  JournalIcon,
   MessagesIcon,
   MicIcon,
   type IconProps,
@@ -18,7 +17,6 @@ import type { ComponentType } from "react";
 
 // the icon tile of each "new since you were here" row
 const FRESH_LOOK: Record<string, { Icon: ComponentType<IconProps>; tone: string }> = {
-  "/stories": { Icon: JournalIcon, tone: "bg-cat-food" },
   "/photos": { Icon: CameraIcon, tone: "bg-cat-shop" },
   "/podcast": { Icon: MicIcon, tone: "bg-cat-lodging" },
   "/messages": { Icon: MessagesIcon, tone: "bg-cat-flight" },
@@ -28,15 +26,19 @@ import { addReaction, listReactions, removeReaction } from "@/lib/data/feedback"
 import { latestGuestPhotos, type GuestPhoto } from "@/lib/data/guests";
 import { listQuotes } from "@/lib/data/jar";
 import { listEpisodes } from "@/lib/data/podcast";
-import { latestStory, listStoryStamps } from "@/lib/data/stories";
+import { latestStory, listStoryStamps, storiesWithCover } from "@/lib/data/stories";
 import { listMembers } from "@/lib/data/trip";
 import { formatDate, formatWeekday, todayISO } from "@/lib/format";
 import { countSince, newLabel, pickQuote, takeLastVisit } from "@/lib/guestVisit";
+import { readState, unreadIds } from "@/lib/storiesRead";
 import { familyClock } from "@/lib/inTrip";
 import { kidTagText } from "@/lib/kidTag";
 import { strings } from "@/lib/strings";
 import { useFriendChannels } from "@/lib/useFriendChannels";
 import type { JarQuote, Member, Post, Reaction } from "@/lib/types";
+
+/** How many unread updates the top of the home shows; the rest are a link. */
+const FRESH_SHOWN = 3;
 
 type Loaded = {
   /** undefined = the update could not be fetched; null = there is none yet */
@@ -46,7 +48,10 @@ type Loaded = {
   hearts: Reaction[];
   photos: GuestPhoto[];
   quote: JarQuote | null;
-  newStories: number;
+  /** the newest unread updates (up to FRESH_SHOWN), newest first */
+  fresh: { story: Post; photoUrl: string | null }[];
+  /** every unread update, shown or not */
+  freshCount: number;
   newEpisodes: number;
   /** the update or the photos could not be fetched (not "none yet") */
   partial: boolean;
@@ -93,10 +98,22 @@ export function GuestHome({
     // a failed photo read is told apart from "no photos yet" (UX review
     // 24/11/2026): it used to leave a thin page with no word of why
     let photosFailed = false;
+    // what this guest has read is taken before the home moves its last
+    // visit: an existing guest starts from that visit (lib/storiesRead.ts)
+    const read = readState(member.id);
     const lastVisit = takeLastVisit();
     void Promise.all([
       latestStory(tripId, "guest").catch(() => undefined),
-      listStoryStamps(tripId).catch(() => []),
+      // the unread updates themselves lead the home (Hadar 06/12/2026: guests
+      // who came back after a while missed them), newest out first
+      listStoryStamps(tripId)
+        .then(async (stamps) => {
+          const newestFirst = [...stamps].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+          const ids = unreadIds(newestFirst, read);
+          const shown = await storiesWithCover(tripId, "guest", ids.slice(0, FRESH_SHOWN)).catch(() => []);
+          return { shown, count: ids.length };
+        })
+        .catch(() => ({ shown: [], count: 0 })),
       listEpisodes(tripId).catch(() => []),
       latestGuestPhotos(4).catch(() => {
         photosFailed = true;
@@ -105,17 +122,20 @@ export function GuestHome({
       listQuotes(tripId).catch(() => [] as JarQuote[]),
       listMembers(tripId).catch(() => [] as Member[]),
       listReactions(tripId).catch(() => [] as Reaction[]),
-    ]).then(([latest, stamps, episodes, photos, quotes, members, reactions]) => {
+    ]).then(([latest, unread, episodes, photos, quotes, members, reactions]) => {
       if (!alive) return;
-      const story = latest === undefined ? undefined : (latest?.story ?? null);
+      // the hero is the newest unread update if there is one, else the newest
+      const top = unread.shown[0];
+      const story = top ? top.story : latest === undefined ? undefined : (latest?.story ?? null);
       setLoaded({
         story,
-        photoUrl: latest?.photoUrl ?? null,
+        photoUrl: top ? top.photoUrl : (latest?.photoUrl ?? null),
         names: new Map(members.map((m) => [m.id, m.display_name])),
         hearts: story ? reactions.filter((r) => r.post_id === story.id && r.kind === "heart") : [],
         photos: photos.filter((p) => p.url),
         quote: pickQuote(quotes),
-        newStories: countSince(stamps.map((s) => s.at), lastVisit),
+        fresh: unread.shown,
+        freshCount: unread.count,
         newEpisodes: countSince(episodes.map((e) => e.created_at), lastVisit),
         partial: latest === undefined || photosFailed,
       });
@@ -123,7 +143,7 @@ export function GuestHome({
     return () => {
       alive = false;
     };
-  }, [tripId, attempt]);
+  }, [tripId, attempt, member.id]);
 
   const story = loaded?.story ?? null;
   const mine = loaded?.hearts.find((r) => r.member_id === member.id) ?? null;
@@ -145,7 +165,6 @@ export function GuestHome({
 
   const time = familyClock(now, countryCode);
   const fresh = [
-    { href: "/stories", label: newLabel(loaded?.newStories ?? 0, g.newStory, g.newStories) },
     { href: "/photos", label: newLabel(albumFresh, g.newPhoto, g.newPhotos) },
     { href: "/podcast", label: newLabel(loaded?.newEpisodes ?? 0, g.newEpisode, g.newEpisodes) },
     { href: "/messages", label: newLabel(unreadWall, g.newMessage, g.newMessages) },
@@ -156,6 +175,66 @@ export function GuestHome({
     ? [...quote.said_by.map((id) => loaded?.names.get(id)).filter((n): n is string => Boolean(n)), ...quote.said_by_other]
     : [];
   const author = story ? loaded?.names.get(story.author_id) : undefined;
+  // the unread updates (Hadar 06/12/2026): the first is the hero, at the top
+  const unreadShown = loaded?.fresh ?? [];
+  const unreadCount = loaded?.freshCount ?? 0;
+  const heroIsNew = unreadShown.length > 0;
+
+  const hero = loaded === null ? (
+    <div className="aspect-[4/3] animate-pulse rounded-[30px] bg-green-soft" aria-busy="true" />
+  ) : story ? (
+    // 4:3 like a phone photo, so a landscape shot is not cut at the
+    // sides (Hadar 24/11/2026: the 330px frame of the redesign cropped it)
+    <article className="ot-hero aspect-[4/3] rounded-story!">
+      <Link href={`/stories#story-${story.id}`} className="ot-press absolute inset-0 block">
+        {loaded.photoUrl && (
+          // eslint-disable-next-line @next/next/no-img-element -- signed storage URL
+          <img src={loaded.photoUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        )}
+        <div className="ot-scrim absolute inset-x-0 bottom-0 px-5 pb-[18px] pt-[70px]">
+          <p className="text-[0.8125rem] font-medium text-white/80">
+            {[author ? g.by.replace("{name}", author) : null, story.place_label, formatDate(story.entry_date)]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+          <h2 className="mb-1 mt-1 line-clamp-2 text-[1.5rem] font-semibold leading-[1.2] text-white">
+            {story.title || g.latestNoTitle}
+          </h2>
+          {story.body && <p className="line-clamp-2 text-[0.9375rem] leading-snug text-white/90">{story.body}</p>}
+        </div>
+      </Link>
+      {heroIsNew && (
+        <span className="pointer-events-none absolute start-3 top-3 inline-flex h-8 items-center rounded-full bg-coral px-3 text-sm font-bold text-on-coral shadow-soft">
+          {g.latestNew}
+        </span>
+      )}
+      {/* the heart stays on the card, above the link (it is not part of it) */}
+      <button
+        type="button"
+        onClick={() => void toggleHeart()}
+        disabled={hearting}
+        aria-pressed={mine !== null}
+        aria-label={mine ? g.hearted : g.heart}
+        // a glass chip over the photo (Apple polish)
+        className={`ot-press absolute end-3 top-3 inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold backdrop-blur-md ${
+          mine ? "bg-coral-soft text-coral" : "bg-white/25 text-white"
+        }`}
+      >
+        <HeartIcon className="h-5 w-5" fill={mine ? "currentColor" : "none"} />
+        {loaded.hearts.length > 0 && <span className="tabular-nums">{loaded.hearts.length}</span>}
+      </button>
+    </article>
+  ) : story === null && loaded.story === null ? (
+    // nothing shared yet: the family on the path, and a line in our own voice
+    <div className="overflow-hidden rounded-[30px] bg-surface shadow-soft">
+      {/* eslint-disable-next-line @next/next/no-img-element -- static brand illustration */}
+      <img src="/sovev/scene.webp" alt="" className="aspect-[2/1] w-full object-cover" />
+      <div className="px-5 py-4">
+        <p className="ot-title2 text-[1.375rem]!">{g.emptyTitle}</p>
+        <p className="mt-1 text-[0.9375rem] text-muted">{g.emptyBody}</p>
+      </div>
+    </div>
+  ) : null;
 
   return (
     <div className="min-h-full bg-bg">
@@ -186,6 +265,57 @@ export function GuestHome({
           }
         />
 
+        {/* What is new leads the home, the updates themselves and not a count
+            (Hadar 06/12/2026): the newest unread one as the hero, the next
+            ones as rows, and a way to all of them. They stay here until read
+            in the feed - opening the home does not count as reading. */}
+        {unreadShown.length > 0 && (
+          <section className="flex flex-col gap-2.5" aria-labelledby="guest-fresh-title">
+            <div className="flex items-center gap-2">
+              <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-coral" />
+              <h2 id="guest-fresh-title" className="ot-title2">
+                {unreadCount === 1 ? g.freshOne : g.freshMany.replace("{n}", String(unreadCount))}
+              </h2>
+            </div>
+            {hero}
+            {unreadShown.length > 1 && (
+              <ul className="ot-group">
+                {unreadShown.slice(1).map(({ story: s, photoUrl }) => (
+                  <li key={s.id}>
+                    <Link href={`/stories#story-${s.id}`} className="ot-row min-h-[72px]">
+                      {photoUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- signed storage URL
+                        <img src={photoUrl} alt="" className="h-14 w-14 shrink-0 rounded-[14px] bg-green-soft object-cover" />
+                      ) : (
+                        <span aria-hidden="true" className="ot-gradient h-14 w-14 shrink-0 rounded-[14px]" />
+                      )}
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[1.0625rem] font-semibold text-ink">
+                          {s.title || s.body.split("\n")[0] || g.latestNoTitle}
+                        </span>
+                        <span className="block truncate text-[0.8125rem] text-muted">
+                          {[s.place_label, formatDate(s.entry_date)].filter(Boolean).join(" · ")}
+                        </span>
+                      </span>
+                      <span className="shrink-0 rounded-full bg-coral-soft px-2 py-0.5 text-xs font-bold text-coral">
+                        {g.latestNew}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Link
+              href="/stories"
+              className="ot-press flex min-h-12 items-center justify-center rounded-full bg-green px-4 text-[1.0625rem] font-semibold text-on-green shadow-soft"
+            >
+              {unreadCount > unreadShown.length
+                ? g.freshAll.replace("{n}", String(unreadCount))
+                : g.freshRead}
+            </Link>
+          </section>
+        )}
+
         {friends.map((c) => (
           <Link
             key={c.link_id}
@@ -210,7 +340,7 @@ export function GuestHome({
             <h2 className="ot-section">{g.sinceTitle}</h2>
             <ul className="ot-group">
               {fresh.map((f) => {
-                const { Icon, tone } = FRESH_LOOK[f.href] ?? FRESH_LOOK["/stories"];
+                const { Icon, tone } = FRESH_LOOK[f.href] ?? FRESH_LOOK["/photos"];
                 return (
                   <li key={f.href}>
                     <Link href={f.href} className="ot-row">
@@ -227,56 +357,7 @@ export function GuestHome({
           </section>
         )}
 
-        {loaded === null ? (
-          <div className="aspect-[4/3] animate-pulse rounded-[30px] bg-green-soft" aria-busy="true" />
-        ) : story ? (
-          // 4:3 like a phone photo, so a landscape shot is not cut at the
-          // sides (Hadar 24/11/2026: the 330px frame of the redesign cropped it)
-          <article className="ot-hero aspect-[4/3] rounded-story!">
-            <Link href={`/stories#story-${story.id}`} className="ot-press absolute inset-0 block">
-              {loaded.photoUrl && (
-                // eslint-disable-next-line @next/next/no-img-element -- signed storage URL
-                <img src={loaded.photoUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
-              )}
-              <div className="ot-scrim absolute inset-x-0 bottom-0 px-5 pb-[18px] pt-[70px]">
-                <p className="text-[0.8125rem] font-medium text-white/80">
-                  {[author ? g.by.replace("{name}", author) : null, story.place_label, formatDate(story.entry_date)]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
-                <h2 className="mb-1 mt-1 line-clamp-2 text-[1.5rem] font-semibold leading-[1.2] text-white">
-                  {story.title || g.latestNoTitle}
-                </h2>
-                {story.body && <p className="line-clamp-2 text-[0.9375rem] leading-snug text-white/90">{story.body}</p>}
-              </div>
-            </Link>
-            {/* the heart stays on the card, above the link (it is not part of it) */}
-            <button
-              type="button"
-              onClick={() => void toggleHeart()}
-              disabled={hearting}
-              aria-pressed={mine !== null}
-              aria-label={mine ? g.hearted : g.heart}
-              // a glass chip over the photo (Apple polish)
-              className={`ot-press absolute end-3 top-3 inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold backdrop-blur-md ${
-                mine ? "bg-coral-soft text-coral" : "bg-white/25 text-white"
-              }`}
-            >
-              <HeartIcon className="h-5 w-5" fill={mine ? "currentColor" : "none"} />
-              {loaded.hearts.length > 0 && <span className="tabular-nums">{loaded.hearts.length}</span>}
-            </button>
-          </article>
-        ) : story === null && loaded.story === null ? (
-          // nothing shared yet: the family on the path, and a line in our own voice
-          <div className="overflow-hidden rounded-[30px] bg-surface shadow-soft">
-            {/* eslint-disable-next-line @next/next/no-img-element -- static brand illustration */}
-            <img src="/sovev/scene.webp" alt="" className="aspect-[2/1] w-full object-cover" />
-            <div className="px-5 py-4">
-              <p className="ot-title2 text-[1.375rem]!">{g.emptyTitle}</p>
-              <p className="mt-1 text-[0.9375rem] text-muted">{g.emptyBody}</p>
-            </div>
-          </div>
-        ) : null}
+        {unreadShown.length === 0 && hero}
 
         {loaded?.partial && (
           <div role="alert" className="flex items-center justify-between gap-3 rounded-card border border-dashed border-line bg-surface px-4 py-2">

@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EditIcon, PinIcon, ShareIcon, TrashIcon } from "@/components/icons";
 import { FeedbackBar } from "@/components/feedback/FeedbackBar";
 import { NewFeedbackChip } from "@/components/feedback/FeedbackCount";
 import { ViewersChip } from "@/components/feedback/ViewersChip";
 import { useRecordWhenOnScreen } from "@/lib/useRecordView";
+import { markStoryRead } from "@/lib/storiesRead";
 import { newFeedback } from "@/lib/feedback";
 import { useFeedbackSeen } from "@/lib/useFeedbackSeen";
 import { formatDate } from "@/lib/format";
@@ -34,6 +35,7 @@ export function StoryCard({
   onApprove,
   onFeedbackChanged,
   onToast,
+  isNew = false,
 }: {
   story: Story;
   tripId: string;
@@ -47,6 +49,8 @@ export function StoryCard({
   onApprove?: () => void;
   onFeedbackChanged: () => void;
   onToast: (message: string) => void;
+  /** a guest has not read it yet (lib/storiesRead.ts); the tag stays for this visit */
+  isNew?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   // no title: the first line is the headline (Hadar 01/11/2026)
@@ -71,19 +75,48 @@ export function StoryCard({
   // a guest saw it: half the card on screen for 2 s (00085); parents see who
   const cardRef = useRef<HTMLElement>(null);
   useRecordWhenOnScreen(cardRef, story.id, published);
+  // read once half the card was on screen for 1.5 s (Hadar 06/12/2026: read
+  // when scrolled to, not when the home opened) - on this device only
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!isNew || !el || typeof IntersectionObserver === "undefined") return;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          timer ??= setTimeout(() => {
+            markStoryRead(member.id, story.id);
+            observer.disconnect();
+          }, 1500);
+        } else if (timer) {
+          clearTimeout(timer);
+          timer = null;
+        }
+      },
+      { threshold: 0.5 }
+    );
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      if (timer) clearTimeout(timer);
+    };
+  }, [isNew, member.id, story.id]);
   const outToGuests = published && story.visibility !== "family";
 
   return (
     <article
       ref={cardRef}
       id={`story-${story.id}`}
-      className="scroll-mt-4 overflow-hidden rounded-[26px] bg-surface shadow-soft"
+      className={`scroll-mt-4 overflow-hidden rounded-[26px] bg-surface shadow-soft ${isNew ? "ring-2 ring-coral" : ""}`}
     >
       {/* the photos whole, at their own proportions (Hadar 24/11/2026: the
           fixed 230px frame of the redesign cropped them) */}
       {story.photos.length > 0 ? <PhotoCarousel photos={story.photos} /> : <div aria-hidden="true" className="ot-gradient h-2" />}
       <div className="flex flex-col gap-2.5 px-4 pb-4 pt-3.5">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-muted">
+          {isNew && (
+            <span className="rounded-full bg-coral px-2 py-0.5 text-xs font-bold text-on-coral">{strings.stories.newTag}</span>
+          )}
           {published && (
             <NewFeedbackChip comments={fresh.commentIds.size} likes={fresh.likes} scrollTo={`feedback-${story.id}`} />
           )}

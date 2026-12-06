@@ -26,6 +26,8 @@ import { clearStoryDraft, loadStoryDraft } from "@/lib/storyDraft";
 import { LoadFailed } from "@/components/LoadFailed";
 import { strings } from "@/lib/strings";
 import { useMember } from "@/lib/useMember";
+import { readState, unreadIds } from "@/lib/storiesRead";
+import { refreshUnreadStories, useUnreadStories } from "@/lib/useUnreadStories";
 import { NoMemberNotice } from "@/components/NoMemberNotice";
 import { NextNewFeedbackButton } from "@/components/feedback/NextNewFeedbackButton";
 import type { Comment, Member, Reaction, Trip } from "@/lib/types";
@@ -103,6 +105,13 @@ export function StoriesScreen() {
     [role]
   );
 
+  // A guest's unread updates (Hadar 06/12/2026): marked "חדש" for this
+  // visit, even after the card was read and the tab badge dropped. Updates
+  // that come in while here join the set; none leave it.
+  const guestId = member?.role === "guest" ? member.id : null;
+  const [newIds, setNewIds] = useState<ReadonlySet<string>>(() => new Set());
+  const unreadNow = useUnreadStories();
+
   const refresh = useCallback(
     async (tripId: string) => {
       const [list] = await Promise.all([
@@ -110,10 +119,19 @@ export function StoriesScreen() {
         // the feed still opens when the photos cannot load
         loadPhotos(tripId).catch(() => {}),
       ]);
+      if (guestId) {
+        const stamps = list
+          .filter((x) => x.status === "approved")
+          .map((x) => ({ id: x.id, at: x.published_at ?? x.created_at }));
+        const ids = unreadIds(stamps, readState(guestId));
+        setNewIds((prev) => (ids.every((id) => prev.has(id)) ? prev : new Set([...prev, ...ids])));
+        // the tab badge counts against the same list the feed shows
+        void refreshUnreadStories(guestId);
+      }
       setStories(list);
       await loadFeedback(tripId);
     },
-    [role, loadFeedback, loadPhotos]
+    [role, guestId, loadFeedback, loadPhotos]
   );
 
   const retryLoad = useCallback(async () => {
@@ -244,6 +262,7 @@ export function StoriesScreen() {
         }
         onFeedbackChanged={() => void loadFeedback(trip.id)}
         onToast={showToast}
+        isNew={newIds.has(story.id)}
       />
     );
   };
@@ -284,6 +303,27 @@ export function StoriesScreen() {
             {strings.stories.photosPending.replace("{n}", String(pendingPhotos))}
             <span aria-hidden="true">←</span>
           </Link>
+        )}
+
+        {/* Guests: how many updates are still unread, and the way to the
+            first (06/12/2026); it goes as they are read */}
+        {isGuest && unreadNow.length > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              const first = feed.find((item) => item.kind === "story" && newIds.has(item.story.id));
+              if (first?.kind === "story")
+                document.getElementById(`story-${first.story.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+            className="ot-press flex min-h-12 w-full items-center justify-between gap-3 rounded-card bg-coral px-4 py-2 text-start text-on-coral shadow-soft"
+          >
+            <span className="text-[1.0625rem] font-semibold">
+              {unreadNow.length === 1
+                ? strings.stories.unreadOne
+                : strings.stories.unreadMany.replace("{n}", String(unreadNow.length))}
+            </span>
+            <span className="shrink-0 text-sm font-bold underline">{strings.stories.unreadJump}</span>
+          </button>
         )}
 
         {/* Guests: where we've been leads, instead of being a place of its own */}

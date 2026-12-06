@@ -3780,3 +3780,13 @@ Found on the road: Ella's tablet could not open the app with no network. The PIN
 | `/kid-login` is precached for the kid role and opens with the network off | ✅ Chromium, production build |
 | tsc, lint, vitest (919), build | ✅ local |
 | PIN offline on the real tablet (online once after the update, then airplane mode, close, open) | ⏳ Hadar |
+
+## Guest unread updates (06/12/2026, no migration)
+
+Guests who came back after a while missed new updates. What a guest has read is now kept on their own device (`lib/storiesRead.ts`, localStorage per member) and counts an update as read only once its card was half on screen in the feed for 1.5 s. The guest home leads with the unread updates themselves, the feed tags them "חדש", and the "עדכונים" tab carries a count. No schema or policy change: every read is the guest's own (`listStoryStamps`, the new `storiesWithCover` and `listStories` go through `posts_*` and `post_photos` RLS; cover photos are signed by guest-photos, rule 3: approved AND shared). The local state only decides what is marked new, never what may be read.
+
+| Check | Result |
+|---|---|
+| No new table, column, policy or function | ✅ |
+| `storiesWithCover` filters `status = approved` on top of RLS and signs photos only through `photoUrls(role)` | ✅ code review |
+| tsc, lint, vitest (919), build, e2e smoke (38) | ✅ local |
