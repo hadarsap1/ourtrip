@@ -19,6 +19,7 @@ import {
 import { formatDate } from "@/lib/format";
 import { strings } from "@/lib/strings";
 import type { ItineraryDay, PlaceOption } from "@/lib/types";
+import { CountryRouteEditor } from "./CountryRouteEditor";
 
 // Turning a country-sized block of days into the towns the family is in.
 //
@@ -30,6 +31,7 @@ import type { ItineraryDay, PlaceOption } from "@/lib/types";
 export function SegmentsSheet({
   tripId,
   days,
+  dayIdsWithItems,
   open,
   onClose,
   onApplied,
@@ -37,6 +39,8 @@ export function SegmentsSheet({
 }: {
   tripId: string;
   days: ItineraryDay[];
+  /** Days with activities - the country editor warns before moving them. */
+  dayIdsWithItems: Set<string>;
   open: boolean;
   onClose: () => void;
   onApplied: (updated: number) => void;
@@ -53,6 +57,8 @@ export function SegmentsSheet({
   const [stretch, setStretch] = useState<Stretch | null>(null);
   const [chosen, setChosen] = useState<Leg[]>([]);
   const [busy, setBusy] = useState(false);
+  // The country-level route (order, countries, days) - the step above towns.
+  const [editingCountries, setEditingCountries] = useState(false);
 
   const stretches = useMemo(() => splitIntoStretches(days), [days]);
 
@@ -137,9 +143,46 @@ export function SegmentsSheet({
 
   /* ------------------------------------------------------------------ list */
 
+  if (editingCountries) {
+    return (
+      <Sheet
+        open={open}
+        onClose={() => {
+          setEditingCountries(false);
+          onClose();
+        }}
+        title={s.countriesTitle}
+      >
+        <CountryRouteEditor
+          days={days}
+          dayIdsWithItems={dayIdsWithItems}
+          onBack={() => setEditingCountries(false)}
+          onApplied={(updated) => {
+            setEditingCountries(false);
+            onApplied(updated);
+          }}
+          onError={onError}
+        />
+      </Sheet>
+    );
+  }
+
   if (!stretch) {
     return (
       <Sheet open={open} onClose={onClose} title={s.title}>
+        {days.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setEditingCountries(true)}
+            className="mb-4 flex min-h-[56px] w-full items-center justify-between gap-3 rounded-xl bg-sea-tint px-3.5 py-3 text-start ot-press"
+          >
+            <span className="min-w-0">
+              <span className="block font-bold text-sea-deep">{s.countriesOpen}</span>
+              <span className="block text-xs text-ink-soft">{s.countriesHint}</span>
+            </span>
+            <ChevronForwardIcon className="h-3.5 w-3.5 shrink-0 text-sea-deep" />
+          </button>
+        )}
         <p className="mb-4 text-sm leading-relaxed text-ink-soft">{s.intro}</p>
         {stretches.length === 0 ? (
           <p className="rounded-card bg-paper p-6 text-center text-sm text-ink-soft">

@@ -172,6 +172,35 @@ export async function setDaysPlace(
   if (error) throw new Error(error.message);
 }
 
+/**
+ * Writes a country-route edit (lib/countryRoute.ts): each changed day gets its
+ * new country and label, and loses its coordinate - it is no longer where the
+ * coordinate was. One request per (country, label), chunked like the rest.
+ */
+export async function applyCountryChanges(
+  changes: { day: { id: string }; countryCode: string | null; label: string }[]
+): Promise<number> {
+  const groups = new Map<string, { countryCode: string | null; label: string; ids: string[] }>();
+  for (const c of changes) {
+    const key = `${c.countryCode}::${c.label}`;
+    const group = groups.get(key) ?? { countryCode: c.countryCode, label: c.label, ids: [] };
+    group.ids.push(c.day.id);
+    groups.set(key, group);
+  }
+  let written = 0;
+  for (const group of groups.values()) {
+    for (const batch of chunkDayIds(group.ids)) {
+      const { error } = await requireClient()
+        .from("itinerary_days")
+        .update({ country_code: group.countryCode, location_name: group.label, lat: null, lng: null })
+        .in("id", batch);
+      if (error) throw new Error(error.message);
+      written += batch.length;
+    }
+  }
+  return written;
+}
+
 export async function deleteDay(id: string): Promise<void> {
   const supabase = requireClient();
   const { error: itemsError } = await supabase

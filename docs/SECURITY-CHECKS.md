@@ -3780,3 +3780,16 @@ Found on the road: Ella's tablet could not open the app with no network. The PIN
 | `/kid-login` is precached for the kid role and opens with the network off | ✅ Chromium, production build |
 | tsc, lint, vitest (919), build | ✅ local |
 | PIN offline on the real tablet (online once after the update, then airplane mode, close, open) | ⏳ Hadar |
+
+## 06/12/2026 - route by countries (no migration)
+
+The segments sheet gets "סדר המדינות והימים": an ordered list of countries with days for each, from today on, whose total must equal the days from today (lib/countryRoute.ts). Applying writes only `country_code`, `location_name`, `lat`, `lng` on existing `itinerary_days` rows (`applyCountryChanges`). No day is created, deleted or moved, and nothing before today is touched. No table, function or policy changes: the writes go through `itinerary_days_owner_all`, so a kid or guest session gets zero rows updated, and the sheet is only on the owner itinerary screen.
+
+The family's plan was updated the same day through the same columns (SQL by Claude, owner request): Cambodia 06/12-02/01, Thailand 03/01-02/02, Vietnam 03/02-04/03, Philippines 05/03-22/03, Japan unchanged from 23/03.
+
+| Check | Result |
+|---|---|
+| Counts that do not add up to the window → nothing applied; unchanged route → no writes; days that stay in their block keep their town | ✅ vitest |
+| Only `itinerary_days` written, under the existing owner-only policy | ✅ code review |
+| tsc, lint, vitest (925), build | ✅ local |
+| Editing on the phone (390px) | ⏳ Hadar |
