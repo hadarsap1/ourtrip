@@ -3766,6 +3766,21 @@ The games move from their own sites to OurTrip's address (`public/games/omer/`, 
 | tsc, lint, vitest (914), build | ✅ local |
 | 00122 applied to production | ✅ 05/12/2026 (MCP `apply_migration`, live was at 00121). Before: `current_member_id`, `friend_revoke`, `friend_close_chat` identical to the repo (md5); `guest_activity` differed by one comment line only. Checked live: column + authenticated column SELECT, `guest_chat_open` SECURITY DEFINER, anon cannot execute; the one connected friend still resolves and reads their chat |
 
+## 06/12/2026 - a kid's PIN offline (decision 92, no migration)
+
+Found on the road: Ella's tablet could not open the app with no network. The PIN flag lives in `sessionStorage` and dies with the app, so every cold start goes to `/kid-login`, and the PIN was checked only by `kid-auth` on the server. The kid's Supabase login was on the tablet the whole time (localStorage); the PIN screen is a screen lock in front of it, not what guards the data. Now, after each PIN the server accepts, the tablet keeps a PBKDF2-SHA256 verifier (210,000 iterations, 16-byte random salt, the auth user id it unlocked) in localStorage. With no network (`offlineNow()`, or `kid-auth` gives no answer at all) the PIN is checked against it: 5 wrong tries lock it for 15 minutes, as on the server. A wrong PIN or a lock from the server never falls back to the device. Online nothing changes. No table, function or policy changes: RLS decides every read, offline the app shows only what that kid's RLS already returned to this tablet.
+
+**Accepted residual risk:** whoever can read the tablet's localStorage can brute-force a 6-digit PIN from the verifier offline. The same person can read the stored refresh token directly, so the verifier gives them nothing new. A revoked device loses its offline unlock with its next online open (`forgetKidDevice` drops the verifier); until then, offline it opens only the device copy, and the first request to the server fails under 00024.
+
+| Check | Result |
+|---|---|
+| The PIN the server accepted opens offline, for the same login only; no verifier, no stored login or another login → "needs the network once" | ✅ vitest |
+| The PIN itself is not stored | ✅ vitest |
+| 4 → 1 tries left, the 5th locks for 15 min even for the right PIN; after the lock the right PIN opens and the count restarts; a right PIN clears the count | ✅ vitest |
+| `/kid-login` is precached for the kid role and opens with the network off | ✅ Chromium, production build |
+| tsc, lint, vitest (919), build | ✅ local |
+| PIN offline on the real tablet (online once after the update, then airplane mode, close, open) | ⏳ Hadar |
+
 ## Guest unread updates (06/12/2026, no migration)
 
 Guests who came back after a while missed new updates. What a guest has read is now kept on their own device (`lib/storiesRead.ts`, localStorage per member) and counts an update as read only once its card was half on screen in the feed for 1.5 s. The guest home leads with the unread updates themselves, the feed tags them "חדש", and the "עדכונים" tab carries a count. No schema or policy change: every read is the guest's own (`listStoryStamps`, the new `storiesWithCover` and `listStories` go through `posts_*` and `post_photos` RLS; cover photos are signed by guest-photos, rule 3: approved AND shared). The local state only decides what is marked new, never what may be read.
