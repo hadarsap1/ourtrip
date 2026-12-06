@@ -8,7 +8,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { ConfirmHost } from "@/components/ConfirmSheet";
 import { SideRail } from "@/components/SideRail";
 import { OfflineBanner } from "@/components/OfflineBanner";
-import { SosStrip } from "@/components/SosStrip";
+import { TopBar } from "@/components/TopBar";
 import { SimDateBanner } from "@/components/SimDateBanner";
 import { PreviewBanner } from "@/components/PreviewBanner";
 import { OfflineSync } from "@/components/OfflineSync";
@@ -90,7 +90,7 @@ export default function RootLayout({
         <PreviewBanner />
         <SimDateBanner />
         <OfflineBanner />
-        <SosStrip />
+        <TopBar />
         {/* ps at lg leaves room for the fixed rail, which sits at the
             inline-start (right) edge. The bottom room for the floating bar
             is set in globals.css (--nav-room), so a chat screen can drop it. */}
