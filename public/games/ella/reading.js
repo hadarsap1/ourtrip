@@ -22,7 +22,7 @@ const RJ={title:'הבנת הנקרא',icon:'📚',st:[
  {p:'אי הפסחא',a:'🐏',n:'איל',d:'שפה ציורית',g5:1},
  {p:'גלאפגוס',a:'🦕',n:'ברכיוזאור',d:'השוואה בין טקסטים',g5:1},
  {p:'קוסטה ריקה',a:'🐂',n:'שור',d:'טקסטים ארוכים',g5:1},
- {p:'משרד הבלשים',a:'🐩',n:'פודל',d:'נכון או לא? כיתה ה׳',judge:1,g5:1}]};
+ {p:'משרד הבלשים',a:'🐩',n:'פודל',d:'נכון או לא? שלב מתקדם',judge:1,g5:1}]};
 const SK={find:'איתור מידע',infer:'הסקת מסקנות',word:'משמעות מילה',main:'רעיון מרכזי וכותרת',order:'סדר אירועים',ev:'הוכחה מהטקסט',match:'התאמת היגדים',judge:'בלשים',purpose:'מטרת הכותב וסוג הטקסט',fact:'עובדה או דעה',fig:'שפה ציורית',cmp:'השוואה בין טקסטים'};
 /* the first option is the right one; the screen shuffles them */
 const RT=[
@@ -374,7 +374,7 @@ function rHome(){
  view(`<div class="top"><button id="map">⬅ למסעות</button><h1>${RJ.icon} ${RJ.title}</h1><span></span></div>
  <div class="card rule">קוראים את הטקסט, עונים על השאלות<br><small>הטקסט נשאר מול העיניים: מותר לחזור אליו בכל שאלה</small></div>
  <div class="map">${RJ.st.map((s,i)=>s.g5?'':card(s,i)).join('')}</div>
- <h2>🎓 כיתה ה׳</h2>${rOpen(R5)?'':'<p style="text-align:center">נפתח אחרי כל התחנות למעלה</p>'}
+ <h2>🎓 שלב מתקדם</h2>${rOpen(R5)?'':'<p style="text-align:center">נפתח אחרי כל התחנות למעלה</p>'}
  <div class="map">${RJ.st.map((s,i)=>s.g5?card(s,i):'').join('')}</div>`);
  on('#map',home);on('.st',e=>rLesson(+e.dataset.i))}
 
@@ -537,5 +537,5 @@ function rdReport(){
 /* for the family dashboard (sync.js) */
 function rdSnap(){
  const d=S.rd;
- return{group:{g:RJ.title,st:RJ.st.map((s,i)=>{const r=d.stats[i];return{l:s.judge?(s.g5?'בלשים כיתה ה׳':'בלשים'):s.p+': '+s.d,s:d.passed[i]||0,p:r&&r[0]?Math.round(r[1]/r[0]*100):null}})},
+ return{group:{g:RJ.title,st:RJ.st.map((s,i)=>{const r=d.stats[i];return{l:s.judge?(s.g5?'בלשים: שלב מתקדם':'בלשים'):s.p+': '+s.d,s:d.passed[i]||0,p:r&&r[0]?Math.round(r[1]/r[0]*100):null}})},
   weak:Object.entries(d.sk).filter(([,v])=>v[0]>=5&&v[1]/v[0]<.7).map(([k,v])=>({t:RJ.title+': '+(SK[k]||k),n:Math.round(v[1]/v[0]*100)+'% נכון'}))}}
