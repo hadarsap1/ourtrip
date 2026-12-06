@@ -18,6 +18,7 @@
 // loses its coordinate (it is no longer where that coordinate was).
 
 import { findCountry } from "@/lib/countries";
+import { labelKey } from "@/lib/labels";
 import type { ItineraryDay } from "@/lib/types";
 
 export type CountryBlock = {
@@ -88,6 +89,32 @@ export function countryRoute(days: ItineraryDay[], fromDate: string): CountryRou
   };
 }
 
+/**
+ * Whether a block's label says nothing beyond its country - "פיליפינים" under
+ * "הפיליפינים" is the same word twice (iPhone, 06/12/2026). Ignores the
+ * leading ה, spacing and apostrophes.
+ */
+export function labelIsCountry(label: string, code: string | null): boolean {
+  const norm = (x: string) => labelKey(x).replace(/^ה/, "");
+  return norm(label) === norm(countryLabel(code));
+}
+
+/**
+ * What a label adds to its country: "וייטנאם - דרום ומרכז" under "וייטנאם"
+ * shows as "דרום ומרכז". Empty when it adds nothing.
+ */
+export function labelBeyondCountry(label: string, code: string | null): string {
+  if (labelIsCountry(label, code)) return "";
+  const name = countryLabel(code);
+  for (const prefix of [name, name.replace(/^ה/, "")]) {
+    if (prefix && label.startsWith(prefix)) {
+      const rest = label.slice(prefix.length).replace(/^[\s\-–:,]+/, "").trim();
+      if (rest !== "") return rest;
+    }
+  }
+  return label;
+}
+
 export function totalBlockDays(blocks: CountryBlock[]): number {
   return blocks.reduce((sum, b) => sum + Math.max(0, Math.floor(b.days)), 0);
 }
@@ -142,4 +169,97 @@ export function blockRanges(route: CountryRoute, edited: CountryBlock[]): Map<st
     cursor += n;
   }
   return out;
+}
+
+// ---- editing by dates -------------------------------------------------------
+//
+// The family thinks "Thailand until 02/02", not "Thailand 31 days". Every edit
+// below moves ONE border between two neighbours, so the total never changes
+// and there is never a gap or an overlap - the neighbour grows or shrinks.
+
+/** Index in the window of each block's first day. */
+export function blockStarts(blocks: CountryBlock[]): number[] {
+  const out: number[] = [];
+  let cursor = 0;
+  for (const b of blocks) {
+    out.push(cursor);
+    cursor += b.days;
+  }
+  return out;
+}
+
+/** Two neighbouring blocks of one country become one (the first keeps its key). */
+function mergeNeighbours(blocks: CountryBlock[]): CountryBlock[] {
+  const out: CountryBlock[] = [];
+  for (const b of blocks) {
+    const last = out[out.length - 1];
+    if (last && last.countryCode === b.countryCode) {
+      out[out.length - 1] = { ...last, days: last.days + b.days };
+    } else {
+      out.push(b);
+    }
+  }
+  return out;
+}
+
+/**
+ * Block `index` now ends on window day `lastIndex`; the next block starts the
+ * day after. Clamped so both keep at least one day. The last block's end is
+ * the end of the window and cannot move.
+ */
+export function setBlockEnd(blocks: CountryBlock[], index: number, lastIndex: number): CountryBlock[] {
+  if (index < 0 || index >= blocks.length - 1) return blocks;
+  const start = blockStarts(blocks)[index];
+  const pair = blocks[index].days + blocks[index + 1].days;
+  const days = Math.min(Math.max(lastIndex - start + 1, 1), pair - 1);
+  return blocks.map((b, i) =>
+    i === index ? { ...b, days } : i === index + 1 ? { ...b, days: pair - days } : b
+  );
+}
+
+/** Block `index` now starts on window day `firstIndex` - the previous block's end moves. */
+export function setBlockStart(blocks: CountryBlock[], index: number, firstIndex: number): CountryBlock[] {
+  if (index <= 0) return blocks;
+  return setBlockEnd(blocks, index - 1, firstIndex - 1);
+}
+
+/** Removes a block; its days go to the block before it (or after, for the first). */
+export function removeBlock(blocks: CountryBlock[], index: number): CountryBlock[] {
+  if (blocks.length <= 1 || index < 0 || index >= blocks.length) return blocks;
+  const heir = index === 0 ? 1 : index - 1;
+  const next = blocks
+    .map((b, i) => (i === heir ? { ...b, days: b.days + blocks[index].days } : b))
+    .filter((_, i) => i !== index);
+  return mergeNeighbours(next);
+}
+
+/** Swaps a block with its neighbour; each keeps its number of days. */
+export function swapBlock(blocks: CountryBlock[], index: number, delta: -1 | 1): CountryBlock[] {
+  const target = index + delta;
+  if (target < 0 || target >= blocks.length) return blocks;
+  const next = [...blocks];
+  [next[index], next[target]] = [next[target], next[index]];
+  return mergeNeighbours(next);
+}
+
+/**
+ * A new country after block `index`, taking the second half of its days.
+ * Null when the block has a single day - there is nothing to split.
+ */
+export function insertAfter(
+  blocks: CountryBlock[],
+  index: number,
+  countryCode: string,
+  key: string
+): CountryBlock[] | null {
+  const host = blocks[index];
+  if (!host || host.days < 2) return null;
+  const taken = Math.floor(host.days / 2);
+  const fresh: CountryBlock = { key, countryCode, label: countryLabel(countryCode), days: taken };
+  return [
+    ...blocks.slice(0, index),
+    { ...host, days: host.days - taken },
+    fresh,
+    ...blocks.slice(index + 1),
+  ];
 }

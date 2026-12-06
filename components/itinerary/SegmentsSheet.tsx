@@ -32,6 +32,7 @@ export function SegmentsSheet({
   tripId,
   days,
   dayIdsWithItems,
+  bookings,
   open,
   onClose,
   onApplied,
@@ -41,6 +42,8 @@ export function SegmentsSheet({
   days: ItineraryDay[];
   /** Days with activities - the country editor warns before moving them. */
   dayIdsWithItems: Set<string>;
+  /** Their dates, for the country editor's "check these bookings" warning. */
+  bookings: { start_date: string | null; end_date: string | null; status: string }[];
   open: boolean;
   onClose: () => void;
   onApplied: (updated: number) => void;
@@ -145,25 +148,22 @@ export function SegmentsSheet({
 
   if (editingCountries) {
     return (
-      <Sheet
+      <CountryRouteEditor
         open={open}
+        days={days}
+        dayIdsWithItems={dayIdsWithItems}
+        bookings={bookings}
+        onBack={() => setEditingCountries(false)}
         onClose={() => {
           setEditingCountries(false);
           onClose();
         }}
-        title={s.countriesTitle}
-      >
-        <CountryRouteEditor
-          days={days}
-          dayIdsWithItems={dayIdsWithItems}
-          onBack={() => setEditingCountries(false)}
-          onApplied={(updated) => {
-            setEditingCountries(false);
-            onApplied(updated);
-          }}
-          onError={onError}
-        />
-      </Sheet>
+        onApplied={(updated) => {
+          setEditingCountries(false);
+          onApplied(updated);
+        }}
+        onError={onError}
+      />
     );
   }
 
