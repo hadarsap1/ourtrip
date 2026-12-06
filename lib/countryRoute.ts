@@ -18,6 +18,7 @@
 // loses its coordinate (it is no longer where that coordinate was).
 
 import { findCountry } from "@/lib/countries";
+import { labelKey } from "@/lib/labels";
 import type { ItineraryDay } from "@/lib/types";
 
 export type CountryBlock = {
@@ -86,6 +87,16 @@ export function countryRoute(days: ItineraryDay[], fromDate: string): CountryRou
       };
     }),
   };
+}
+
+/**
+ * Whether a block's label says nothing beyond its country - "פיליפינים" under
+ * "הפיליפינים" is the same word twice (iPhone, 06/12/2026). Ignores the
+ * leading ה, spacing and apostrophes.
+ */
+export function labelIsCountry(label: string, code: string | null): boolean {
+  const norm = (x: string) => labelKey(x).replace(/^ה/, "");
+  return norm(label) === norm(countryLabel(code));
 }
 
 export function totalBlockDays(blocks: CountryBlock[]): number {

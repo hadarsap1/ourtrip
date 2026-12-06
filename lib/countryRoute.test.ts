@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blockRanges, countryRoute, planCountryRoute, totalBlockDays } from "./countryRoute";
+import { blockRanges, countryRoute, labelIsCountry, planCountryRoute, totalBlockDays } from "./countryRoute";
 import type { ItineraryDay } from "./types";
 
 let seq = 0;
@@ -92,5 +92,11 @@ describe("countryRoute", () => {
     const [kh, th] = r.blocks;
     const changes = planCountryRoute(r, [{ ...kh, days: 3 }, { ...th, days: 3 }])!;
     expect(changes.map((c) => [c.day.date, c.countryCode])).toEqual([["2027-01-04", "TH"]]);
+  });
+
+  it("treats a label that only repeats the country as no label", () => {
+    expect(labelIsCountry("פיליפינים", "PH")).toBe(true);
+    expect(labelIsCountry("קמבודיה", "KH")).toBe(true);
+    expect(labelIsCountry("וייטנאם - דרום ומרכז", "VN")).toBe(false);
   });
 });

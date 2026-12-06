@@ -7,13 +7,14 @@ import {
   blockRanges,
   countryLabel,
   countryRoute,
+  labelIsCountry,
   planCountryRoute,
   totalBlockDays,
   type CountryBlock,
 } from "@/lib/countryRoute";
 import { moveLeg } from "@/lib/data/segments";
 import { applyCountryChanges } from "@/lib/data/itinerary";
-import { formatDate, todayISO } from "@/lib/format";
+import { formatShortDate, todayISO } from "@/lib/format";
 import { strings } from "@/lib/strings";
 import type { ItineraryDay } from "@/lib/types";
 
@@ -128,7 +129,7 @@ export function CountryRouteEditor({
                   <span className="block truncate font-semibold text-ink">
                     {countryLabel(block.countryCode) || s.unlabelled}
                   </span>
-                  {block.label !== countryLabel(block.countryCode) && (
+                  {!labelIsCountry(block.label, block.countryCode) && (
                     <span className="block truncate text-xs text-ink-soft">{block.label}</span>
                   )}
                 </span>
@@ -153,8 +154,10 @@ export function CountryRouteEditor({
               </div>
 
               <div className="mt-2 flex items-center justify-between gap-2">
-                <span className="min-w-0 truncate text-xs text-ink-soft" dir="ltr">
-                  {range ? `${formatDate(range.from)} - ${formatDate(range.to)}` : ""}
+                {/* DD/MM only: with the year the range was cut off at 390px
+                    (iPhone, 06/12/2026). The order of the list says the year. */}
+                <span className="min-w-0 whitespace-nowrap text-xs text-ink-soft" dir="ltr">
+                  {range ? `${formatShortDate(range.from)} - ${formatShortDate(range.to)}` : ""}
                 </span>
                 <span className="flex shrink-0 items-center gap-1">
                   <button
