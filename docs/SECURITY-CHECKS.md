@@ -3765,3 +3765,13 @@ The games move from their own sites to OurTrip's address (`public/games/omer/`, 
 | Rollback applies and 00122 re-applies on the probe database | ✅ |
 | tsc, lint, vitest (914), build | ✅ local |
 | 00122 applied to production | ✅ 05/12/2026 (MCP `apply_migration`, live was at 00121). Before: `current_member_id`, `friend_revoke`, `friend_close_chat` identical to the repo (md5); `guest_activity` differed by one comment line only. Checked live: column + authenticated column SELECT, `guest_chat_open` SECURITY DEFINER, anon cannot execute; the one connected friend still resolves and reads their chat |
+
+## Guest unread updates (06/12/2026, no migration)
+
+Guests who came back after a while missed new updates. What a guest has read is now kept on their own device (`lib/storiesRead.ts`, localStorage per member) and counts an update as read only once its card was half on screen in the feed for 1.5 s. The guest home leads with the unread updates themselves, the feed tags them "חדש", and the "עדכונים" tab carries a count. No schema or policy change: every read is the guest's own (`listStoryStamps`, the new `storiesWithCover` and `listStories` go through `posts_*` and `post_photos` RLS; cover photos are signed by guest-photos, rule 3: approved AND shared). The local state only decides what is marked new, never what may be read.
+
+| Check | Result |
+|---|---|
+| No new table, column, policy or function | ✅ |
+| `storiesWithCover` filters `status = approved` on top of RLS and signs photos only through `photoUrls(role)` | ✅ code review |
+| tsc, lint, vitest (919), build, e2e smoke (38) | ✅ local |

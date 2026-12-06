@@ -12,6 +12,7 @@ import { useDeviceRole } from "@/lib/useKidDevice";
 import { useMember } from "@/lib/useMember";
 import { useNewFeedback } from "@/lib/useNewFeedback";
 import { usePendingApprovals } from "@/lib/usePendingApprovals";
+import { useUnreadStories } from "@/lib/useUnreadStories";
 import { useUnreadWall } from "@/lib/useUnreadWall";
 
 const noopSubscribe = () => () => {};
@@ -26,6 +27,8 @@ export function BottomNav() {
   const captureOn = useSyncExternalStore(noopSubscribe, () => isEnabled("captureFab"), () => false);
   const role = member?.role ?? deviceRole;
   const unread = useUnreadWall();
+  // a guest's unread updates, as a number on their tab (06/12/2026)
+  const unreadStories = useUnreadStories().length;
   // A parent's chat sits behind "עוד", as do the approval queues and the
   // likes and comments: one dot on that tab says something new is waiting
   // inside (Hadar 04/11/2026).
@@ -99,6 +102,15 @@ export function BottomNav() {
                       role="status"
                       aria-label={dotLabel}
                     />
+                  )}
+                  {tab.href === "/stories" && unreadStories > 0 && (
+                    <span
+                      className="absolute -end-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-coral px-1 text-xs font-bold text-on-coral ring-2 ring-surface"
+                      role="status"
+                      aria-label={strings.nav.unreadStories.replace("{n}", String(unreadStories))}
+                    >
+                      {unreadStories > 9 ? "9+" : unreadStories}
+                    </span>
                   )}
                   {tab.href === "/photos" && photosWaiting > 0 && (
                     <span

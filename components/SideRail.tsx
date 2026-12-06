@@ -12,6 +12,7 @@ import {
 import { strings } from "@/lib/strings";
 import { useDeviceRole } from "@/lib/useKidDevice";
 import { useMember } from "@/lib/useMember";
+import { useUnreadStories } from "@/lib/useUnreadStories";
 import { useUnreadWall } from "@/lib/useUnreadWall";
 
 function RailRow({
@@ -72,6 +73,8 @@ export function SideRail() {
   const deviceRole = useDeviceRole();
   const role = member?.role ?? deviceRole;
   const unread = useUnreadWall();
+  const unreadStories = useUnreadStories().length;
+  const badgeFor = (href: string) => (href === "/messages" ? unread : href === "/stories" ? unreadStories : 0);
 
   if (pathname === "/kid-login" || pathname === "/login" || pathname === "/auth/confirm" || pathname.startsWith("/s/") || pathname.startsWith("/join/") || pathname.startsWith("/email-off/")) return null;
 
@@ -110,7 +113,7 @@ export function SideRail() {
               key={item.href}
               item={item}
               active={isNavItemActive(pathname, item.href)}
-              badge={item.href === "/messages" ? unread : 0}
+              badge={badgeFor(item.href)}
             />
           ))}
         </div>
@@ -127,7 +130,7 @@ export function SideRail() {
                     item={item}
                     active={isNavItemActive(pathname, item.href)}
                     compact
-                    badge={item.href === "/messages" ? unread : 0}
+                    badge={badgeFor(item.href)}
                   />
                 ))}
               </div>
