@@ -258,7 +258,7 @@ export const strings = {
     offlineReady: "שמור במכשיר - נפתח גם בלי אינטרנט",
     title: "חירום",
     sos: "SOS",
-    // the strip above every phone screen (SosStrip)
+    // the strip above every phone screen (TopBar)
     sosStripLabel: "דף חירום - מספרי חירום, שגרירות וביטוח",
     numbers: "מספרי חירום",
     police: "משטרה",
@@ -1416,6 +1416,9 @@ export const strings = {
     // wrong with the account, so it must not offer to sign out and back in.
     memberFailed: "לא הצלחנו לבדוק מי מחובר - כנראה אין חיבור כרגע.",
     retry: "ניסיון נוסף",
+    // the global back button above every screen (TopBar, 06/12/2026)
+    back: "חזרה",
+    backLabel: "חזרה למסך הקודם",
     signInAgain: "התחברות מחדש",
     confirmTitle: "רק לוודא",
     confirmYes: "כן, ממשיכים",
@@ -3133,8 +3136,6 @@ export const strings = {
 
   settings: {
     title: "הגדרות",
-    back: "חזרה לעוד",
-    backHome: "חזרה לדף הבית",
   },
   // the trip's budget target, edited in Settings (Hadar 24/11/2026)
   tripBudgetSettings: {
