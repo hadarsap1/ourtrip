@@ -852,6 +852,7 @@ export function ItineraryScreen() {
           tripId={trip.id}
           days={days}
           dayIdsWithItems={dayIdsWithItems}
+          bookings={bookings}
           open={segmenting}
           onClose={() => setSegmenting(false)}
           onApplied={(updated) => {
