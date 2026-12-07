@@ -159,10 +159,47 @@ export function Sheet({
     };
   }, [open]);
 
+  // Keyboard (bug 07/12/2026): on iOS the keyboard shrinks only the visual
+  // viewport. The sheet is fixed to the layout viewport, so its lower part,
+  // and the field being typed in (the expense note), sat behind the keyboard
+  // and nothing could scroll it out. While the keyboard is up, the overlay
+  // is sized to the visible area and the focused field is scrolled into it.
+  const [visible, setVisible] = useState<{ top: number; height: number } | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const reveal = () => {
+      const el = document.activeElement as HTMLElement | null;
+      if (el && dialogRef.current?.contains(el) && el.matches("input, textarea, select, [contenteditable]")) {
+        el.scrollIntoView({ block: "nearest" });
+      }
+    };
+    const sync = () => {
+      const keyboard = vv.height < window.innerHeight - 1;
+      setVisible(keyboard ? { top: vv.offsetTop, height: vv.height } : null);
+      if (keyboard) requestAnimationFrame(reveal);
+    };
+    // focusing another field while the keyboard is already up fires no resize
+    const onFocusIn = () => setTimeout(reveal, 50);
+    sync();
+    vv.addEventListener("resize", sync);
+    vv.addEventListener("scroll", sync);
+    document.addEventListener("focusin", onFocusIn);
+    return () => {
+      vv.removeEventListener("resize", sync);
+      vv.removeEventListener("scroll", sync);
+      document.removeEventListener("focusin", onFocusIn);
+    };
+  }, [open]);
+
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[60]">
+    <div
+      className="fixed inset-0 z-[60]"
+      style={visible ? { top: visible.top, height: visible.height, bottom: "auto" } : undefined}
+    >
       <div
         className="ot-fade-in absolute inset-0 bg-black/40"
         onClick={onClose}
@@ -177,7 +214,7 @@ export function Sheet({
         // slides up on a spring
         // overscroll-contain: a flick past the end of the sheet no longer
         // carries on into the page behind it
-        className={`ot-sheet-in absolute inset-x-0 bottom-0 max-h-[88dvh] rounded-t-[28px] bg-surface px-4 pt-2 shadow-2xl ${footer ? "flex flex-col" : "overflow-y-auto overscroll-contain pb-[calc(1.5rem+env(safe-area-inset-bottom))]"} ${dragY === 0 ? "motion-safe:transition-transform motion-safe:duration-[250ms]" : ""}`}
+        className={`ot-sheet-in absolute inset-x-0 bottom-0 max-h-[88%] rounded-t-[28px] bg-surface px-4 pt-2 shadow-2xl ${footer ? "flex flex-col" : "overflow-y-auto overscroll-contain pb-[calc(1.5rem+env(safe-area-inset-bottom))]"} ${dragY === 0 ? "motion-safe:transition-transform motion-safe:duration-[250ms]" : ""}`}
         // translate, not transform: the slide-in animation owns transform
         style={dragY > 0 ? { translate: `0 ${dragY}px` } : undefined}
       >
