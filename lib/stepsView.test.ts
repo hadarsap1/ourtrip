@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barScale, dailyAverage, familyKm, stepsOn, stepsToKm, totalBetween, weekBars } from "./stepsView";
+import { barScale, dailyAverage, dailyAverageByCountry, familyKm, stepsOn, stepsToKm, totalBetween, weekBars } from "./stepsView";
 
 const rows = [
   { member_id: "a", date: "2026-11-10", steps: 12000 },
@@ -55,5 +55,25 @@ describe("steps view (Phase 2)", () => {
     expect(familyKm(r, ["a", "b"], "2026-10-31", "2026-11-02")).toBe(9.8); // (20000 + 6000) / 2 * 0.75 m
     expect(familyKm(r, ["a", "c"], "2026-10-31", "2026-11-02")).toBe(15); // c never reported: not counted as zero
     expect(familyKm(r, ["c"], "2026-10-31", "2026-11-02")).toBeNull();
+  });
+
+  it("averages steps a day per country over reported non-zero days", () => {
+    const days = [
+      { date: "2026-11-01", country_code: "VN" },
+      { date: "2026-11-02", country_code: "VN" },
+      { date: "2026-11-03", country_code: "KH" },
+      { date: "2026-11-04", country_code: "TH" },
+    ];
+    const r = [
+      { member_id: "a", date: "2026-11-01", steps: 10000 },
+      { member_id: "a", date: "2026-11-02", steps: 5001 },
+      { member_id: "b", date: "2026-11-02", steps: 0 },
+      { member_id: "a", date: "2026-11-03", steps: 20000 },
+      { member_id: "b", date: "2026-11-03", steps: 8000 },
+    ];
+    expect(dailyAverageByCountry(r, ["a", "b"], days)).toEqual([
+      { code: "VN", avg: { a: 7501, b: null } },
+      { code: "KH", avg: { a: 20000, b: 8000 } },
+    ]);
   });
 });

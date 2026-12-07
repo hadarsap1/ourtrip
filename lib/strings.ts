@@ -441,6 +441,7 @@ export const strings = {
     nightsTitle: "לילות בכל מדינה",
     nights: "{n} לילות",
     stepsTitle: "צעדים מתחילת הטיול",
+    countryAvgTitle: "ממוצע צעדים יומי לפי מדינה",
     passport: "הדרכון שלנו",
     stampDate: "{date}",
     stampSoon: "בקרוב",

@@ -9,7 +9,7 @@ import { countryHex } from "@/lib/mapV2";
 import { isEnabled } from "@/lib/flags";
 import { queryKeys, readQuery } from "@/lib/offline/queryCache";
 import { passportStamps, stampTilt, tripStats } from "@/lib/tripStats";
-import { dailyAverage, familyKm, stepsToKm, totalBetween, type StepRow } from "@/lib/stepsView";
+import { dailyAverage, dailyAverageByCountry, familyKm, stepsToKm, totalBetween, type StepRow } from "@/lib/stepsView";
 import { formatShortDate, todayISO } from "@/lib/format";
 import { useMember } from "@/lib/useMember";
 import { ScreenSkeleton } from "@/components/ui/Skeleton";
@@ -83,6 +83,7 @@ export function StatsScreen() {
     { label: t.days, value: fmt(s.daysDone), sub: t.ofTotal.replace("{n}", fmt(s.daysTotal)) },
     ...(showSteps ? [{ label: t.km, value: km === null ? "-" : fmt(km), sub: km === null ? t.kmNone : t.kmSub }] : []),
   ];
+  const byCountry = showSteps ? dailyAverageByCountry(stepData!.rows, stepData!.parents.map((p) => p.id), days.filter((d) => d.date <= today)) : [];
   const stamps = passportStamps(days, today);
   const name = (code: string) => findCountry(code)?.he ?? code;
 
@@ -139,6 +140,37 @@ export function StatsScreen() {
                   );
                 })}
               </ul>
+            </section>
+          )}
+
+          {byCountry.length > 0 && (
+            <section className="rounded-card bg-surface px-3.5 py-3 shadow-soft">
+              <h2 className="text-xs font-bold text-ink">{t.countryAvgTitle}</h2>
+              <table className="mt-2 w-full text-sm">
+                <thead>
+                  <tr className="text-xs text-ink-soft">
+                    <th className="pb-1 text-start font-normal" />
+                    {stepData!.parents.map((p) => (
+                      <th key={p.id} className="pb-1 text-end font-normal">{p.name}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {byCountry.map((c) => (
+                    <tr key={c.code}>
+                      <td className="py-1">
+                        <span aria-hidden="true" className="me-2">{flagEmoji(c.code)}</span>
+                        <span className="font-semibold text-ink">{name(c.code)}</span>
+                      </td>
+                      {stepData!.parents.map((p) => (
+                        <td key={p.id} className="py-1 text-end font-bold tabular-nums text-ink">
+                          {c.avg[p.id] === null ? "-" : fmt(c.avg[p.id]!)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </section>
           )}
 
