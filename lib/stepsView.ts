@@ -61,3 +61,30 @@ export function familyKm(rows: StepRow[], memberIds: string[], from: string, to:
   const avg = reporting.reduce((s, m) => s + totalBetween(rows, m, from, to), 0) / reporting.length;
   return stepsToKm(avg);
 }
+
+/**
+ * Average steps a day per member in each country, in order of first visit.
+ * A step day belongs to the country of the itinerary day with the same date;
+ * like dailyAverage, only reported non-zero days count. A member with no such
+ * day in a country gets null there.
+ */
+export function dailyAverageByCountry(
+  rows: StepRow[],
+  memberIds: string[],
+  days: { date: string; country_code: string | null }[]
+): { code: string; avg: Record<string, number | null> }[] {
+  const countryOf = new Map<string, string>();
+  const order: string[] = [];
+  for (const d of [...days].sort((a, b) => a.date.localeCompare(b.date))) {
+    if (!d.country_code || countryOf.has(d.date)) continue;
+    countryOf.set(d.date, d.country_code);
+    if (!order.includes(d.country_code)) order.push(d.country_code);
+  }
+  const avgFor = (m: string, code: string) => {
+    const hits = rows.filter((r) => r.member_id === m && r.steps > 0 && countryOf.get(r.date) === code);
+    return hits.length ? Math.round(hits.reduce((s, r) => s + r.steps, 0) / hits.length) : null;
+  };
+  return order
+    .map((code) => ({ code, avg: Object.fromEntries(memberIds.map((m) => [m, avgFor(m, code)])) }))
+    .filter((c) => Object.values(c.avg).some((v) => v !== null));
+}
