@@ -2376,12 +2376,19 @@ export const strings = {
     marksOffline: "אין חיבור - אפשר לשנות כשיחזור החיבור",
     marksNone: "צריך לסמן לפחות סימן אחד",
     // the spelling chat in the kid's game (decision 96): the transcripts, 30 days
-    chatTitle: "השיחות של {name} בצ׳אט הכתיב",
-    chatHint: "השיחות נשמרות 30 יום. מילים באדום הן מילים שסומנו, והמילה הנכונה מופיעה לידן.",
+    chatTitle: "השיחות של {name} בצ׳אט",
+    chatHint: "השיחות נשמרות 30 יום. בצ׳אט הכתיב: מילים באדום הן מילים שסומנו, והמילה הנכונה לידן. בצ׳אט האנגלית: מה שאמרה מחוק, ולידו איך אפשר להגיד נכון.",
     chatNone: "עוד אין שיחות.",
     chatFailed: "לא הצלחנו לטעון את השיחות",
     chatDay: "{date} · {n} הודעות · {f} מילים תוקנו",
-    chatPersona: { camel: "🐫 גמל המסע", owl: "🦉 ינשוף חכם", dolphin: "🐬 דולפין שובב", unicorn: "🦄 חד קרן" },
+    chatPersona: {
+      camel: "🐫 גמל המסע",
+      owl: "🦉 ינשוף חכם",
+      dolphin: "🐬 דולפין שובב",
+      unicorn: "🦄 חד קרן",
+      parrot: "🦜 התוכי פולי (אנגלית)",
+      panda: "🐼 הפנדה פיפ (אנגלית)",
+    },
     mark: {
       kamatz: { name: "קָמָץ", sample: "בָּ" },
       patah: { name: "פַּתָּח", sample: "בַ" },

@@ -113,6 +113,29 @@ input,textarea{font:inherit;font-size:20px;border:2px solid #0f766e;border-radiu
 .cin{display:flex;gap:8px;align-items:stretch;position:sticky;bottom:0;padding:6px 0;background:inherit}
 .cin #ans{flex:1;font-size:22px}.cin button:disabled{opacity:.5}
 .dots{letter-spacing:4px;color:#64748b}
+.en{direction:ltr;unicode-bidi:isolate}
+.ewg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:12px 0}
+.ew{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px}
+.ew span{font-size:44px}.ew b{font-size:22px}.ew small{font-size:15px;color:#64748b}
+.eword{font-size:clamp(32px,8vw,50px);font-weight:800;margin:8px 0;direction:ltr;unicode-bidi:isolate}
+.eic{font-size:52px;line-height:1.1}
+.eopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:460px;margin:12px auto}
+.eopts button{font-size:24px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:84px;justify-content:center}
+.eopts small{font-size:16px;font-weight:600}
+.eopts .no,.eg .no{background:#fca5a5}.eopts .yes,.eg .yes{background:#86efac}
+.mic{font-size:24px;padding:16px 28px}.mic.on{background:#dc2626;animation:epulse 1s infinite}
+@keyframes epulse{50%{transform:scale(1.06)}}
+.cin .mic{padding:8px 14px}
+.etxt{direction:ltr;text-align:left;font-size:22px;line-height:1.7;margin:8px 0}
+.etxt p{margin:4px 0}.etxt .done{color:#15803d}.etxt .cur{font-size:clamp(26px,5.5vw,34px);font-weight:700;line-height:1.6}
+.rw{border-radius:8px;padding:0 3px;cursor:pointer}.rw.ok{background:#bbf7d0}.rw.bad{background:#fecaca}
+.heard{font-size:18px;color:#64748b;min-height:1.4em;margin:6px 0}
+.he{font-size:19px;color:#475569;margin:6px 0;direction:rtl}
+.sign{display:inline-block;background:#166534;color:#fff;border:5px solid #fff;outline:4px solid #166534;border-radius:12px;padding:14px 26px;font-size:clamp(28px,7vw,44px);font-weight:900;letter-spacing:2px;margin:14px}
+.eans{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#f1f5f9;border-radius:14px;padding:6px 14px 6px 6px;margin:6px 0;font-size:22px;font-weight:600;text-align:left}
+.snd,.trb{font-size:18px;padding:6px 12px}
+.er{display:flex;gap:6px;margin-top:6px;justify-content:flex-end}
+.ebt{font-size:24px;font-weight:700}
 .otb{display:block;max-width:900px;margin:auto;padding:10px 16px 0;font-size:17px;font-weight:600;color:#0f766e;text-decoration:none}
 </style>
 </head>
@@ -124,6 +147,7 @@ input,textarea{font:inherit;font-size:20px;border:2px solid #0f766e;border-radiu
 <script src="thinking.js"></script>
 <script src="spelling.js"></script>
 <script src="chat.js"></script>
+<script src="english.js"></script>
 <script>
 'use strict';
 const KEY='kefel-v1';
@@ -144,7 +168,7 @@ const ST=[
  {t:'big',p:'אנטארקטיקה',a:'🐧',n:'פינגווין',adv:1}];
 const BONUS=[['🐼','פנדה'],['🦁','אריה'],['🐯','נמר'],['🐨','קואלה'],['🦊','שועל'],['🐸','צפרדע'],['🦋','פרפר'],['🐙','תמנון'],['🦜','תוכי'],['🦩','פלמינגו'],['🐳','לוויתן'],['🦓','זברה'],['🦏','קרנף'],['🐪','גמל'],['🦥','עצלן'],['🦦','לוטרה'],['🦔','קיפוד'],['🐿️','סנאי'],['🦉','ינשוף'],['🐊','תנין'],['🦈','כריש'],['🦚','טווס'],['🐝','דבורה'],['🦛','היפופוטם'],['🐆','ברדלס'],['🦙','למה'],['🦭','כלב ים'],['🐞','חיפושית'],['🦢','ברבור'],['🦄','חד קרן']];
 const EVERY=12, SLOW=10000, GOAL=.85;
-const fresh=()=>({j:{ops:{passed:{},stats:{},err:{}},rem:{passed:{},stats:{},err:{}},add:{passed:{},stats:{},err:{}},tri:{passed:{},stats:{},err:{}}},rd:{passed:{},stats:{},sk:{},last:{}},tk:{passed:{},stats:{},sk:{},last:{}},sp:sFresh(),name:'',facts:{},passed:{},correct:0,best:0,days:{},mute:false,sty:{},daily:''});
+const fresh=()=>({j:{ops:{passed:{},stats:{},err:{}},rem:{passed:{},stats:{},err:{}},add:{passed:{},stats:{},err:{}},tri:{passed:{},stats:{},err:{}}},rd:{passed:{},stats:{},sk:{},last:{}},tk:{passed:{},stats:{},sk:{},last:{}},sp:sFresh(),en:eFresh(),name:'',facts:{},passed:{},correct:0,best:0,days:{},mute:false,sty:{},daily:''});
 let S=fresh();
 try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -364,7 +388,7 @@ function album(){
  const it=(has,a,n)=>`<div><span>${has?a:'❔'}</span>${has?n:'עוד לא'}</div>`;
  const left=EVERY-S.correct%EVERY,got=Math.floor(S.correct/EVERY);
  view(`<div class="top"><button id="map">⬅ למסעות</button><h1>🐾 האוסף שלי</h1><span></span></div>
- <h2>חיות המסע</h2><div class="album">${ST.map((s,i)=>it(S.passed[i],s.a,s.n)).join('')}${Object.entries(J).map(([k,j])=>j.st.map((s,i)=>it(S.j[k].passed[i],s.a,s.n)).join('')).join('')}${RJ.st.map((s,i)=>it(S.rd.passed[i],s.a,s.n)).join('')}${TJ.st.map((s,i)=>it(S.tk.passed[i],s.a,s.n)).join('')}${SJ.st.map((s,i)=>it(S.sp.passed[i],s.a,s.n)).join('')}</div>
+ <h2>חיות המסע</h2><div class="album">${ST.map((s,i)=>it(S.passed[i],s.a,s.n)).join('')}${Object.entries(J).map(([k,j])=>j.st.map((s,i)=>it(S.j[k].passed[i],s.a,s.n)).join('')).join('')}${RJ.st.map((s,i)=>it(S.rd.passed[i],s.a,s.n)).join('')}${TJ.st.map((s,i)=>it(S.tk.passed[i],s.a,s.n)).join('')}${SJ.st.map((s,i)=>it(S.sp.passed[i],s.a,s.n)).join('')}${EJ.st.map((s,i)=>it(S.en.passed[i],s.a,s.n)).join('')}</div>
  <h2>חיות בונוס</h2>${got<BONUS.length?`<p>עוד ${left} תשובות נכונות לחיה הבאה</p>`:''}<div class="album">${BONUS.map((x,i)=>it(i<got,x[0],x[1])).join('')}</div>`);
  on('#map',home)}
 
@@ -390,6 +414,7 @@ function parents(){
  ${rdReport()}
  ${tkReport()}
  ${spReport()}
+ ${enReport()}
  <div class="card"><h2>7 ימי התרגול האחרונים</h2>${days.map(([d,[n,ok]])=>`<p><span class="ltr">${d.slice(8)}/${d.slice(5,7)}</span> : ${n} תשובות, ${Math.round(ok/n*100)}% נכונות</p>`).join('')||'<p>עוד אין נתונים</p>'}</div>
  ${typeof syncCard==='function'?syncCard():''}
  <div class="card"><h2>ניהול</h2><div class="row">${locked>=0?`<button id="skip">לדלג על: ${ST[locked].p}</button>`:''}<button id="exp">גיבוי</button><button id="imp">שחזור</button><button id="rst">איפוס</button></div><textarea id="bk" rows="3" cols="40" dir="ltr" placeholder="קוד גיבוי"></textarea></div>`);
@@ -434,7 +459,7 @@ const J={
   {p:'איסטנבול',a:'🕷️',n:'עכביש',d:'זוויות או צלעות',ask:'mix'},
   {p:'קפדוקיה',a:'🦖',n:'דינוזאור',d:'שתי שאלות על כל משולש',ask:['ang','side']},
   {p:'משרד הבלשים',a:'🐉',n:'דרקון',d:'נכון או לא?',judge:1}]}};
-const fixJ=()=>{for(const k in J)S.j[k]=Object.assign({passed:{},stats:{},err:{}},S.j[k]);S.rd=Object.assign({passed:{},stats:{},sk:{},last:{}},S.rd);S.tk=Object.assign({passed:{},stats:{},sk:{},last:{}},S.tk);S.sp=Object.assign(sFresh(),S.sp)};
+const fixJ=()=>{for(const k in J)S.j[k]=Object.assign({passed:{},stats:{},err:{}},S.j[k]);S.rd=Object.assign({passed:{},stats:{},sk:{},last:{}},S.rd);S.tk=Object.assign({passed:{},stats:{},sk:{},last:{}},S.tk);S.sp=Object.assign(sFresh(),S.sp);S.en=Object.assign(eFresh(),S.en)};
 const ERR_NAMES={par:'דילוג על סוגריים',md:'חיבור או חיסור לפני כפל או חילוק',ltr:'לא משמאל לימין',calc:'טעות חישוב',final:'תשובה סופית שגויה',div:'טעות בחילוק',bigrem:'שארית גדולה מהמחלק',judge:'שיפוט שגוי בבלשים',
  carry:'שכחה של ה-1 שעובר',borrow:'חיסור הקטן מהגדול במקום פריטה',noborrow:'שכחה שפרטו מהספרה',regroup:'טעות בהמרה (10 או 100)',ang:'זיהוי לפי זוויות',side:'זיהוי לפי צלעות'};
 /* ---------- addition and subtraction up to 1000 with regrouping ----------
@@ -821,8 +846,9 @@ function hub(){
  ${Object.entries(J).map(([k,j])=>`<button class="st" data-j="${k}"><span class="ic">${j.icon}</span><b>${j.title}</b><small>${count(k)} מתוך ${j.st.length} תחנות</small></button>`).join('')}
  <button class="st" data-j="read"><span class="ic">${RJ.icon}</span><b>${RJ.title}</b><small>${Object.keys(S.rd.passed).length} מתוך ${RJ.st.length} תחנות</small></button>
  <button class="st" data-j="think"><span class="ic">${TJ.icon}</span><b>${TJ.title}</b><small>${Object.keys(S.tk.passed).length} מתוך ${TJ.st.length} תחנות</small></button>
- <button class="st" data-j="spell"><span class="ic">${SJ.icon}</span><b>${SJ.title}</b><small>${Object.keys(S.sp.passed).length} מתוך ${SJ.st.length} תחנות</small></button></div>`);
- on('.st',e=>e.dataset.j==='mul'?mulHome():e.dataset.j==='read'?rHome():e.dataset.j==='think'?tHome():e.dataset.j==='spell'?sHome():journey(e.dataset.j));on('#alb',album);on('#par',gate);
+ <button class="st" data-j="spell"><span class="ic">${SJ.icon}</span><b>${SJ.title}</b><small>${Object.keys(S.sp.passed).length} מתוך ${SJ.st.length} תחנות</small></button>
+ <button class="st" data-j="eng"><span class="ic">${EJ.icon}</span><b>${EJ.title}</b><small>${Object.keys(S.en.passed).length} מתוך ${EJ.st.length} תחנות</small></button></div>`);
+ on('.st',e=>e.dataset.j==='mul'?mulHome():e.dataset.j==='read'?rHome():e.dataset.j==='think'?tHome():e.dataset.j==='spell'?sHome():e.dataset.j==='eng'?eHome():journey(e.dataset.j));on('#alb',album);on('#par',gate);
  on('#snd',()=>{S.mute=!S.mute;save();hub()})}
 function jReport(k){
  const j=J[k],d=S.j[k],names=ERR_NAMES;
