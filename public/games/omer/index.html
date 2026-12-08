@@ -136,6 +136,17 @@ input,textarea{font:inherit;font-size:20px;border:2px solid #0f766e;border-radiu
 .picks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.pk{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:3px solid #cbd5e1;border-radius:16px;background:#fff;padding:6px}
 .pk .bi{width:80%;height:80%}.pk.on{border-color:#f59e0b;background:#fef3c7}.pk.yes{border-color:#16a34a;background:#dcfce7}.pk.no{opacity:.35}
 .otb{display:block;max-width:900px;margin:auto;padding:10px 16px 0;font-size:17px;font-weight:600;color:#0f766e;text-decoration:none}
+.en{font-family:system-ui,Arial,sans-serif;font-weight:700;letter-spacing:1px}
+.en u{text-decoration:none;color:#ea580c}
+.enh{color:#0f766e;font-weight:600}
+.en.b,.enh.b{font-size:1.25em}
+.enq{margin:6px 0 10px}.enq .q{direction:ltr}.enq .enh.b{font-size:34px}
+.pics.wd button .en{font-size:clamp(28px,6.5vw,40px)}
+.enaf{min-height:56px;font-size:24px;display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:10px}
+.lrn{direction:ltr;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.lrn.aa{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}
+.lrn div{background:#f0fdfa;border-radius:18px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:20px}
+.lrn .en.b{font-size:30px}.lrn .pic{font-size:40px}
 </style>
 </head>
 <body>
@@ -144,6 +155,7 @@ input,textarea{font:inherit;font-size:20px;border:2px solid #0f766e;border-radiu
 <div id="app"></div>
 <script src="book.js"></script>
 <script src="reading.js"></script>
+<script src="english.js"></script>
 <script>
 'use strict';
 const KEY='omer-math-v1';
@@ -218,7 +230,7 @@ const BONUS=['🐼','🦁','🐯','🐨','🦊','🐸','🦋','🐙','🦜','�
 const HISTORY=40;
 const TF=3; /* true/false exercises per round */
 const N=8, NEED=6, EVERY=10, SLOW=12000, GOAL=.85, RECENT=40;
-const fresh=()=>({facts:{},passed:{},correct:0,best:0,days:{},recent:[],last:[],skill:{},mute:false,rd:{passed:{},st:{},last:{}}});
+const fresh=()=>({facts:{},passed:{},correct:0,best:0,days:{},recent:[],last:[],skill:{},mute:false,rd:{passed:{},st:{},last:{}},en:{passed:{},st:{},bad:{}}});
 let S=fresh();
 try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 S.rd=Object.assign({passed:{},st:{},last:{}},S.rd);
@@ -407,6 +419,7 @@ function album(){
  const it=(has,a)=>`<div><span>${has?a:'❔'}</span></div>`;
  view(`<div class="top"><button class="icon" id="map" aria-label="למפה">🗺️</button><h1>🐾</h1><span></span></div>
  <h2>🌏</h2><div class="album">${ST.map((s,i)=>it(S.passed[i],s.a)).join('')}</div><h2>📖</h2><div class="album">${RD.map((s,i)=>shown(i)?it(S.rd.passed[i],s.a):'').join('')}</div>
+ <h2>🇬🇧</h2><div class="album">${EN.map((s,i)=>it(enS().passed[i],s.a)).join('')}</div>
  <h2>🎁</h2>${got<BONUS.length?`<div class="steps" style="text-align:center">${'●'.repeat(EVERY-left)}${'○'.repeat(left)} 🎁</div><br>`:''}<div class="album">${BONUS.map((x,i)=>it(i<got,x)).join('')}</div>`);
  on('#map',home)}
 
@@ -426,6 +439,7 @@ function parents(){
  view(`<div class="top"><button id="map">⬅ למפה</button><h1>מסך הורים</h1><span></span></div>
  <div class="card"><h2>לפי מיומנות</h2><table class="skills">${rows}</table><p>אחוז הצלחה בניסיון ראשון (20 התשובות האחרונות בתחנה)</p><p>תחנה נפתחת אחרי ${NEED} מתוך ${N}. השלב המתקדם נפתח אחרי כל התחנות ו-${GOAL*100}% הצלחה ב-${RECENT} התשובות האחרונות (כעת ${Math.round(recentRate()*100)}%)</p></div>
  ${readReport()}
+ ${enReport()}
  <div class="card"><h2>לחזק</h2><p>${list(weak,f=>'טעויות: '+f.bad)}</p><h2>איטיים (מעל ${SLOW/1000} שניות, ובמספרים מעל 20: ${SLOW*2/1000})</h2><p>${list(slow,f=>Math.round(f.ms/1000)+' שנ׳')}</p></div>
  <div class="card"><h2>7 ימי התרגול האחרונים</h2>${days.map(([d,[n,ok]])=>`<p><span class="ltr">${d.slice(8)}/${d.slice(5,7)}</span> : ${n} תשובות, ${Math.round(ok/n*100)}% נכונות</p>`).join('')||'<p>עוד אין נתונים</p>'}</div>
  ${typeof syncCard==='function'?syncCard():''}
@@ -433,7 +447,7 @@ function parents(){
  on('#map',home);
  on('#skip',()=>{S.passed[locked]=1;save();parents()});
  on('#exp',()=>{const t=$('#bk');t.value=JSON.stringify(S);t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}});
- on('#imp',()=>{try{const d=JSON.parse($('#bk').value);if(!d.facts||!d.passed)throw 0;S=Object.assign(fresh(),d);S.rd=Object.assign({passed:{},st:{},last:{}},S.rd);if(S.rdv!==2){S.rd={passed:{},st:{},last:{}};S.rdv=2}save();parents()}catch(e){alert('קוד הגיבוי לא תקין')}});
+ on('#imp',()=>{try{const d=JSON.parse($('#bk').value);if(!d.facts||!d.passed)throw 0;S=Object.assign(fresh(),d);S.rd=Object.assign({passed:{},st:{},last:{}},S.rd);enS();if(S.rdv!==2){S.rd={passed:{},st:{},last:{}};S.rdv=2}save();parents()}catch(e){alert('קוד הגיבוי לא תקין')}});
  on('#rst',()=>{if(confirm('למחוק את כל ההתקדמות?')){S=fresh();save();home()}})}
 /* ---------- reading ----------
    five levels (reading.js): a word and its picture, a picture and its word, short sentences,
@@ -553,8 +567,9 @@ function home(){
  <div class="row"><button class="icon" id="alb" aria-label="האוסף שלי">🐾</button></div>
  <div class="map"><button class="st hubt" id="math"><span class="ic">🔢</span><span class="eq">1 + 2</span><small><span class="ltr">${m} / ${ST.length}</span> ⭐</small></button>
  <button class="st hubt" id="read"><span class="ic">📖</span><span class="sample prn">${POOL.words.length?POOL.words[0].w:'📖'}</span><small><span class="ltr">${r} / ${RD.filter((s,i)=>shown(i)).length}</span> ⭐</small></button>
+ <button class="st hubt" id="en"><span class="ic">🇬🇧</span><span class="sample">${enT('ABC')}</span><small><span class="ltr">${EN.filter((s,i)=>enS().passed[i]).length} / ${EN.length}</span> ⭐</small></button>
  ${BOOKS.map((b,i)=>`<button class="st hubt" data-b="${i}"><span class="ic"><img class="bi big3" src="${iconUrl(b.ic)}" alt="${b.t}"></span><small><span class="ltr">${b.pages.filter(pg=>pageDone(b,pg)).length} / ${b.pages.length}</span> ✅</small></button>`).join('')}</div>`);
- on('#math',mathHome);on('#read',readHome);on('[data-b]',e=>bookHome(+e.dataset.b));on('#alb',album);on('#par',gate);
+ on('#math',mathHome);on('#read',readHome);on('#en',enHome);on('[data-b]',e=>bookHome(+e.dataset.b));on('#alb',album);on('#par',gate);
  on('#snd',()=>{S.mute=!S.mute;save();home()})}
 function readReport(){
  const rows=RD.map((s,i)=>{if(!shown(i))return'';const x=S.rd.st[i]||[0,0,0,0],pc=x[0]?Math.round(x[1]/x[0]*100):null;
