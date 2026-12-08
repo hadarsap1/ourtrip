@@ -95,15 +95,34 @@ export function weekSummary(rows: DayRow[]) {
 /** Kids whose game has the spelling chat (decision 96). */
 export const CHAT_KIDS = new Set(["ella"]);
 export type ChatFix = { wrong: string; right: string; why?: string };
-export type ChatLine = { child: string; persona: string; who: "kid" | "bot"; body: string; fixes: ChatFix[]; at: string };
-export type ChatDay = { day: string; lines: ChatLine[]; messages: number; fixed: number };
+export type ChatLine = {
+  id?: number;
+  child: string;
+  persona: string;
+  who: "kid" | "bot";
+  body: string;
+  fixes: ChatFix[];
+  at: string;
+};
+/** One character's conversation on one day. */
+export type ChatTalk = { persona: string; lines: ChatLine[] };
+export type ChatDay = { day: string; talks: ChatTalk[]; messages: number; fixed: number };
 
-/** One kid's chat lines (kids_chat_report, oldest first) as days, newest day
- *  first; the day is the device's local date. */
+/** Her message and the character's answer are saved together, with the same
+ *  time: the id breaks the tie, and without one her message comes first. */
+function chatOrder(a: ChatLine, b: ChatLine): number {
+  const t = Date.parse(a.at) - Date.parse(b.at);
+  if (t) return t;
+  if (a.id !== undefined && b.id !== undefined && a.id !== b.id) return a.id - b.id;
+  return a.who === b.who ? 0 : a.who === "kid" ? -1 : 1;
+}
+
+/** One kid's chat lines (kids_chat_report) as days, newest day first; the day
+ *  is the device's local date. Each day holds one conversation per character,
+ *  in the order she first wrote to them that day, so the characters do not mix. */
 export function chatDays(lines: ChatLine[], child: string): ChatDay[] {
   const byDay = new Map<string, ChatLine[]>();
-  for (const l of lines) {
-    if (l.child !== child) continue;
+  for (const l of [...lines].filter((l) => l.child === child).sort(chatOrder)) {
     const day = new Date(l.at).toLocaleDateString("sv");
     const list = byDay.get(day) ?? [];
     list.push(l);
@@ -111,10 +130,14 @@ export function chatDays(lines: ChatLine[], child: string): ChatDay[] {
   }
   return [...byDay.entries()]
     .sort((a, b) => (a[0] < b[0] ? 1 : -1))
-    .map(([day, list]) => ({
-      day,
-      lines: list,
-      messages: list.filter((l) => l.who === "kid").length,
-      fixed: list.reduce((n, l) => n + (Array.isArray(l.fixes) ? l.fixes.length : 0), 0),
-    }));
+    .map(([day, list]) => {
+      const talks = new Map<string, ChatLine[]>();
+      for (const l of list) talks.set(l.persona, [...(talks.get(l.persona) ?? []), l]);
+      return {
+        day,
+        talks: [...talks.entries()].map(([persona, lines]) => ({ persona, lines })),
+        messages: list.filter((l) => l.who === "kid").length,
+        fixed: list.reduce((n, l) => n + (Array.isArray(l.fixes) ? l.fixes.length : 0), 0),
+      };
+    });
 }

@@ -1,4 +1,4 @@
--- 00124: Ella's English chat (decision #98). The same kid-chat function and
+-- 00125: Ella's English chat (decision #99). The same kid-chat function and
 -- tables as the spelling chat (00123), with two English characters. Only the
 -- persona list changes; the token check, the AI budget, the daily cap (shared
 -- with the spelling chat), the 30-day transcript and the owners-only report

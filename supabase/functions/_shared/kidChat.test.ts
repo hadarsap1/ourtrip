@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  ANSWER_SCHEMA,
   cleanFixes,
   cleanHistory,
+  dropLatin,
   englishSystemPrompt,
+  hasLatin,
   isEnglishPersona,
   isPersona,
   modelMessages,
@@ -81,6 +84,21 @@ describe("kidChat", () => {
     expect(modelMessages([], "שלום")).toEqual([{ role: "user", content: "שלום" }]);
   });
 
+  it("asks for the fixes before the reply, and keeps the reply Hebrew", () => {
+    expect(Object.keys(ANSWER_SCHEMA.properties)).toEqual(["fixes", "reply"]);
+    const p = systemPrompt("dolphin", "אלה");
+    expect(p).toContain("לישמוע → לשמוע");
+    expect(p).toContain("Latin letters");
+    expect(p.indexOf('"fixes"')).toBeLessThan(p.indexOf('"reply"'));
+  });
+
+  it("finds and drops English in a reply", () => {
+    expect(hasLatin("מה רוקי עשה אחרי that?")).toBe(true);
+    expect(hasLatin("מה רוקי עשה אחרי זה?")).toBe(false);
+    expect(dropLatin("מה רוקי עשה אחרי that? מה קרה לכדור?")).toBe("מה רוקי עשה אחרי? מה קרה לכדור?");
+    expect(dropLatin("OK")).toBe("");
+  });
+
   it("knows the four Hebrew and two English characters only", () => {
     expect(isPersona("owl")).toBe(true);
     expect(isPersona("parrot")).toBe(true);
@@ -92,7 +110,6 @@ describe("kidChat", () => {
     expect(isPersona("dragon")).toBe(false);
     expect(systemPrompt("camel", "אלה")).toContain("אלה");
   });
-
   it("keeps an English answer with its Hebrew and a real correction", () => {
     const a = parseEnglishAnswer(
       JSON.stringify({ reply: "Wow, a beach! What did you see?", he: "וואו, חוף! מה ראית?", better: "I went to the beach yesterday." }),
