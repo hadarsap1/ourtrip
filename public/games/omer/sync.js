@@ -1,9 +1,9 @@
 const CHILD='omer';
 function snapshot(){
- const weak=Object.entries(S.facts).filter(([,f])=>f.bad&&f.box<3).sort((x,y)=>x[1].box-y[1].box||y[1].bad-x[1].bad).slice(0,8).map(([k,f])=>({t:pretty(k).replace('_','?'),n:'טעויות: '+f.bad}));
+ const weak=Object.entries(S.facts).filter(([,f])=>f.bad&&f.box<3).sort((x,y)=>x[1].box-y[1].box||y[1].bad-x[1].bad).slice(0,8).map(([k,f])=>({t:pretty(k).replace('_','?'),n:'טעויות: '+f.bad})).concat(enWeak(4).map(x=>({t:x.t,n:'אנגלית, טעויות: '+x.n})));
  return{note:S.recent.length?'הצלחה בניסיון ראשון ב-'+S.recent.length+' התשובות האחרונות: '+Math.round(recentRate()*100)+'%':'',
   groups:[{g:'חיבור וחיסור',st:ST.map((s,i)=>{const l=S.skill[s.t]||[];return{l:s.h,s:S.passed[i]||0,p:l.length?Math.round(l.reduce((a,b)=>a+b,0)/l.length*100):null}})},
-   {g:'קריאה',st:RD.map((s,i)=>{const x=S.rd.st[i]||[0,0];return{l:RD_NAME(i),s:S.rd.passed[i]||0,p:x[0]?Math.round(x[1]/x[0]*100):null}}).filter((x,i)=>shown(i))}],
+   {g:'קריאה',st:RD.map((s,i)=>{const x=S.rd.st[i]||[0,0];return{l:RD_NAME(i),s:S.rd.passed[i]||0,p:x[0]?Math.round(x[1]/x[0]*100):null}}).filter((x,i)=>shown(i))},enGroup()],
   weak,books:typeof bookSnapshots==='function'?bookSnapshots():[]}}
 /* progress sync to the family dashboard. Works offline: the service worker keeps the
    last copy that did not go out and sends it when the connection is back, also after
