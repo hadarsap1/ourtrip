@@ -1,4 +1,4 @@
-const C='kefel-14',F=['index.html','share.js','reading.js','thinking.js','sync.js','icon-192.png','icon-512.png'];
+const C='kefel-15',F=['index.html','share.js','reading.js','thinking.js','spelling.js','chat.js','sync.js','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(/* OurTrip and the other kid's game live at the same address: drop only this game's old copies */
 caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('kefel-')&&x!==C&&x!==PEND).map(x=>caches.delete(x)))).then(()=>clients.claim()).then(()=>flush().catch(later))));

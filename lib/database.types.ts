@@ -2800,6 +2800,7 @@ export type Database = {
         Returns: boolean
       }
       day_trip_id: { Args: { p_day_id: string }; Returns: string }
+      kids_chat_report: { Args: never; Returns: Json }
       kids_game_token: { Args: never; Returns: string }
       kids_game_token_for: { Args: { p_child: string }; Returns: string }
       kids_learning_report: { Args: never; Returns: Json }

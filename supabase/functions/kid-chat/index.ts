@@ -1,0 +1,122 @@
+// kid-chat: Ella's spelling chat (decision 96). The game sends her new message
+// with a short history; a character answers, and the words she misspelled
+// come back as fixes the game marks on her message.
+//
+// Deployed with verify_jwt=false: the game runs on the tablet with no OurTrip
+// session, only the kid's game token (00115). The token is checked in the
+// database by kids_chat_reserve, which also holds the trip's monthly AI budget
+// (00053) and a daily cap of its own; every database call here uses the
+// service role, and kids_chat_reserve / kids_chat_save are granted to it only.
+//
+// What the model returns is not trusted: a fix is kept only if its wrong word
+// is one she actually wrote and its right word is a plain Hebrew word
+// (_shared/kidChat.ts), and the game escapes everything it shows.
+
+import Anthropic from "npm:@anthropic-ai/sdk";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { recordAi } from "../_shared/aiBudget.ts";
+import {
+  ANSWER_SCHEMA,
+  cleanHistory,
+  isPersona,
+  KID_CHAT_DAILY_CAP,
+  KID_CHAT_MAX_TEXT,
+  KID_CHAT_MODEL,
+  modelMessages,
+  parseAnswer,
+  systemPrompt,
+} from "../_shared/kidChat.ts";
+
+const FN = "kid-chat";
+/** The kids whose game has the chat, and the name the character calls them. */
+const CHAT_KIDS: Record<string, string> = { ella: "אלה" };
+/** What the character says when the model declines to answer. */
+const DECLINED = "בואי נדבר על משהו אחר. מה הדבר הכי מעניין שראית היום?";
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const reply = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return reply({ ok: false, error: "method" }, 405);
+
+  let body: { token?: unknown; child?: unknown; persona?: unknown; history?: unknown; text?: unknown };
+  try {
+    body = await req.json();
+  } catch {
+    return reply({ ok: false, error: "bad request" }, 400);
+  }
+  const child = typeof body.child === "string" ? body.child : "";
+  const token = typeof body.token === "string" ? body.token : "";
+  const text = typeof body.text === "string" ? body.text.trim() : "";
+  const name = Object.hasOwn(CHAT_KIDS, child) ? CHAT_KIDS[child] : null;
+  if (!name || !token || !isPersona(body.persona) || !text || text.length > KID_CHAT_MAX_TEXT) {
+    return reply({ ok: false, error: "bad request" }, 400);
+  }
+  const persona = body.persona;
+  const history = cleanHistory(body.history);
+
+  if (!Deno.env.get("ANTHROPIC_API_KEY")) return reply({ ok: false, error: "not_configured" }, 503);
+  const service = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+  // the token, the monthly budget and today's cap; fails closed
+  const { data: gate, error: gateError } = await service.rpc("kids_chat_reserve", {
+    p_code: token,
+    p_child: child,
+    p_daily_cap: KID_CHAT_DAILY_CAP,
+  });
+  if (gateError || !gate || typeof gate !== "object") {
+    console.error(`${FN}: kids_chat_reserve unavailable`);
+    return reply({ ok: false, error: "not_configured" }, 503);
+  }
+  const g = gate as { ok?: boolean; reason?: string; member_id?: string };
+  if (!g.ok || !g.member_id) {
+    const reason = g.reason === "ai_budget" || g.reason === "ai_daily_limit" ? g.reason : "forbidden";
+    return reply({ ok: false, error: reason }, reason === "forbidden" ? 403 : 429);
+  }
+
+  let response;
+  try {
+    response = await new Anthropic().messages.create({
+      model: KID_CHAT_MODEL,
+      max_tokens: 2000,
+      system: systemPrompt(persona, name),
+      messages: modelMessages(history, text),
+      output_config: { effort: "low", format: { type: "json_schema", schema: ANSWER_SCHEMA } },
+    });
+  } catch (err) {
+    console.error(`${FN}: anthropic call failed:`, (err as Error).message);
+    if (/credit balance is too low|insufficient/i.test((err as Error).message ?? "")) {
+      return reply({ ok: false, error: "no_credit" }, 402);
+    }
+    return reply({ ok: false, error: "ai_failed" }, 502);
+  }
+  await recordAi(g.member_id, FN, [response]);
+
+  let answer: { reply: string; fixes: { wrong: string; right: string; why: string }[] };
+  if (response.stop_reason === "refusal") {
+    answer = { reply: DECLINED, fixes: [] };
+  } else {
+    const block = response.content.find((b) => b.type === "text");
+    const parsed = block && block.type === "text" ? parseAnswer(block.text, text) : null;
+    if (!parsed) return reply({ ok: false, error: "ai_failed" }, 502);
+    answer = parsed;
+  }
+
+  const { error: saveError } = await service.rpc("kids_chat_save", {
+    p_child: child,
+    p_persona: persona,
+    p_kid: text,
+    p_fixes: answer.fixes,
+    p_bot: answer.reply,
+  });
+  // the chat goes on even if the transcript could not be kept
+  if (saveError) console.error(`${FN}: kids_chat_save failed`);
+
+  return reply({ ok: true, reply: answer.reply, fixes: answer.fixes });
+});
