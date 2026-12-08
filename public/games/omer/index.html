@@ -259,10 +259,12 @@ const wrongFor=(v,max)=>{const o=[v-2,v-1,v+1,v+2,v-10,v+10].filter(x=>x>=0&&x<=
 const slowFor=k=>big(k)?SLOW*2:SLOW;
 const recentRate=()=>S.recent.length?S.recent.reduce((a,b)=>a+b,0)/S.recent.length:0;
 const basicsPassed=()=>ST.every((s,i)=>s.adv||s.tier||S.passed[i]);
-const advOpen=()=>ST.some((s,i)=>s.adv&&S.passed[i])||(basicsPassed()&&S.recent.length>=RECENT&&recentRate()>=GOAL);
+/* every station open, without the order (Hadar 08/12/2026, decision 105) */
+const ALL_OPEN=true;
+const advOpen=()=>ALL_OPEN||ST.some((s,i)=>s.adv&&S.passed[i])||(basicsPassed()&&S.recent.length>=RECENT&&recentRate()>=GOAL);
 /* the up-to-50 tier follows the basic stations (not the rocket ones), and 100 follows 50 */
 const before=i=>ST[i].tier===50&&ST[i-1].tier!==50?basicsPassed():ST[i].tier===100&&ST[i-1].tier!==100?!!S.passed[i-1]:!!S.passed[i-1];
-const isOpen=i=>!!S.passed[i]||((!ST[i].adv||advOpen())&&(i===0||before(i)));
+const isOpen=i=>ALL_OPEN||!!S.passed[i]||((!ST[i].adv||advOpen())&&(i===0||before(i)));
 let ac;
 function beep(good){if(S.mute)return;try{ac=ac||new AudioContext();ac.resume();(good?[660,880]:[300]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.12;o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
 /* Choose n different exercises: weak ones come first, recently shown ones are pushed back,
@@ -503,7 +505,7 @@ const hasItems=i=>items(i).length>=RLV[RD[i].l].need;
    a handwriting level opens after the same level in print */
 const rdOpen=i=>{
  if(!shown(i)||!hasItems(i))return false;
- if(S.rd.passed[i])return true;
+ if(ALL_OPEN||S.rd.passed[i])return true;
  for(const j of byRank(RD[i].k))if(rank(j)<rank(i)&&hasItems(j)&&!S.rd.passed[j])return false;
  return !RD[i].k||!!S.rd.passed[RD.findIndex(x=>!x.k&&x.l===RD[i].l)]};
 /* what the station shows: a word or the start of a sentence he can already read */

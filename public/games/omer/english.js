@@ -73,7 +73,7 @@ function enS(){
  return S.en}
 const enItems=i=>{const s=EN[i];return s.k==='W'?EN_W[s.set]:s.k==='L'?EN_L.slice(s.from,s.to):EN_L};
 const enKey=(s,x)=>s.k==='W'?'W:'+x.w:'L:'+x.L;
-const enOpen=i=>i===0||!!enS().passed[i]||!!enS().passed[i-1];
+const enOpen=i=>ALL_OPEN||i===0||!!enS().passed[i]||!!enS().passed[i-1];
 
 /* how it looks: english left to right, the sound in Hebrew */
 const enT=(t,c='')=>`<span class="ltr en ${c}">${esc(t)}</span>`;
