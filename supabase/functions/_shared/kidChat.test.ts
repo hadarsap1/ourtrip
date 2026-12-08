@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { cleanFixes, cleanHistory, isPersona, modelMessages, parseAnswer, systemPrompt, words } from "./kidChat";
+import {
+  ANSWER_SCHEMA,
+  cleanFixes,
+  cleanHistory,
+  dropLatin,
+  hasLatin,
+  isPersona,
+  modelMessages,
+  parseAnswer,
+  systemPrompt,
+  words,
+} from "./kidChat";
 
 describe("kidChat", () => {
   it("splits a message into words without niqqud or punctuation", () => {
@@ -68,6 +79,21 @@ describe("kidChat", () => {
       { role: "user", content: "טוב\nואתה?" },
     ]);
     expect(modelMessages([], "שלום")).toEqual([{ role: "user", content: "שלום" }]);
+  });
+
+  it("asks for the fixes before the reply, and keeps the reply Hebrew", () => {
+    expect(Object.keys(ANSWER_SCHEMA.properties)).toEqual(["fixes", "reply"]);
+    const p = systemPrompt("dolphin", "אלה");
+    expect(p).toContain("לישמוע → לשמוע");
+    expect(p).toContain("Latin letters");
+    expect(p.indexOf('"fixes"')).toBeLessThan(p.indexOf('"reply"'));
+  });
+
+  it("finds and drops English in a reply", () => {
+    expect(hasLatin("מה רוקי עשה אחרי that?")).toBe(true);
+    expect(hasLatin("מה רוקי עשה אחרי זה?")).toBe(false);
+    expect(dropLatin("מה רוקי עשה אחרי that? מה קרה לכדור?")).toBe("מה רוקי עשה אחרי? מה קרה לכדור?");
+    expect(dropLatin("OK")).toBe("");
   });
 
   it("knows the four characters only", () => {

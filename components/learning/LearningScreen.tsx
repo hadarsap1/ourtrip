@@ -116,28 +116,32 @@ function ChatCard({ child }: { child: LearningChild }) {
               .replace("{n}", String(d.messages))
               .replace("{f}", String(d.fixed))}
           </summary>
-          <ul className="mt-2 space-y-2">
-            {d.lines.map((l, i) => (
-              <li
-                key={i}
-                className={`max-w-[85%] rounded-2xl p-2 text-ink ${
-                  l.who === "kid" ? "me-auto bg-surface" : "ms-auto bg-sea/10"
-                }`}
-              >
-                {l.who === "bot" && <p className="text-xs text-muted">{personas[l.persona] ?? l.persona}</p>}
-                <p>{l.body}</p>
-                {l.who === "kid" && l.fixes.length > 0 && (
-                  <p className="mt-1 text-sm">
-                    {l.fixes.map((f) => (
-                      <span key={f.wrong} className="me-3 inline-block">
-                        <s className="text-danger">{f.wrong}</s> ← <b>{f.right}</b>
-                      </span>
-                    ))}
-                  </p>
-                )}
-              </li>
-            ))}
-          </ul>
+          {d.talks.map((t) => (
+            <div key={t.persona} className="mt-3">
+              <h3 className="text-sm font-bold text-ink-soft">{personas[t.persona] ?? t.persona}</h3>
+              <ul className="mt-1 space-y-2">
+                {t.lines.map((l, i) => (
+                  <li
+                    key={l.id ?? i}
+                    className={`max-w-[85%] rounded-2xl p-2 text-ink ${
+                      l.who === "kid" ? "me-auto bg-surface" : "ms-auto bg-sea/10"
+                    }`}
+                  >
+                    <p>{l.body}</p>
+                    {l.who === "kid" && l.fixes.length > 0 && (
+                      <p className="mt-1 text-sm">
+                        {l.fixes.map((f) => (
+                          <span key={f.wrong} className="me-3 inline-block">
+                            <s className="text-danger">{f.wrong}</s> ← <b>{f.right}</b>
+                          </span>
+                        ))}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </details>
       ))}
     </section>
