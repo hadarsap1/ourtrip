@@ -1,4 +1,4 @@
-const C='omer-20',F=['index.html','share.js','sync.js','book.js','reading.js','english.js','ktavyad.woff2','icon-192.png','icon-512.png'];
+const C='omer-21',F=['index.html','share.js','sync.js','book.js','reading.js','english.js','ktavyad.woff2','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(/* OurTrip and the other kid's game live at the same address: drop only this game's old copies */
 caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('omer-')&&x!==C&&x!==PEND).map(x=>caches.delete(x)))).then(()=>clients.claim()).then(()=>flush().catch(later))));
