@@ -66,6 +66,30 @@ describe("chatDays", () => {
       ["2026-12-08", 2, 2],
       ["2026-12-06", 1, 1],
     ]);
-    expect(days[0].lines).toHaveLength(3);
+    expect(days[0].talks.flatMap((t) => t.lines)).toHaveLength(3);
+  });
+
+  it("puts her message before the answer saved with it, and keeps each character apart", () => {
+    const at = "2026-12-08T09:00:00Z";
+    const l = (id: number, persona: string, who: "kid" | "bot", body: string, when = at) =>
+      ({ id, child: "ella", persona, who, body, fixes: [], at: when });
+    const days = chatDays(
+      [
+        l(2, "camel", "bot", "answer 1"),
+        l(1, "camel", "kid", "message 1"),
+        l(4, "dolphin", "bot", "answer 2", "2026-12-08T09:01:00Z"),
+        l(3, "dolphin", "kid", "message 2", "2026-12-08T09:01:00Z"),
+        l(6, "camel", "bot", "answer 3", "2026-12-08T09:02:00Z"),
+        l(5, "camel", "kid", "message 3", "2026-12-08T09:02:00Z"),
+      ],
+      "ella"
+    );
+    expect(days[0].talks.map((t) => [t.persona, t.lines.map((x) => x.body)])).toEqual([
+      ["camel", ["message 1", "answer 1", "message 3", "answer 3"]],
+      ["dolphin", ["message 2", "answer 2"]],
+    ]);
+    // without an id (an older report): her message still comes first
+    const old = chatDays([{ ...l(0, "owl", "bot", "a"), id: undefined }, { ...l(0, "owl", "kid", "m"), id: undefined }], "ella");
+    expect(old[0].talks[0].lines.map((x) => x.who)).toEqual(["kid", "bot"]);
   });
 });

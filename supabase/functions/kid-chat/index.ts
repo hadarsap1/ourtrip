@@ -18,8 +18,11 @@ import { recordAi } from "../_shared/aiBudget.ts";
 import {
   ANSWER_SCHEMA,
   cleanHistory,
+  dropLatin,
+  hasLatin,
   isPersona,
   KID_CHAT_DAILY_CAP,
+  KID_CHAT_EFFORT,
   KID_CHAT_MAX_TEXT,
   KID_CHAT_MODEL,
   modelMessages,
@@ -80,33 +83,51 @@ Deno.serve(async (req) => {
     return reply({ ok: false, error: reason }, reason === "forbidden" ? 403 : 429);
   }
 
-  let response;
-  try {
-    response = await new Anthropic().messages.create({
+  const ask = () =>
+    new Anthropic().messages.create({
       model: KID_CHAT_MODEL,
       max_tokens: 2000,
       system: systemPrompt(persona, name),
       messages: modelMessages(history, text),
-      output_config: { effort: "low", format: { type: "json_schema", schema: ANSWER_SCHEMA } },
+      output_config: { effort: KID_CHAT_EFFORT, format: { type: "json_schema", schema: ANSWER_SCHEMA } },
     });
-  } catch (err) {
+  const failed = (err: unknown) => {
     console.error(`${FN}: anthropic call failed:`, (err as Error).message);
     if (/credit balance is too low|insufficient/i.test((err as Error).message ?? "")) {
       return reply({ ok: false, error: "no_credit" }, 402);
     }
     return reply({ ok: false, error: "ai_failed" }, 502);
+  };
+  const read = (r: Anthropic.Message) => {
+    if (r.stop_reason === "refusal") return { reply: DECLINED, fixes: [] };
+    const block = r.content.find((b) => b.type === "text");
+    return block && block.type === "text" ? parseAnswer(block.text, text) : null;
+  };
+
+  let response;
+  try {
+    response = await ask();
+  } catch (err) {
+    return failed(err);
   }
   await recordAi(g.member_id, FN, [response]);
+  let answer = read(response);
 
-  let answer: { reply: string; fixes: { wrong: string; right: string; why: string }[] };
-  if (response.stop_reason === "refusal") {
-    answer = { reply: DECLINED, fixes: [] };
-  } else {
-    const block = response.content.find((b) => b.type === "text");
-    const parsed = block && block.type === "text" ? parseAnswer(block.text, text) : null;
-    if (!parsed) return reply({ ok: false, error: "ai_failed" }, 502);
-    answer = parsed;
+  // English slipped into the reply: ask once more (same reservation), then drop
+  // whatever Latin is left. Her fixes come from the first answer unless the
+  // retry has an answer of its own.
+  if (answer && hasLatin(answer.reply)) {
+    try {
+      const again = await ask();
+      await recordAi(g.member_id, FN, [again]);
+      const second = read(again);
+      if (second && !hasLatin(second.reply)) answer = second;
+    } catch (err) {
+      console.error(`${FN}: retry failed:`, (err as Error).message);
+    }
+    if (hasLatin(answer.reply)) answer = { ...answer, reply: dropLatin(answer.reply) || DECLINED };
   }
+  if (!answer) return reply({ ok: false, error: "ai_failed" }, 502);
 
   const { error: saveError } = await service.rpc("kids_chat_save", {
     p_child: child,

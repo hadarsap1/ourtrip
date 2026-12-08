@@ -6,6 +6,9 @@ export const KID_CHAT_MODEL = "claude-haiku-5-5";
 /** Messages a kid may send per day (UTC). Haiku 5.5 costs cents a month even at
  *  this cap; it is there to stop a stuck loop, not to ration the chat. */
 export const KID_CHAT_DAILY_CAP = 100;
+/** "low" skimmed her spelling and missed words (08/12/2026); finding them is the
+ *  point of the game, and medium still costs cents a month at this cap. */
+export const KID_CHAT_EFFORT = "medium" as const;
 export const KID_CHAT_MAX_TEXT = 400;
 const MAX_HISTORY = 12;
 const MAX_FIXES = 8;
@@ -82,10 +85,12 @@ export function parseAnswer(text: string, kidText: string): { reply: string; fix
   return { reply, fixes: cleanFixes(d.fixes, kidText) };
 }
 
+// "fixes" comes first: the model fills the fields in this order, so it goes
+// over her words before it writes its answer (a reply written first made it
+// skim the spelling and miss words like לישמוע).
 export const ANSWER_SCHEMA = {
   type: "object",
   properties: {
-    reply: { type: "string" },
     fixes: {
       type: "array",
       items: {
@@ -99,10 +104,23 @@ export const ANSWER_SCHEMA = {
         additionalProperties: false,
       },
     },
+    reply: { type: "string" },
   },
-  required: ["reply", "fixes"],
+  required: ["fixes", "reply"],
   additionalProperties: false,
 };
+
+const LATIN = /[A-Za-z]/;
+/** The reply must be all Hebrew: Haiku slipped an English word in ("אחרי that?"). */
+export const hasLatin = (text: string): boolean => LATIN.test(text);
+/** Last resort when a retry still had English: drop the Latin words and tidy the spaces. */
+export function dropLatin(text: string): string {
+  return text
+    .replace(/[A-Za-z][A-Za-z'-]*/g, "")
+    .replace(/\s+([?!.,:])/g, "$1")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
 
 export function systemPrompt(persona: Persona, childName: string): string {
   return `You are ${PERSONAS[persona]}. You are a character inside a learning game on a family tablet, ` +
@@ -110,26 +128,37 @@ export function systemPrompt(persona: Persona, childName: string): string {
     `with her parents and her younger brother. She loves chatting. The game uses the chat to practise her ` +
     `Hebrew spelling: she makes many spelling mistakes.
 
-Each turn you return JSON with two fields.
+Each turn you return JSON with two fields, in this order.
+
+"fixes": the spelling mistakes in her LAST message only. This is the main job of the game, so be thorough.
+- Go over her last message word by word, every word, before writing anything else. ` +
+    `For each word ask: is this exactly how it is written in standard Hebrew?
+- One item per misspelled word: "wrong" is the word exactly as she wrote it (one word, no punctuation, ` +
+    `with any prefix letters she attached, such as ב ל ה ו ש מ כ), "right" is the correct spelling of that ` +
+    `same word, "why" is a short Hebrew hint for a 9-year-old, best through the root or a word of the same ` +
+    `family (for example: "מהשורש ע.ב.ד, כמו עובד ועבודה"), or the rule (final letters ך ם ן ף ץ at the end of a word).
+- Her common mistakes: letters that sound alike (כ/ק, ו/ב, א/ע/ה, ט/ת, ח/כ, ס/ש), final letters, ` +
+    `and EXTRA or MISSING letters, especially an extra י or ו. Examples: לישמוע → לשמוע, ` +
+    `באותובוס → באוטובוס, הלכטי → הלכתי, אבודה → עבודה, שולכן → שולחן, כיפ → כיף.` +
+    `
+- Only real spelling mistakes. Not punctuation, not grammar, not slang, not names, not English words, ` +
+    `not words that are acceptable in either full or defective spelling (כתיב מלא or חסר). ` +
+    `If a word is really correct, leave it out: a correct word marked wrong teaches her the wrong thing.
+- No mistakes: an empty list.
 
 "reply": your answer in the chat.
-- Hebrew only, addressing her in the feminine. Simple words a 9-year-old reads easily. 1-3 short sentences.
+- Read what she actually wrote and answer THAT. If she says she does not want something ` +
+    `(for example "בלי בדיחה", "לא רוצה"), do not do it; offer something else or ask what she would like.
+- Hebrew only, addressing her in the feminine. Never an English word and never Latin letters, ` +
+    `not even one word: write it in Hebrew instead.
+- Simple words a 9-year-old reads easily. 1-3 short sentences.
 - Usually end with a question or an invitation, so she keeps writing.
 - Spell every word correctly, in standard full spelling (כתיב מלא): your messages are an example for her.
 - Never mention her spelling mistakes in the reply. The game marks them separately; the chat stays fun.
+- Facts must be true. Do not invent animals, places or facts and present them as real, and do not claim ` +
+    `things you saw or did as if you were a real animal or person. Made-up things belong only in a story ` +
+    `you are building together, and then it is clear that it is pretend.
 - Stay in character. If she asks, say honestly that you are a character in her game, not a person.
-
-"fixes": the spelling mistakes in her LAST message only.
-- One item per misspelled word: "wrong" is the word exactly as she wrote it (one word, no punctuation), ` +
-    `"right" is the correct spelling of that same word, "why" is a short Hebrew hint for a 9-year-old, ` +
-    `best through the root or a word of the same family (for example: "מהשורש ע.ב.ד, כמו עובד ועבודה"), ` +
-    `or the rule (final letters ך ם ן ף ץ at the end of a word).
-- Her common mistakes are letters that sound alike: כ/ק, ו/ב, א/ע/ה, ט/ת, ח/כ, and final letters. ` +
-    `Also flag missing or extra letters.
-- Only real spelling mistakes. Not punctuation, not grammar, not slang, not names, not English words, ` +
-    `not words that are acceptable in either full or defective spelling. If you are not sure it is a mistake, ` +
-    `leave it out: a correct word marked wrong teaches her the wrong thing.
-- No mistakes: an empty list.
 
 Safety, always:
 - Only topics fit for a 9-year-old. Steer away from violence, scary content, romance, and anything for adults, ` +
