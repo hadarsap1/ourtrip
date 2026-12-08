@@ -2375,6 +2375,13 @@ export const strings = {
     marksFailed: "לא נשמר - צריך חיבור לרשת",
     marksOffline: "אין חיבור - אפשר לשנות כשיחזור החיבור",
     marksNone: "צריך לסמן לפחות סימן אחד",
+    // the spelling chat in the kid's game (decision 96): the transcripts, 30 days
+    chatTitle: "השיחות של {name} בצ׳אט הכתיב",
+    chatHint: "השיחות נשמרות 30 יום. מילים באדום הן מילים שסומנו, והמילה הנכונה מופיעה לידן.",
+    chatNone: "עוד אין שיחות.",
+    chatFailed: "לא הצלחנו לטעון את השיחות",
+    chatDay: "{date} · {n} הודעות · {f} מילים תוקנו",
+    chatPersona: { camel: "🐫 גמל המסע", owl: "🦉 ינשוף חכם", dolphin: "🐬 דולפין שובב", unicorn: "🦄 חד קרן" },
     mark: {
       kamatz: { name: "קָמָץ", sample: "בָּ" },
       patah: { name: "פַּתָּח", sample: "בַ" },

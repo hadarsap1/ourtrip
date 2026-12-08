@@ -8,10 +8,12 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { ScreenSkeleton } from "@/components/ui/Skeleton";
 import { useOfflineStatus } from "@/components/OfflineBanner";
 import { Chip } from "@/components/ui/Chip";
-import { loadGameTokenFor, loadLearning, saveReadingMarks } from "@/lib/data/learning";
+import { loadGameTokenFor, loadKidChats, loadLearning, saveReadingMarks } from "@/lib/data/learning";
 import { formatDate, formatShortDate, todayISO } from "@/lib/format";
 import {
   activeMarks,
+  CHAT_KIDS,
+  chatDays,
   dayRows,
   gameFor,
   gameLink,
@@ -19,6 +21,7 @@ import {
   READING_MARKS,
   toggleMark,
   weekSummary,
+  type ChatLine,
   type DayRow,
   type LearningChild,
   type ReadingMark,
@@ -81,6 +84,65 @@ function DayChart({
 }
 
 const card = "space-y-3 rounded-card bg-surface p-4 shadow-soft";
+
+/** The kid's spelling chats (00123), day by day; kids_chat_report refuses
+ *  every role but owner. Each day opens on a tap: the words marked show in
+ *  red with the right spelling beside them. */
+function ChatCard({ child }: { child: LearningChild }) {
+  const [lines, setLines] = useState<ChatLine[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    void loadKidChats()
+      .then((l) => alive && setLines(l))
+      .catch(() => alive && setFailed(true));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const days = lines ? chatDays(lines, child.id) : [];
+  const personas: Record<string, string> = s.chatPersona;
+  return (
+    <section className={card}>
+      <h2 className="text-lg font-extrabold text-ink">{s.chatTitle.replace("{name}", child.name)}</h2>
+      <p className="text-sm text-muted">{s.chatHint}</p>
+      {!lines && failed && <p className="text-sm text-warning">{s.chatFailed}</p>}
+      {lines && days.length === 0 && <p className="text-ink-soft">{s.chatNone}</p>}
+      {days.map((d) => (
+        <details key={d.day} className="rounded-2xl bg-paper-deep p-3">
+          <summary className="cursor-pointer font-bold text-ink">
+            {s.chatDay
+              .replace("{date}", formatDate(d.day))
+              .replace("{n}", String(d.messages))
+              .replace("{f}", String(d.fixed))}
+          </summary>
+          <ul className="mt-2 space-y-2">
+            {d.lines.map((l, i) => (
+              <li
+                key={i}
+                className={`max-w-[85%] rounded-2xl p-2 text-ink ${
+                  l.who === "kid" ? "me-auto bg-surface" : "ms-auto bg-sea/10"
+                }`}
+              >
+                {l.who === "bot" && <p className="text-xs text-muted">{personas[l.persona] ?? l.persona}</p>}
+                <p>{l.body}</p>
+                {l.who === "kid" && l.fixes.length > 0 && (
+                  <p className="mt-1 text-sm">
+                    {l.fixes.map((f) => (
+                      <span key={f.wrong} className="me-3 inline-block">
+                        <s className="text-danger">{f.wrong}</s> ← <b>{f.right}</b>
+                      </span>
+                    ))}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </section>
+  );
+}
 
 /** The class workbook from the game, made into a PDF as soon as the card
  *  shows, so the share tap opens the sheet (WhatsApp to the teacher) at once. */
@@ -246,12 +308,14 @@ function ChildReport({ child }: { child: LearningChild }) {
   const marksCard = READING_MARK_KIDS.has(child.id) ? (
     <MarksCard key={JSON.stringify(child.marks ?? null)} child={child} />
   ) : null;
+  const chatCard = CHAT_KIDS.has(child.id) ? <ChatCard child={child} /> : null;
   if (!child.updated)
     return (
       <>
         <p className={`${card} text-ink-soft`}>{s.nothingYet.replace("{name}", child.name)}</p>
         {playCard}
         {marksCard}
+        {chatCard}
       </>
     );
   const updated = new Date(child.updated).toLocaleString("he-IL", {
@@ -326,6 +390,8 @@ function ChildReport({ child }: { child: LearningChild }) {
       {playCard}
 
       {marksCard}
+
+      {chatCard}
 
       {books.map((book) => (
         <WorkbookCard key={`${book.id}-${child.updated}`} book={book} name={child.name} />

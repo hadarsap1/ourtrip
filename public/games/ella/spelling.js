@@ -1,7 +1,8 @@
 'use strict';
 /* ---------- spelling (Hebrew, grade 3-4) ----------
-   the letters that sound alike and get mixed up: א/ע, ט/ת, כ/ח, ק/כ, ס/שׂ, ב/ו, and ה or א at the
-   end of a word. every station is open from the start (Hadar 08/12/2026). a word station mixes two
+   the letters that sound alike and get mixed up: א/ע/ה, ט/ת, כ/ח, ק/כ, ב/ו, and ה or א at the end
+   of a word: her own common mistakes (Hadar 08/12/2026). every station is open from the start.
+   the chat (chat.js) opens from the top of the map. a word station mixes two
    kinds of questions: pick the right spelling out of 2-3, and fill in the missing letter. a round is
    10 words: the ones she got wrong before first, then the ones she did not see last round. after
    each answer the rule (usually the root) stays on screen until she taps on.
@@ -13,28 +14,26 @@
    progress: S.sp {passed, stats, sk, last, bad: word -> misses not yet made up for}.
    this file only declares: it runs after the main script has set up S, view, on etc. */
 const SJ={title:'כתיב',icon:'✏️',st:[
- {p:'מונגוליה',a:'🐫',n:'גמל דבשתי',d:'א או ע',k:'אע'},
+ {p:'מונגוליה',a:'🐫',n:'גמל דבשתי',d:'א, ע או ה',k:'אעה'},
  {p:'פולין',a:'🐅',n:'טיגריס',d:'ט או ת',k:'טת'},
  {p:'ספרד',a:'🐄',n:'פרה',d:'כ או ח',k:'כח'},
  {p:'הולנד',a:'🐦',n:'דרור',d:'ק או כ',k:'קכ'},
- {p:'סקוטלנד',a:'🐖',n:'חזרזיר',d:'ס או שׂ',k:'סש'},
  {p:'פינלנד',a:'🐋',n:'לוויתן כחול',d:'ב או ו',k:'בו'},
  {p:'צ׳ילה',a:'🐤',n:'גוזל',d:'ה או א בסוף',k:'הא'},
  {p:'קובה',a:'🪱',n:'תולעת',d:'אתגר מעורב',k:'mix'},
  {p:'בית הדפוס',a:'🐀',n:'חולדה',d:'משפט מהזיכרון',k:'sen'}]};
-const SPK={'אע':'א או ע','טת':'ט או ת','כח':'כ או ח','קכ':'ק או כ','סש':'ס או שׂ','בו':'ב או ו','הא':'ה או א בסוף',sen:'משפט מהזיכרון'};
+const SPK={'אעה':'א, ע או ה','טת':'ט או ת','כח':'כ או ח','קכ':'ק או כ','בו':'ב או ו','הא':'ה או א בסוף',sen:'משפט מהזיכרון',chat:'צ׳אט'};
 const SRULE={
- 'אע':'א ו-ע נשמעות אותו דבר<br><small>מה השורש? מילה מאותה משפחה תגלה איזו אות כותבים</small>',
+ 'אעה':'א, ע ו-ה נשמעות כמעט אותו דבר<br><small>מה השורש? מילה מאותה משפחה תגלה איזו אות כותבים</small>',
  'טת':'ט ו-ת נשמעות אותו דבר<br><small>חפשי מילה מאותה משפחה. בתחילת מילה, ת היא הרבה פעמים אות תוספת</small>',
  'כח':'כ (בלי דגש) ו-ח נשמעות אותו דבר<br><small>חשבי על השורש: לכתוב, לשכוח, לשמוח</small>',
  'קכ':'ק ו-כּ נשמעות אותו דבר<br><small>מילה מאותה משפחה עוזרת: קפיצה, כביסה, קנייה</small>',
- 'סש':'ס ו-שׂ נשמעות אותו דבר<br><small>השורש יגלה: לספר, לעשות, לשחק</small>',
  'בו':'ב (בלי דגש) ו-ו נשמעות אותו דבר<br><small>חשבי על השורש: כתב, לבש, שבר</small>',
  'הא':'בסוף מילה ה ו-א נשמעות אותו דבר<br><small>רוב המילים נגמרות ב-ה. ב-א נגמרות מילים שהשורש שלהן נגמר ב-א: קרא, מצא, רופא</small>',
  mix:'מילים מכל התחנות<br><small>קודם המילים שהיו קשות לך</small>',
  sen:'קראי את המשפט טוב, ולחצי "זכרתי"<br><small>המשפט ייעלם, ואז כתבי אותו בעצמך</small>'};
 const SW=[
-/* א or ע */
+/* א, ע or ה */
 [{w:'[ע]בודה',x:'מהשורש ע.ב.ד, כמו עובד ועבדנו'},
  {w:'[א]רוחה',x:'מהשורש א.ר.ח, כמו אורח ואירוח'},
  {w:'ש[ע]ון',x:'מהמילה שעה, כמו שעות'},
@@ -50,7 +49,12 @@ const SW=[
  {w:'מ[א]ה',x:'מאה, מאות, מאתיים'},
  {w:'פ[ע]מים',x:'פעם, פעמים, פעמון'},
  {w:'מ[א]וחר',x:'מהשורש א.ח.ר, כמו אחרי ואיחור'},
- {w:'[ע]כשיו',x:'עכשיו, עכשווי'}],
+ {w:'[ע]כשיו',x:'עכשיו, עכשווי'},
+ {w:'מ[ה]ר',x:'מהר, מהירות, ממהרים'},
+ {w:'[ה]ולך',x:'מהשורש ה.ל.ך, כמו הליכה והלכתי'},
+ {w:'ל[ה]תראות',x:'להתראות: כמו להתלבש ולהתקלח, מתחיל ב-לה'},
+ {w:'צ[ה]ריים',x:'צהריים: אמצע היום, כמו ארוחת צהריים'},
+ {w:'[ה]גענו',x:'הגענו, הלכנו, הצלחנו: ה בהתחלה'}],
 /* ט or ת */
 [{w:'[ת]למיד',x:'בתחילת מילה, ת היא הרבה פעמים אות תוספת: תלמיד מהשורש ל.מ.ד, כמו לומד'},
  {w:'[ט]יול',x:'מהשורש ט.י.ל, כמו מטייל וטיילנו'},
@@ -103,23 +107,6 @@ const SW=[
  {w:'[כ]ביסה',x:'מהשורש כ.ב.ס, כמו מכבסה'},
  {w:'ד[ק]ות',x:'דקה, דקות'},
  {w:'ל[ק]חתי',x:'מהשורש ל.ק.ח, כמו לוקחים'}],
-/* ס or שׂ */
-[{w:'[ש]מלה',x:'שמלה, שמלות'},
- {w:'[ס]פר',x:'ספר, ספרייה, סופר'},
- {w:'ע[ש]ר',x:'עשר, עשרה, עשרים'},
- {w:'מ[ש]חק',x:'מהשורש ש.ח.ק, כמו משחקים ושחקן'},
- {w:'[ס]וס',x:'סוס, סוסה, סייח'},
- {w:'ע[ש]ינו',x:'מהשורש ע.ש.ה, כמו מעשה ועושים'},
- {w:'[ש]דה',x:'שדה, שדות'},
- {w:'[ס]וכרייה',x:'מהמילה סוכר, כמו סוכריות'},
- {w:'[ס]ביבון',x:'מהשורש ס.ב.ב, כמו מסתובב וסביב'},
- {w:'ב[ש]ר',x:'בשר, בשרי'},
- {w:'[ש]מאל',x:'שמאל, שמאלה, שמאלי'},
- {w:'כ[ס]ף',x:'כסף, כספים, כספומט'},
- {w:'[ש]מיכה',x:'שמיכה, שמיכות'},
- {w:'ת[ס]פורת',x:'מהשורש ס.פ.ר, כמו מספריים ומספרה'},
- {w:'מ[ס]עדה',x:'מהשורש ס.ע.ד, כמו לסעוד וסעודה'},
- {w:'ע[ש]ב',x:'עשב, עשבים'}],
 /* ב or ו */
 [{w:'כת[ב]',x:'מהשורש כ.ת.ב, כמו מכתב וכתיבה'},
  {w:'ל[ב]ן',x:'לבן, לבנה, לבנים'},
@@ -174,8 +161,8 @@ function sPut(word,at,ch){
  let c=sLetter(ch,at,word.length);
  if(c==='ו'&&at>0&&at<word.length-1&&word[at-1]!=='ו'&&word[at+1]!=='ו')c='וו';
  return word.slice(0,at)+c+word.slice(at+1)}
-/* the other letter of the pair */
-const sOther=(pair,ch)=>{const c=S_UNFIN[ch]||ch;return pair[0]===c?pair[1]:pair[0]};
+/* the other letters of the station (one, or two in א/ע/ה) */
+const sOthers=(pair,ch)=>{const c=S_UNFIN[ch]||ch;return [...pair].filter(x=>x!==c)};
 /* a second wrong spelling: a sound-alike letter swapped somewhere else in the word */
 function sSecond(word,at){
  for(const i of shuffle([...word].map((c,i)=>i))){
@@ -197,8 +184,9 @@ function sHome(){
  const nextI=SJ.st.findIndex((s,i)=>!S.sp.passed[i]);
  view(`<div class="top"><button id="map">⬅ למסעות</button><h1>${SJ.icon} ${SJ.title}</h1><span></span></div>
  <div class="card rule">אותיות שנשמעות אותו דבר: איך יודעים מה כותבים?<br><small>הסוד הוא השורש: מילה מאותה משפחה מגלה את האות</small></div>
+ <div class="row"><button class="main chatgo" id="chat">💬 לדבר עם חבר</button></div>
  <div class="map">${SJ.st.map((s,i)=>`<button class="st ${i===nextI?'next':''}" data-i="${i}"><span class="ic">${s.a}</span><b>${s.p}</b><small>${s.d}</small><small>${'⭐'.repeat(S.sp.passed[i]||0)}</small></button>`).join('')}</div>`);
- on('#map',home);on('.st',e=>{const i=+e.dataset.i;i===SEN?sSentences():sLesson(i)})}
+ on('#map',home);on('#chat',cHome);on('.st',e=>{const i=+e.dataset.i;i===SEN?sSentences():sLesson(i)})}
 
 /* the round's words: missed ones first, then the ones not seen last round */
 function sPick(si){
@@ -222,7 +210,9 @@ function sLesson(si){
   if(n>=total)return sFinish(si,firstOk,total,won);
   $('#info').textContent=`${n+1}/${total}`;
   const q=qs[n],w=sParse(q.it),pair=SJ.st[q.k].k,skill=pair;
-  const wrong1=sPut(w.plain,w.at,sOther(pair,w.ch)),wrong2=sSecond(w.plain,w.at);
+  const wrongs=sOthers(pair,w.ch).map(o=>sPut(w.plain,w.at,o));
+  /* a station of two letters gets a second wrong spelling from elsewhere in the word */
+  if(wrongs.length<2){const w2=sSecond(w.plain,w.at);if(w2&&!wrongs.includes(w2))wrongs.push(w2)}
   const pickMode=Math.random()<.5,ctx=q.it.c?`<p class="sen">${q.it.c}</p>`:'';
   let clean=true,locked=false;
   const done=btn=>{
@@ -233,7 +223,7 @@ function sLesson(si){
    on('#nx',next)};
   const miss=btn=>{if(clean){clean=false;sRec(si,skill,false,won,w.plain)}btn.classList.add('no');beep(false);say('🤔 נסי שוב')};
   if(pickMode){
-   const opts=shuffle([w.plain,wrong1,...(wrong2&&wrong2!==wrong1?[wrong2]:[])]);
+   const opts=shuffle([w.plain,...wrongs]);
    root.innerHTML=`${ctx}<p class="qq">איך כותבים נכון?</p><div class="opts3 sp">${opts.map(o=>`<button data-w="${o}">${o}</button>`).join('')}</div><div id="why"></div>`;
    on('.sp button',e=>{if(locked||e.classList.contains('no'))return;e.dataset.w===w.plain?done(e):miss(e)});
   }else{

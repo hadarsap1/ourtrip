@@ -116,6 +116,11 @@ verify_jwt = true
 [functions.friend-auth]
 verify_jwt = false
 
+# Ella's spelling chat (00123): the game has no JWT, only the kid's game token,
+# checked by kids_chat_reserve together with the AI budget and a daily cap.
+[functions.kid-chat]
+verify_jwt = false
+
 # Open by design (00075): a guest asks for a sign-in link before signing in.
 # claim_guest_login_link decides who gets one (approved guests only, once a
 # minute) and the reply is the same either way.

@@ -91,3 +91,30 @@ export function weekSummary(rows: DayRow[]) {
     percent: answers ? Math.round((sum("c") / answers) * 100) : null,
   };
 }
+
+/** Kids whose game has the spelling chat (decision 96). */
+export const CHAT_KIDS = new Set(["ella"]);
+export type ChatFix = { wrong: string; right: string; why?: string };
+export type ChatLine = { child: string; persona: string; who: "kid" | "bot"; body: string; fixes: ChatFix[]; at: string };
+export type ChatDay = { day: string; lines: ChatLine[]; messages: number; fixed: number };
+
+/** One kid's chat lines (kids_chat_report, oldest first) as days, newest day
+ *  first; the day is the device's local date. */
+export function chatDays(lines: ChatLine[], child: string): ChatDay[] {
+  const byDay = new Map<string, ChatLine[]>();
+  for (const l of lines) {
+    if (l.child !== child) continue;
+    const day = new Date(l.at).toLocaleDateString("sv");
+    const list = byDay.get(day) ?? [];
+    list.push(l);
+    byDay.set(day, list);
+  }
+  return [...byDay.entries()]
+    .sort((a, b) => (a[0] < b[0] ? 1 : -1))
+    .map(([day, list]) => ({
+      day,
+      lines: list,
+      messages: list.filter((l) => l.who === "kid").length,
+      fixed: list.reduce((n, l) => n + (Array.isArray(l.fixes) ? l.fixes.length : 0), 0),
+    }));
+}

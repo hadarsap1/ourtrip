@@ -1,6 +1,6 @@
 import { getSupabase } from "@/lib/supabase";
 import { readQuery, writeQuery } from "@/lib/offline/queryCache";
-import type { LearningChild } from "@/lib/learning";
+import type { ChatLine, LearningChild } from "@/lib/learning";
 
 const KEY = "kids-learning";
 
@@ -53,4 +53,23 @@ export async function loadGameTokenFor(child: string): Promise<string> {
   const { data, error } = await supabase.rpc("kids_game_token_for", { p_child: child });
   if (error || typeof data !== "string" || !data) throw error ?? new Error("no token");
   return data;
+}
+
+/** Parents only (kids_chat_report checks the role, 00123): the kids' spelling
+ *  chats of the last 30 days, oldest first. The last copy on this device when
+ *  the network does not answer. */
+export async function loadKidChats(): Promise<ChatLine[]> {
+  const key = "kids-chat";
+  const supabase = getSupabase();
+  if (supabase) {
+    const { data, error } = await supabase.rpc("kids_chat_report");
+    if (!error && Array.isArray(data)) {
+      const lines = data as unknown as ChatLine[];
+      void writeQuery(key, lines);
+      return lines;
+    }
+  }
+  const hit = await readQuery<ChatLine[]>(key);
+  if (hit) return hit.data;
+  throw new Error("no data");
 }
