@@ -297,7 +297,7 @@ committed code.**
 | Function | JWT | Gate | Notes |
 |---|---|---|---|
 | `kid-auth` | `false` | one-time code / device token / PIN | pre-auth by nature; 5 wrong PINs ⇒ 15 min lock in `kid_devices` |
-| `kid-chat` | `false` | the kid's game token, in `kids_chat_reserve` (00123) | Ella's spelling chat (decision 96); AI budget + 100 messages a day; transcripts 30 days |
+| `kid-chat` | `false` | the kid's game token, in `kids_chat_reserve` (00123) | Ella's spelling chat (decision 96) and English chat (decision 98, 00124); AI budget + 100 messages a day; transcripts 30 days |
 | `fx-daily` | `false` | none (cron) | idempotent upsert; open.er-api.com → Frankfurter → last-known |
 | `push-send` | `false` | none (cron + triggers) | loads all content server-side from ids |
 | `backup-weekly` | `false` | none (cron) | service-role only, returns no data |

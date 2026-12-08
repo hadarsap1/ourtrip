@@ -1,6 +1,8 @@
 // kid-chat: Ella's spelling chat (decision 96). The game sends her new message
 // with a short history; a character answers, and the words she misspelled
-// come back as fixes the game marks on her message.
+// come back as fixes the game marks on her message. With an English character
+// (decision 98) the answer is simple English, its Hebrew translation, and
+// "better": how to say her message right, when it needed it.
 //
 // Deployed with verify_jwt=false: the game runs on the tablet with no OurTrip
 // session, only the kid's game token (00115). The token is checked in the
@@ -18,20 +20,31 @@ import { recordAi } from "../_shared/aiBudget.ts";
 import {
   ANSWER_SCHEMA,
   cleanHistory,
+  EN_ANSWER_SCHEMA,
+  englishSystemPrompt,
+  isEnglishPersona,
   isPersona,
   KID_CHAT_DAILY_CAP,
   KID_CHAT_MAX_TEXT,
   KID_CHAT_MODEL,
   modelMessages,
   parseAnswer,
+  parseEnglishAnswer,
   systemPrompt,
 } from "../_shared/kidChat.ts";
 
 const FN = "kid-chat";
 /** The kids whose game has the chat, and the name the character calls them. */
 const CHAT_KIDS: Record<string, string> = { ella: "אלה" };
+/** ...and in the English chat (decision 98). */
+const EN_NAMES: Record<string, string> = { ella: "Ella" };
 /** What the character says when the model declines to answer. */
 const DECLINED = "בואי נדבר על משהו אחר. מה הדבר הכי מעניין שראית היום?";
+const DECLINED_EN = {
+  reply: "Let's talk about something else! What animal did you see today?",
+  he: "בואי נדבר על משהו אחר! איזו חיה ראית היום?",
+  better: "",
+};
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -59,6 +72,7 @@ Deno.serve(async (req) => {
     return reply({ ok: false, error: "bad request" }, 400);
   }
   const persona = body.persona;
+  const english = isEnglishPersona(persona);
   const history = cleanHistory(body.history);
 
   if (!Deno.env.get("ANTHROPIC_API_KEY")) return reply({ ok: false, error: "not_configured" }, 503);
@@ -85,9 +99,12 @@ Deno.serve(async (req) => {
     response = await new Anthropic().messages.create({
       model: KID_CHAT_MODEL,
       max_tokens: 2000,
-      system: systemPrompt(persona, name),
+      system: english ? englishSystemPrompt(persona, EN_NAMES[child] ?? "Ella") : systemPrompt(persona, name),
       messages: modelMessages(history, text),
-      output_config: { effort: "low", format: { type: "json_schema", schema: ANSWER_SCHEMA } },
+      output_config: {
+        effort: "low",
+        format: { type: "json_schema", schema: english ? EN_ANSWER_SCHEMA : ANSWER_SCHEMA },
+      },
     });
   } catch (err) {
     console.error(`${FN}: anthropic call failed:`, (err as Error).message);
@@ -97,6 +114,29 @@ Deno.serve(async (req) => {
     return reply({ ok: false, error: "ai_failed" }, 502);
   }
   await recordAi(g.member_id, FN, [response]);
+
+  if (english) {
+    let en: { reply: string; he: string; better: string };
+    if (response.stop_reason === "refusal") {
+      en = DECLINED_EN;
+    } else {
+      const block = response.content.find((b) => b.type === "text");
+      const parsed = block && block.type === "text" ? parseEnglishAnswer(block.text, text) : null;
+      if (!parsed) return reply({ ok: false, error: "ai_failed" }, 502);
+      en = parsed;
+    }
+    // the transcript keeps "better" in the fixes column, as {wrong: what she said, right: better},
+    // so /learning shows it the way it shows a spelling fix
+    const { error: enSaveError } = await service.rpc("kids_chat_save", {
+      p_child: child,
+      p_persona: persona,
+      p_kid: text,
+      p_fixes: en.better ? [{ wrong: text, right: en.better, why: "" }] : [],
+      p_bot: en.reply,
+    });
+    if (enSaveError) console.error(`${FN}: kids_chat_save failed`);
+    return reply({ ok: true, reply: en.reply, he: en.he, better: en.better, fixes: [] });
+  }
 
   let answer: { reply: string; fixes: { wrong: string; right: string; why: string }[] };
   if (response.stop_reason === "refusal") {
