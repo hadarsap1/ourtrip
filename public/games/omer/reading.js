@@ -499,7 +499,7 @@ const RLV=[
  {h:'נכון או לא נכון',kind:'tf',need:4,n:8},
  {h:'השלמת מילה חסרה',kind:'fill',need:4,n:6},
  {h:'סידור משפט',kind:'order',need:4,n:5},
- /* from the class workbook (decision 99) */
+ /* from the class workbook (decision 101) */
  {h:'הברות: מה המילה?',kind:'syl',need:4,n:6},
  {h:'יש או אין',kind:'isin',need:1,n:6},
  {h:'מי עשה? אני, הוא, היא',kind:'who',need:4,n:6},
