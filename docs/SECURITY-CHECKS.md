@@ -3803,3 +3803,6 @@ Guests who came back after a while missed new updates. What a guest has read is 
 | No new table, column, policy or function | ✅ |
 | `storiesWithCover` filters `status = approved` on top of RLS and signs photos only through `photoUrls(role)` | ✅ code review |
 | tsc, lint, vitest (919), build, e2e smoke (38) | ✅ local |
+
+## 08/12/2026 - Ella's spelling journey (decision 95)
+No table, function or policy changes: progress goes through the same token-gated `kids_state_put` / `kids_push` as the other journeys. The sentence station shows what she typed back with `innerHTML`: every typed word goes through `esc()` first (checked: typing `<b>x</b>` shows the tags as text). Only words of the game's own sentences are stored (`S.sp.bad`), never her typing; the server copy still goes through `cleanState`.
