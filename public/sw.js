@@ -20,7 +20,7 @@
 //   4. Navigations are network-first with a short timeout, so a slow mobile
 //      connection falls back to the cached shell instead of hanging.
 
-const SHELL_CACHE = "ourtrip-shell-v39";
+const SHELL_CACHE = "ourtrip-shell-v40";
 const ASSET_CACHE = "ourtrip-assets-v1"; // content-hashed URLs - safe to keep
 // Photos by storage path (rule 0). Same name as MEDIA_CACHE in
 // lib/supabase.ts, which deletes it on sign-out.
@@ -192,10 +192,22 @@ self.addEventListener("activate", (event) => {
             .map((k) => caches.delete(k))
         )
       )
+      .then(() => dropGameFiles())
       .then(() => trimCache(ASSET_CACHE, ASSET_CACHE_LIMIT))
       .then(() => self.clients.claim())
   );
 });
+
+/** Removes the kids' game files earlier versions cached as assets (decision 104). */
+async function dropGameFiles() {
+  for (const name of [SHELL_CACHE, ASSET_CACHE]) {
+    const cache = await caches.open(name);
+    const keys = await cache.keys();
+    await Promise.all(
+      keys.filter((k) => new URL(k.url).pathname.startsWith("/games/")).map((k) => cache.delete(k))
+    );
+  }
+}
 
 /** Drops the oldest entries once a cache grows past `limit`. */
 async function trimCache(cacheName, limit) {
@@ -309,6 +321,11 @@ self.addEventListener("fetch", (event) => {
 
   // Rule 1: leave every other origin alone.
   if (url.origin !== self.location.origin) return;
+
+  // Rule 1b: the kids' games (/games/<kid>/) have their own service worker and
+  // their files are not content-hashed: caching them here as assets kept an old
+  // reading.js next to a new index.html after a deploy (decision 104).
+  if (url.pathname.startsWith("/games/")) return;
 
   // Rule 2: RSC payloads and route prefetches are build-specific - always live.
   if (url.searchParams.has("_rsc") || request.headers.get("RSC") === "1") return;
