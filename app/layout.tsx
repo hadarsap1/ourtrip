@@ -40,6 +40,9 @@ export const metadata: Metadata = {
   },
   description: strings.appDescription,
   manifest: "/manifest.webmanifest",
+  // Google Search Console ownership of the vercel.app home page, required by
+  // Google's OAuth brand verification (public token, not a secret).
+  verification: { google: "W7cDtThoNAzhe2G-dtBWy-UNIgBRc81Uv_SvVxBySD8" },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
