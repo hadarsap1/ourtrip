@@ -20,14 +20,16 @@ const ROUTES = {
   owner: ALL,
   kid: ["/", "/itinerary", "/messages", "/photos", "/stories", "/facts", "/jar", "/emergency", "/phrasebook", "/settings", "/more", "/budget", "/documents", "/pocket", "/podcast", "/map", "/friends", "/learning", "/checklists", "/kids"],
   guest: ["/", "/stories", "/podcast", "/photos", "/messages", "/map", "/settings", "/jar", "/budget", "/documents", "/itinerary", "/facts", "/learning", "/friends", "/guests", "/kids", "/checklists"],
-  anon: ["/login", "/kid-login", "/join/demo1234", "/join/badtoken", "/", "/offline", "/auth/confirm", "/s/nope"],
+  anon: ["/login", "/kid-login", "/join/demo1234", "/join/badtoken", "/", "/offline", "/auth/confirm", "/s/nope", "/legal/privacy", "/legal/terms"],
 };
 const roles = (process.argv[2] || "owner,kid,guest,anon").split(",");
 const schemes = (process.argv[3] || "light").split(",");
 const out = process.argv[4] || "shots";
 fs.mkdirSync(out, { recursive: true });
 const report = [];
-const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+// the pre-installed browser when present (Playwright's own download may not be)
+const exe = process.env.CHROMIUM_PATH ?? (fs.existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined);
+const browser = await chromium.launch(exe ? { executablePath: exe } : {});
 for (const role of roles) for (const scheme of schemes) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, colorScheme: scheme, locale: "he-IL", serviceWorkers: "block" });
   const u = USERS[role];
