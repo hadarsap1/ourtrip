@@ -219,6 +219,21 @@ export function BudgetScreen() {
     };
   }, []);
 
+  // "/budget?day=YYYY-MM-DD" (the home screen's "הוצאות היום" tile) opens the
+  // list filtered to that day's expenses; cleared with "הצגת הכל".
+  const [dayFilter, setDayFilter] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    const day = new URLSearchParams(window.location.search).get("day");
+    return day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : null;
+  });
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("day")) return;
+    url.searchParams.delete("day");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+  }, []);
+
   useEffect(() => {
     const url = new URL(window.location.href);
     if (url.searchParams.get("add") !== "1") return;
@@ -232,6 +247,13 @@ export function BudgetScreen() {
   // tapping a category filters the expense list below to it; tap again to clear
   const [filterId, setFilterId] = useState<string | null>(null);
   const listRef = useRef<HTMLElement>(null);
+  // arriving from the home tile: bring the day's list into view once loaded
+  const scrolledToDay = useRef(false);
+  useEffect(() => {
+    if (loading || !dayFilter || scrolledToDay.current) return;
+    scrolledToDay.current = true;
+    requestAnimationFrame(() => listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }, [loading, dayFilter]);
   const [editingTotal, setEditingTotal] = useState(false);
   // Owner-only (trip_budget, 00056); null = not set, or not a parent.
   const [totalBudget, setTotalBudget] = useState<number | null>(null);
@@ -408,7 +430,9 @@ export function BudgetScreen() {
   const byEntry = [...expenses].sort(
     (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
   );
-  const listed = filterId ? byEntry.filter((e) => e.category_id === filterId) : byEntry;
+  const listed = byEntry
+    .filter((e) => !filterId || e.category_id === filterId)
+    .filter((e) => !dayFilter || e.spent_on === dayFilter);
   const receiptsByExpense = new Map<string, ExpenseReceipt[]>();
   for (const r of receipts) {
     receiptsByExpense.set(r.expense_id, [...(receiptsByExpense.get(r.expense_id) ?? []), r]);
@@ -767,12 +791,25 @@ export function BudgetScreen() {
       <section ref={listRef} className="scroll-mt-3">
         <header className="flex min-h-[44px] items-end justify-between gap-2 px-4 pb-1.5">
           <h2 className="min-w-0 truncate text-[0.8125rem] font-medium text-muted">
-            {filtered ? `${filtered.label_he} · ${strings.budget.categoryExpensesCount.replace("{n}", String(listed.length))}` : strings.budget.recentExpenses}
+            {filtered || dayFilter
+              ? `${[
+                  dayFilter &&
+                    (dayFilter === today
+                      ? strings.budget.todayExpensesTitle
+                      : strings.budget.dayExpensesTitle.replace("{date}", formatShortDate(dayFilter))),
+                  filtered?.label_he,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")} · ${strings.budget.categoryExpensesCount.replace("{n}", String(listed.length))}`
+              : strings.budget.recentExpenses}
           </h2>
-          {filtered && (
+          {(filtered || dayFilter) && (
             <button
               type="button"
-              onClick={() => setFilterId(null)}
+              onClick={() => {
+                setFilterId(null);
+                setDayFilter(null);
+              }}
               className="min-h-[44px] shrink-0 rounded-full px-1 text-[0.9375rem] font-medium text-green"
             >
               {strings.budget.showAllExpenses}
@@ -781,7 +818,7 @@ export function BudgetScreen() {
         </header>
         {listed.length === 0 ? (
           <p className="ot-group px-4 py-4 text-sm text-ink-faint">
-            {filtered ? strings.budget.categoryNoExpenses : strings.budget.emptyExpenses}
+            {dayFilter ? strings.budget.dayNoExpenses : filtered ? strings.budget.categoryNoExpenses : strings.budget.emptyExpenses}
           </p>
         ) : (
           <ul className="ot-group">

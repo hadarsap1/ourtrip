@@ -78,6 +78,15 @@ input,textarea{font:inherit;font-size:20px;border:2px solid #0f766e;border-radiu
 .par{display:grid;gap:10px;max-width:460px;margin:14px auto}
 .par button{font-size:24px}
 .sample{font-size:30px}
+.ord{min-height:1.6em;border-bottom:4px dashed #f59e0b33}
+.ordw button.yes{opacity:.3;outline:0}
+.shake{animation:shk .35s}@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.tf button.no{opacity:.25}
+.plc{font-size:40px}
+.rdt .ans{min-width:1.4em;line-height:1.1}
+.place{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;font-size:50px;background:#f0fdfa;border:4px solid #99f6e4;border-radius:22px;padding:12px;max-width:460px;margin:4px auto 10px}
+.pics.lst{grid-template-columns:1fr}.pics.wd.lst button{font-size:clamp(22px,5.5vw,32px);min-height:72px;text-align:right;padding:10px 16px}
+#stx{margin:8px 0;background:#fefce8;border-radius:16px;padding:8px 12px}.tf button.yes{outline:5px solid #22c55e}
 .hubt .ic{font-size:80px}.hubt{min-height:200px}
 .bi{width:1.25em;height:1.25em;vertical-align:middle}.big2{width:52px;height:52px}.big3{width:110px;height:110px}.hubt .bi.big3{width:84px;height:84px}
 .ins{direction:rtl;text-align:start;font-size:clamp(19px,4.4vw,26px);line-height:1.7;margin:0 4px 6px;color:#134e4a}.ins b{display:block;font-size:1.2em}
@@ -250,10 +259,12 @@ const wrongFor=(v,max)=>{const o=[v-2,v-1,v+1,v+2,v-10,v+10].filter(x=>x>=0&&x<=
 const slowFor=k=>big(k)?SLOW*2:SLOW;
 const recentRate=()=>S.recent.length?S.recent.reduce((a,b)=>a+b,0)/S.recent.length:0;
 const basicsPassed=()=>ST.every((s,i)=>s.adv||s.tier||S.passed[i]);
-const advOpen=()=>ST.some((s,i)=>s.adv&&S.passed[i])||(basicsPassed()&&S.recent.length>=RECENT&&recentRate()>=GOAL);
+/* every station open, without the order (Hadar 08/12/2026, decision 105) */
+const ALL_OPEN=true;
+const advOpen=()=>ALL_OPEN||ST.some((s,i)=>s.adv&&S.passed[i])||(basicsPassed()&&S.recent.length>=RECENT&&recentRate()>=GOAL);
 /* the up-to-50 tier follows the basic stations (not the rocket ones), and 100 follows 50 */
 const before=i=>ST[i].tier===50&&ST[i-1].tier!==50?basicsPassed():ST[i].tier===100&&ST[i-1].tier!==100?!!S.passed[i-1]:!!S.passed[i-1];
-const isOpen=i=>!!S.passed[i]||((!ST[i].adv||advOpen())&&(i===0||before(i)));
+const isOpen=i=>ALL_OPEN||!!S.passed[i]||((!ST[i].adv||advOpen())&&(i===0||before(i)));
 let ac;
 function beep(good){if(S.mute)return;try{ac=ac||new AudioContext();ac.resume();(good?[660,880]:[300]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.12;o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
 /* Choose n different exercises: weak ones come first, recently shown ones are pushed back,
@@ -450,8 +461,11 @@ function parents(){
  on('#imp',()=>{try{const d=JSON.parse($('#bk').value);if(!d.facts||!d.passed)throw 0;S=Object.assign(fresh(),d);S.rd=Object.assign({passed:{},st:{},last:{}},S.rd);enS();if(S.rdv!==2){S.rd={passed:{},st:{},last:{}};S.rdv=2}save();parents()}catch(e){alert('קוד הגיבוי לא תקין')}});
  on('#rst',()=>{if(confirm('למחוק את כל ההתקדמות?')){S=fresh();save();home()}})}
 /* ---------- reading ----------
-   five levels (reading.js): a word and its picture, a picture and its word, short sentences,
-   long sentences, and a short story read sentence by sentence and then aloud to a parent.
+   twelve levels (reading.js), in the order of RORD: a word and its picture, a picture and its word,
+   syllables into a word, short sentences, true or false (a sentence and a picture), there is / there
+   isn't (a picture of a place), the missing word, putting a sentence's words in order, who did it
+   (אני / הוא / היא and the verb), long sentences, a story with questions, and a short story read
+   sentence by sentence and then aloud to a parent.
    the same levels come twice: first in print, then in handwriting (Ktav Yad).
    only words and sentences made of the niqqud marks the parents ticked in OurTrip
    (sync.js pulls them and keeps them here; until they are set, every mark) */
@@ -466,8 +480,16 @@ if(S.rdv!==2){S.rd={passed:{},st:{},last:{}};S.rdv=2;save()}
 /* new stations go at the end: saved progress is stored by position */
 const RD=[
  ...[['סינגפור','🐥'],['באלי','🐱'],['לאוס','🐻'],['סרי לנקה','🦆'],['נפאל','🐑']].map(([p,a],l)=>({p,a,l,k:0})),
- ...[['ניו זילנד','🐭'],['פיג׳י','🐹'],['הוואי','🦇'],['צ׳ילה','🐍'],['פרו','🐟']].map(([p,a],l)=>({p,a,l,k:1}))];
-const NL=RLV.length;
+ ...[['ניו זילנד','🐭'],['פיג׳י','🐹'],['הוואי','🦇'],['צ׳ילה','🐍'],['פרו','🐟']].map(([p,a],l)=>({p,a,l,k:1})),
+ /* 08/12/2026: true or false, the missing word, word order (levels 5-7) */
+ ...[['מלזיה','🐞'],['קמבודיה','🦎'],['בהוטן','🐌']].map(([p,a],j)=>({p,a,l:5+j,k:0})),
+ ...[['טסמניה','🐛'],['טהיטי','🐜'],['בוליביה','🦗']].map(([p,a],j)=>({p,a,l:5+j,k:1})),
+ /* 08/12/2026, from the class workbook: syllables, there is / isn't, who did it, story and questions (levels 8-11) */
+ ...[['מונגוליה','🐪'],['קזחסטן','🦅'],['אוזבקיסטן','🐐'],['טורקיה','🦉']].map(([p,a],j)=>({p,a,l:8+j,k:0})),
+ ...[['איסלנד','🦭'],['נורווגיה','🦌'],['פינלנד','🐺'],['גרינלנד','🐻‍❄️']].map(([p,a],j)=>({p,a,l:8+j,k:1}))];
+/* where a station stands in the order he meets the levels (RORD) */
+const rank=i=>RORD.indexOf(RD[i].l);
+const byRank=k=>RD.map((s,i)=>i).filter(i=>!RD[i].k===!k).sort((a,b)=>rank(a)-rank(b));
 /* handwriting (Ktav Yad) is off for now (Hadar 05/12/2026: only print at this stage).
    true brings its stations back as they were; progress stays stored by position */
 const KTAV=false;
@@ -479,14 +501,13 @@ const txt=(t,k)=>k?cur(t):t;
 const fnt=k=>k?'kty':'prn';
 const items=i=>levelItems(POOL,RLV[RD[i].l]);
 const hasItems=i=>items(i).length>=RLV[RD[i].l].need;
-/* print opens level by level, skipping levels the marks do not fill yet;
+/* print opens level by level (RORD), skipping levels the marks do not fill yet;
    a handwriting level opens after the same level in print */
 const rdOpen=i=>{
  if(!shown(i)||!hasItems(i))return false;
- if(S.rd.passed[i])return true;
- const first=RD[i].k?NL:0;
- for(let j=first;j<i;j++)if(hasItems(j)&&!S.rd.passed[j])return false;
- return !RD[i].k||!!S.rd.passed[i-NL]};
+ if(ALL_OPEN||S.rd.passed[i])return true;
+ for(const j of byRank(RD[i].k))if(rank(j)<rank(i)&&hasItems(j)&&!S.rd.passed[j])return false;
+ return !RD[i].k||!!S.rd.passed[RD.findIndex(x=>!x.k&&x.l===RD[i].l)]};
 /* what the station shows: a word or the start of a sentence he can already read */
 function sample(i){
  const lv=RLV[RD[i].l],it=items(i);
@@ -494,14 +515,21 @@ function sample(i){
  if(lv.kind==='word')return it[0].w;
  if(lv.kind==='pic')return it[0].p;
  if(lv.kind==='story')return'🗣️';
+ if(lv.kind==='tf')return'✅ ❌';
+ if(lv.kind==='fill')return it[0][0].replace('_','___').split(' ').slice(0,2).join(' ');
+ if(lv.kind==='order')return it[0][0].replace(/[.,!?]/g,'').split(' ').slice(0,2).reverse().join(' ');
+ if(lv.kind==='syl')return it[0].s.slice().reverse().join(' ');
+ if(lv.kind==='isin')return'יֵשׁ / אֵין';
+ if(lv.kind==='who')return'אֲנִי '+it[0][2];
+ if(lv.kind==='qa')return'📖 ❓';
  return it[0][0].split(' ').slice(0,2).join(' ')}
 function readHome(){
- const nextI=RD.findIndex((s,i)=>!S.rd.passed[i]&&rdOpen(i));
+ const nextI=[...byRank(0),...byRank(1)].find(i=>!S.rd.passed[i]&&rdOpen(i));
  /* 🔤: not enough words with the marks he knows yet */
- const card=(s,i)=>`<button class="st ${i===nextI?'next':''}" data-i="${i}" ${rdOpen(i)?'':'disabled'}><span class="ic">${rdOpen(i)?s.a:hasItems(i)?'🔒':'🔤'}</span><span class="sample ${fnt(s.k)}">${hasItems(i)?txt(sample(i),s.k):'&nbsp;'}</span><small>${'📖'.repeat(s.l+1)}</small><span>${S.rd.passed[i]?'⭐'.repeat(S.rd.passed[i]):'&nbsp;'}</span></button>`;
+ const card=i=>{const s=RD[i];return `<button class="st ${i===nextI?'next':''}" data-i="${i}" ${rdOpen(i)?'':'disabled'}><span class="ic">${rdOpen(i)?s.a:hasItems(i)?'🔒':'🔤'}</span><span class="sample ${fnt(s.k)}">${hasItems(i)?txt(sample(i),s.k):'&nbsp;'}</span><small>${'📖'.repeat(Math.min(rank(i)+1,5))}</small><span>${S.rd.passed[i]?'⭐'.repeat(S.rd.passed[i]):'&nbsp;'}</span></button>`};
  view(`<div class="top rdhome"><button class="icon" id="hub" aria-label="הביתה">🏠</button><h1>📖</h1><span></span></div>
- <h2 class="prn" style="text-align:center">אבג</h2><div class="map">${RD.map((s,i)=>s.k?'':card(s,i)).join('')}</div>
- ${KTAV?`<h2 class="kty" style="text-align:center;font-size:40px">${cur('אבג')}</h2><div class="map">${RD.map((s,i)=>s.k?card(s,i):'').join('')}</div>`:''}`);
+ <h2 class="prn" style="text-align:center">אבג</h2><div class="map">${byRank(0).map(card).join('')}</div>
+ ${KTAV?`<h2 class="kty" style="text-align:center;font-size:40px">${cur('אבג')}</h2><div class="map">${byRank(1).map(card).join('')}</div>`:''}`);
  on('.st',e=>readPlay(+e.dataset.i));on('#hub',home)}
 /* one round: [{t: what he reads (or the picture), good, opts}] */
 function rdRound(i){
@@ -515,7 +543,43 @@ function rdRound(i){
   return shuffle(it.slice()).slice(0,lv.n).map(g=>lv.kind==='word'
    ?{t:g.w,good:g.p,opts:shuffle([g.p,...pickOthers(it,g,3,x=>x.p).map(x=>x.p)])}
    :{t:g.p,good:g.w,opts:shuffle([g.w,...pickOthers(it,g,3,x=>x.p,x=>alike(g.w,x.w)).map(x=>x.w)])})}
- return shuffle(it.slice()).slice(0,lv.n).map(l=>({t:l[0],good:l[1],opts:shuffle(l.slice(1))}))}
+ const pick=shuffle(it.slice()).slice(0,lv.n);
+ /* mixed, never already in order */
+ const mixed=w=>{let m,k=0;do m=shuffle(w.slice());while(m.join()===w.join()&&++k<20);return m};
+ /* true or false: half the sentences with their own picture, half with a picture that differs in one detail */
+ if(lv.kind==='tf'){const yes=shuffle(pick.map((l,j)=>j%2===0));
+  return pick.map((l,j)=>({k:'tf',t:l[0],pic:yes[j]?l[1]:l[2+rnd(l.length-2)],own:l[1],good:yes[j]?'1':'0',opts:['1','0']}))}
+ /* the missing word: the picture tells which */
+ if(lv.kind==='fill')return pick.map(l=>({k:'gap',top:`<div class="big">${l[1]}</div>`,t:l[0],good:l[2],opts:shuffle([l[2],...shuffle(l.slice(3)).slice(0,3)])}));
+ /* word order: the words mixed (never already in order), the picture tells the sentence */
+ if(lv.kind==='order')return pick.map(l=>{const w=l[0].replace(/[.,!?]/g,'').split(' ');let m;
+  return{k:'order',top:`<div class="big">${l[1]}</div>`,words:w,opts:mixed(w),join:' ',end:'.'}});
+ /* syllables into a word (the picture tells which word) */
+ if(lv.kind==='syl')return pick.map(x=>({k:'order',top:`<div class="big">${x.p}</div>`,words:x.s,opts:mixed(x.s),join:'',end:''}));
+ /* there is / there isn't: one place per round, five things shown, half the questions about things not there */
+ if(lv.kind==='isin'){
+  const pl=it[rnd(it.length)],o=shuffle(pl.o.slice()),show=o.slice(0,Math.min(5,o.length-2)),away=o.slice(show.length);
+  const scene=`<div class="plc">${pl.p}</div><div class="place">${shuffle(show.slice()).map(x=>`<span>${x.p}</span>`).join('')}</div>`;
+  const ask=[...shuffle(show.slice()).slice(0,3).map(x=>[x,'יֵשׁ']),...shuffle(away).slice(0,3).map(x=>[x,'אֵין'])];
+  return shuffle(ask).map(([x,g])=>({k:'gap',top:scene,t:`_ ${x.w} ${pl.w}.`,good:g,opts:['יֵשׁ','אֵין']}))}
+ /* who did it: the form of the verb for אני / הוא / היא / אתה / את (or a name) */
+ if(lv.kind==='who')return pick.map(v=>{
+  const sb=POOL.subj[rnd(POOL.subj.length)],good=v[sb.f],twin={3:4,4:3}[sb.f]??[3,4][rnd(2)];
+  const others=shuffle([0,1,2,3,4].filter(f=>f!==sb.f&&f!==twin).map(f=>v[f]).filter(x=>x!==good)).slice(0,2);
+  return{k:'gap',top:`<div class="big">${sb.e}</div>`,t:`${sb.w} _${v[5]?' '+v[5]:''}.`,good,opts:shuffle([good,...others])}});
+ /* a story: read first, then fill in by the story, yes or no, and the pictures that fit it */
+ if(lv.kind==='qa'){
+  const last=S.rd.last[i],others=it.filter(q=>q.t[0]!==last),st=(others.length?others:it)[rnd((others.length?others:it).length)];
+  S.rd.last[i]=st.t[0];save();
+  /* two of each kind: fill in by the story, yes or no, the right answer (sentences), who said it */
+  const two=a=>shuffle(a.slice()).slice(0,2);
+  const out=shuffle([...two(st.f).map(([t,a,b])=>({k:'gap',t,good:a,opts:shuffle([a,b])})),
+   ...two(st.y).map(([t,v])=>({k:'gap',t,good:v?'כֵּן':'לֹא',opts:['כֵּן','לֹא']})),
+   ...two(st.w).map(([t,a,...o])=>({k:'gap',t,good:a,opts:shuffle([a,...o]),list:true})),
+   ...(st.c.length>1?two(st.m):[]).map(([t,e])=>({k:'gap',top:'<div class="plc">🙋❓</div>',t,good:e,opts:shuffle(st.c.slice()),pics:true}))]);
+  out.push({k:'multi',fit:st.p[0],opts:shuffle([...st.p[0],...st.p[1]])});
+  out.story=st.t;return out}
+ return pick.map(l=>({t:l[0],good:l[1],opts:shuffle(l.slice(1))}))}
 function readPlay(i){
  const st=RD[i],lv=RLV[st.l];
  if(!rdOpen(i))return readHome();
@@ -530,6 +594,7 @@ function readPlay(i){
   if(n>=total)return lv.kind==='story'?aloud():finish();
   const q=qs[n];
   tried=false;locked=false;info('●'.repeat(n)+'○'.repeat(total-n));say('');
+  if(q.k)return newKind(q);
   /* a picture and its word: he reads the words on the buttons */
   root.innerHTML=(pic?`<div class="big">${q.t}</div>`:`<div class="rdt ${fnt(st.k)}">${txt(q.t,st.k)}</div>`)
    +(st.k?`<div id="hlp"><button class="icon" id="hint" aria-label="בדפוס">👀</button></div>`:'')
@@ -546,6 +611,63 @@ function readPlay(i){
     if(S.correct%EVERY===0&&S.correct/EVERY<=BONUS.length){const x=BONUS[S.correct/EVERY-1];won.push(x);m=`🎁 ${x} 🎁`}}
    save();say(m);
    n++;setTimeout(()=>{if(root.isConnected)question()},1000)})}
+ /* a first-try miss counts once per question; a right answer moves on */
+ function miss(){const day=dayStat();if(!tried){tried=true;day[0]++;stat[0]++}beep(false);say('🤔 📖');save()}
+ function right(after){
+  const day=dayStat();locked=true;beep(true);
+  let m=['🎉','⭐','🙌','💫'][rnd(4)];
+  if(!tried){day[0]++;day[1]++;stat[0]++;stat[1]++;firstOk++;S.correct++;
+   if(S.correct%EVERY===0&&S.correct/EVERY<=BONUS.length){const x=BONUS[S.correct/EVERY-1];won.push(x);m=`🎁 ${x} 🎁`}}
+  save();say(m);
+  n++;setTimeout(()=>{if(root.isConnected)question()},after)}
+ /* the newer kinds, by q.k: tf (true or false), gap (pick the word for the gap, or the answer to a question),
+    order (words or syllables tapped in order), multi (every picture that fits the story).
+    in handwriting the eyes turn every word to print */
+ function newKind(q){
+  const f=fnt(st.k),w=t=>`<span class="${f}" data-p="${t}">${txt(t,st.k)}</span>`;
+  const hint=st.k?`<div id="hlp"><button class="icon" id="hint" aria-label="בדפוס">👀</button></div>`:'';
+  /* a story round: the story opens again with 📖 */
+  const top=(q.top||'')+(qs.story?`<div><button class="icon" id="sb" aria-label="הסיפור">📖</button></div><div id="stx" class="psg ${f}" hidden>${qs.story.map(w).join(' ')}</div>`:'');
+  if(q.k==='tf'){
+   root.innerHTML=`<div class="big">${q.pic}</div><div class="rdt">${w(q.t)}</div>${hint}
+    <div class="tf"><button data-o="1" aria-label="נכון">✅</button><button data-o="0" aria-label="לא נכון">❌</button></div>`;
+   on('.tf button',e=>{
+    if(locked||e.classList.contains('no'))return;
+    if(e.dataset.o!==q.good){e.classList.add('no');e.disabled=true;return miss()}
+    e.classList.add('yes');
+    /* a false one shows its own picture after */
+    if(q.good==='0')$('.big').textContent=q.own;right(q.good==='0'?1800:1000)})}
+  else if(q.k==='gap'){
+   const [a,b]=q.t.split('_');
+   root.innerHTML=`${top}<div class="rdt">${b===undefined?w(a):`${w(a)}<span class="ans" id="gap">&nbsp;</span>${w(b)}`}</div>${hint}
+    <div class="pics ${q.pics?'':'wd'} ${q.list?'lst':''}">${q.opts.map((o,j)=>`<button data-o="${j}">${q.pics?o:w(o)}</button>`).join('')}</div>`;
+   on('.pics button',e=>{
+    if(locked||e.classList.contains('no'))return;
+    if(q.opts[+e.dataset.o]!==q.good){e.classList.add('no');return miss()}
+    e.classList.add('yes');if(b!==undefined)$('#gap').innerHTML=w(q.good);right(1400)})}
+  else if(q.k==='order'){
+   let at=0;
+   root.innerHTML=`${top}<div class="rdt ord" id="built">&nbsp;</div>${hint}
+    <div class="pics wd ordw">${q.opts.map((o,j)=>`<button data-o="${j}">${w(o)}</button>`).join('')}</div>`;
+   on('.ordw button',e=>{
+    if(locked||e.classList.contains('yes'))return;
+    if(q.opts[+e.dataset.o]!==q.words[at]){e.classList.add('shake');setTimeout(()=>e.classList.remove('shake'),400);return miss()}
+    say('');e.classList.add('yes');e.disabled=true;at++;
+    $('#built').innerHTML=q.words.slice(0,at).map(w).join(q.join)+(at===q.words.length?q.end:'');
+    if(at===q.words.length)right(1600)})}
+  else{
+   let got=0;
+   const left=()=>say('🖼️ '+'✅'.repeat(got)+'⬜'.repeat(q.fit.length-got));
+   root.innerHTML=`${top}<div class="pics">${q.opts.map((o,j)=>`<button data-o="${j}">${o}</button>`).join('')}</div>`;
+   left();
+   on('.pics button',e=>{
+    if(locked||e.classList.contains('no')||e.classList.contains('yes'))return;
+    if(!q.fit.includes(q.opts[+e.dataset.o])){e.classList.add('no');miss();return setTimeout(left,900)}
+    e.classList.add('yes');got++;beep(true);left();
+    if(got===q.fit.length)right(1400)})}
+  on('#sb',()=>{const x=$('#stx');x.hidden=!x.hidden});
+  on('#hint',()=>{tried=true;root.querySelectorAll('[data-p]').forEach(x=>{x.className=x.className.replace('kty','prn');x.textContent=x.dataset.p});$('#hlp').innerHTML=''})}
+ const dayStat=()=>{const d=new Date().toLocaleDateString('sv');return S.days[d]=S.days[d]||[0,0]};
  /* the whole story, aloud, to a parent */
  function aloud(){
   info('●'.repeat(total));say('🗣️ 👪');
@@ -554,13 +676,19 @@ function readPlay(i){
    <div class="par"><button class="main" id="ok">👪 ✅ קרא יפה</button><button id="again">👪 🔁 עוד פעם</button></div>`;
   on('#again',()=>{retries++;stat[3]++;save();beep(false);say('🔁 💪');window.scrollTo(0,0)});
   on('#ok',()=>{if(!retries)stat[2]++;save();beep(true);finish()})}
+ /* a story round: the story first, then the questions */
+ function story(){
+  info('');say('📖');
+  root.innerHTML=`<div class="psg ${fnt(st.k)}">${qs.story.map(t=>txt(t,st.k)).join(' ')}</div>
+   <div class="row"><button class="main icon" id="go" aria-label="לשאלות">▶️</button></div>`;
+  on('#go',question)}
  function finish(){
   const stars=firstOk===total?3:firstOk>=total-1?2:firstOk>=total-2?1:0;
   if(stars)S.rd.passed[i]=Math.max(stars,S.rd.passed[i]||0);save();
   view(`<div class="card"><div class="big">${stars?st.a:'🧭'}</div><h1>${stars?'⭐'.repeat(stars):'💪 🔁'}</h1><div class="steps">${'✅'.repeat(firstOk)}${'⬜'.repeat(total-firstOk)}</div>
   ${won.length?`<h1>🎁 ${won.join(' ')}</h1>`:''}<div class="row"><button class="icon" id="again" aria-label="עוד סיבוב">🔁</button><button class="main icon" id="map" aria-label="למפה">🗺️</button></div></div>`);
   on('#again',()=>readPlay(i));on('#map',readHome)}
- question()}
+ qs.story?story():question()}
 function home(){
  const m=ST.filter((s,i)=>S.passed[i]).length,r=RD.filter((s,i)=>shown(i)&&S.rd.passed[i]).length;
  view(`<div class="top"><h1>🌏 המסע של עומר</h1><div><button id="snd" aria-label="צליל">${S.mute?'🔇':'🔊'}</button> <button id="par" aria-label="להורים">👪</button></div></div>
@@ -572,7 +700,7 @@ function home(){
  on('#math',mathHome);on('#read',readHome);on('#en',enHome);on('[data-b]',e=>bookHome(+e.dataset.b));on('#alb',album);on('#par',gate);
  on('#snd',()=>{S.mute=!S.mute;save();home()})}
 function readReport(){
- const rows=RD.map((s,i)=>{if(!shown(i))return'';const x=S.rd.st[i]||[0,0,0,0],pc=x[0]?Math.round(x[1]/x[0]*100):null;
+ const rows=[...byRank(0),...byRank(1)].map(i=>{const s=RD[i];if(!shown(i))return'';const x=S.rd.st[i]||[0,0,0,0],pc=x[0]?Math.round(x[1]/x[0]*100):null;
   return `<tr class="${pc===null?'c0':pc>=85?'c3':pc>=60?'c2':'c1'}"><td>${S.rd.passed[i]?'⭐'.repeat(S.rd.passed[i]):''}</td><td>${pc===null?'-':pc+'%'}</td><td><span class="ltr">${x[2]+x[3]?x[2]+' / '+x[3]:'-'}</span></td><td dir="rtl">${hasItems(i)?'':'🔤 '}${RD_NAME(i)}</td></tr>`}).join('');
  const m=savedMarks();
  return `<div class="card"><h2>קריאה</h2><p>ניקוד: ${m?m.map(x=>MARK_NAME[x]).join(', ')||'לא נבחר סימן':'כל הסימנים (עוד לא נבחרו)'}. בוחרים בעמוד ההתקדמות ב-OurTrip, והמשחק מתעדכן כשהוא נפתח עם חיבור. מילים שמופיעות גם בלי הסימנים שלהן: ${[...SIGHT].join(', ')}</p>

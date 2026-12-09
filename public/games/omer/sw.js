@@ -1,9 +1,10 @@
-const C='omer-17',F=['index.html','share.js','sync.js','book.js','reading.js','english.js','ktavyad.woff2','icon-192.png','icon-512.png'];
+const C='omer-23',F=['index.html','share.js','sync.js','book.js','reading.js','english.js','ktavyad.woff2','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(/* OurTrip and the other kid's game live at the same address: drop only this game's old copies */
 caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('omer-')&&x!==C&&x!==PEND).map(x=>caches.delete(x)))).then(()=>clients.claim()).then(()=>flush().catch(later))));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
-e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(hit=>{
+/* only this game's own cache: the site keeps other caches at the same address (OurTrip decision 104) */
+e.respondWith(caches.open(C).then(c=>c.match(e.request,{ignoreSearch:true})).then(hit=>{
 const net=fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(C).then(c=>c.put(e.request,copy))}return r});
 if(hit){e.waitUntil(net.catch(()=>{}));return hit}return net}))});
 /* practice stats that did not reach the dashboard (sync.js hands them over): kept here
