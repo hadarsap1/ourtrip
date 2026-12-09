@@ -47,7 +47,7 @@ export function LegalPage({ title, titleEn, he, en, other }: Props) {
       </section>
 
       <p className="pb-10 text-center">
-        <Link href={other.href} className="underline">{other.label}</Link>
+        <Link href={other.href} className="inline-flex min-h-11 items-center px-3 underline">{other.label}</Link>
       </p>
     </article>
   );
