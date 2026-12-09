@@ -25,7 +25,8 @@ const GUEST_ALLOWED = ["/", "/stories", "/podcast", "/photos", "/messages", "/ma
 // friend's tablet is a GUEST member (00110) that unlocks by PIN on /kid-login;
 // with the guest still cached there, the PIN screen itself said "reserved for
 // parents" and the friend could not get in (QA 01/12/2026).
-const NEVER_GATED = ["/kid-login", "/login", "/auth", "/offline", "/s", "/join"];
+// /legal: the privacy policy and terms (Google OAuth branding needs public URLs)
+const NEVER_GATED = ["/kid-login", "/login", "/auth", "/offline", "/s", "/join", "/legal"];
 
 function blocked(path: string, role: string): boolean {
   const under = (p: string) => path === p || path.startsWith(p + "/");

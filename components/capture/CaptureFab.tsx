@@ -20,7 +20,7 @@ import { strings } from "@/lib/strings";
 // and public pages have no bottom bar. Everywhere else a parent has it - in
 // the bar it is in nobody's way, so the list of screens it used to cover
 // (chat, updates, map, budget, kids, guests) is gone (UI pass 15/11/2026).
-const HIDDEN_ON = ["/photos", "/login", "/auth/confirm", "/kid-login", "/offline", "/s/", "/join/"];
+const HIDDEN_ON = ["/photos", "/login", "/auth/confirm", "/kid-login", "/offline", "/s/", "/join/", "/legal/"];
 const noop = () => () => {};
 
 /**

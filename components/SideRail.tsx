@@ -76,7 +76,7 @@ export function SideRail() {
   const unreadStories = useUnreadStories().length;
   const badgeFor = (href: string) => (href === "/messages" ? unread : href === "/stories" ? unreadStories : 0);
 
-  if (pathname === "/kid-login" || pathname === "/login" || pathname === "/auth/confirm" || pathname.startsWith("/s/") || pathname.startsWith("/join/") || pathname.startsWith("/email-off/")) return null;
+  if (pathname === "/kid-login" || pathname === "/login" || pathname === "/auth/confirm" || pathname.startsWith("/s/") || pathname.startsWith("/join/") || pathname.startsWith("/email-off/") || pathname.startsWith("/legal/")) return null;
 
   const isOwner = role === "owner";
   const primary = isOwner

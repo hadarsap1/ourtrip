@@ -22,7 +22,7 @@ import { strings } from "@/lib/strings";
 //    lists it. The page opens offline (rule 6), so the link is always worth
 //    showing.
 
-const SOS_HIDDEN_ON = ["/emergency", "/login", "/auth/", "/kid-login", "/offline", "/s/", "/join/", "/email-off/"];
+const SOS_HIDDEN_ON = ["/emergency", "/login", "/auth/", "/kid-login", "/offline", "/s/", "/join/", "/email-off/", "/legal/"];
 const STACK_KEY = "ot-nav-stack";
 const noop = () => () => {};
 

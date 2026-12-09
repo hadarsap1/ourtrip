@@ -3188,4 +3188,58 @@ export const strings = {
   composer: {
     send: "שליחה",
   },
+  // /legal/privacy and /legal/terms: public pages, linked from nowhere in the
+  // app. They exist for Google's OAuth branding, which needs a home page,
+  // privacy policy and terms at public URLs. English follows the Hebrew
+  // because Google's reviewers read English.
+  legal: {
+    updated: "עודכן לאחרונה: 09/12/2026",
+    updatedEn: "Last updated: December 9, 2026",
+    contact: "ליצירת קשר:",
+    contactEn: "Contact:",
+    contactFallback: "דרך מנהלי הטיול (ההורים) שהזמינו אותך לאפליקציה.",
+    contactFallbackEn: "through the trip owners (the parents) who invited you to the app.",
+    otherPrivacy: "מדיניות פרטיות",
+    otherTerms: "תנאי שימוש",
+    privacy: {
+      title: "מדיניות פרטיות",
+      titleEn: "Privacy Policy",
+      he: [
+        { h: "מה זו האפליקציה", p: "אפליקציה משפחתית פרטית לניהול טיול של משפחה אחת ושיתוף עדכונים עם קרובי משפחה שהוזמנו. היא אינה מסחרית, אינה מוכרת דבר ואינה פתוחה להרשמה ציבורית: אפשר להיכנס רק בהזמנה." },
+        { h: "איזה מידע נשמר", p: "שם, כתובת מייל ותמונת פרופיל מחשבון Google שאיתו נכנסים. תוכן שבני המשפחה מוסיפים: מסלול, הזמנות, תמונות, הודעות, הוצאות ומסמכים. מנוי להתראות, אם אישרת אותן. מסמכים נעולים מוצפנים במכשיר לפני השמירה, והשרת מחזיק רק את הגרסה המוצפנת." },
+        { h: "מידע מחשבון Google", p: "הכניסה משתמשת רק בשם, במייל ובתמונת הפרופיל. ההורים יכולים לבחור לייבא הזמנות מ-Gmail (קריאה בלבד) או תמונות מ-Google Photos (רק תמונות שבוחרים בעצמם). ההרשאה מתבקשת בכל פעם מחדש, משמשת לבקשה אחת בלבד ואינה נשמרת. מתוך המיילים נשמרים רק פרטי ההזמנה שנבחרו, לא המיילים עצמם." },
+        { h: "שימוש מוגבל במידע מ-Google", p: "השימוש במידע שמתקבל מ-Google API עומד במדיניות Google API Services User Data Policy, כולל דרישות ה-Limited Use. המידע משמש רק כדי להציג ולשמור את מה שביקשת לייבא. הוא לא נמכר, לא משמש לפרסום ולא משמש לאימון מודלים של בינה מלאכותית." },
+        { h: "שירותים חיצוניים", p: "המידע נשמר ב-Supabase והאפליקציה מתארחת ב-Vercel. חלק מהתכונות שולחות טקסט לעיבוד ב-Anthropic (למשל חילוץ פרטי הזמנה, המלצות ותרגום). מזג אוויר, שערי מטבע ומפות מגיעים מ-Open-Meteo, משירותי שערי מטבע ומ-Google Maps. אין שימוש בכלי פרסום או מעקב." },
+        { h: "מי רואה מה", p: "ההרשאות נאכפות במסד הנתונים. אורחים רואים רק תוכן שההורים שיתפו איתם במפורש, ואינם רואים מסמכים או תקציב. תמונות של ילדים מוצגות לאורחים רק אחרי אישור ושיתוף של הורה." },
+        { h: "מחיקה", p: "אפשר לבקש בכל עת למחוק את החשבון ואת המידע שלך, ונמחק אותו. אפשר גם לבטל את הגישה של האפליקציה בהגדרות חשבון Google שלך." },
+      ],
+      en: [
+        { h: "What this app is", p: "A private family app for planning one family's trip and sharing updates with invited relatives. It is non-commercial, sells nothing and has no public sign-up: access is by invitation only." },
+        { h: "What we store", p: "Your name, email address and profile picture from the Google account you sign in with. Content family members add: itinerary, bookings, photos, messages, expenses and documents. A push subscription, if you allow notifications. Locked documents are encrypted on the device before upload; the server only holds the encrypted copy." },
+        { h: "Google account data", p: "Sign-in uses only your name, email and profile picture. The parents may choose to import bookings from Gmail (read-only) or photos from Google Photos (only photos they pick). Access is requested each time, used for that single request and never stored. From email, only the booking details the user selects are saved, not the messages themselves." },
+        { h: "Limited Use of Google data", p: "The app's use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. It is used only to show and save what you asked to import. It is not sold, not used for advertising and not used to train AI models." },
+        { h: "Third-party services", p: "Data is stored with Supabase and the app is hosted on Vercel. Some features send text to Anthropic for processing (for example booking extraction, recommendations and translation). Weather, exchange rates and maps come from Open-Meteo, exchange-rate services and Google Maps. No advertising or tracking tools are used." },
+        { h: "Who sees what", p: "Permissions are enforced in the database. Guests see only content the parents explicitly shared with them and never see documents or budget. Photos of the children are shown to guests only after a parent approves and shares them." },
+        { h: "Deletion", p: "You can ask at any time for your account and data to be deleted, and we will delete it. You can also revoke the app's access in your Google account settings." },
+      ],
+    },
+    terms: {
+      title: "תנאי שימוש",
+      titleEn: "Terms of Service",
+      he: [
+        { h: "למי האפליקציה מיועדת", p: "לבני המשפחה ולמי שהוזמן על ידם בלבד. הגישה אישית ואין להעביר אותה לאחרים." },
+        { h: "תוכן", p: "התוכן שייך לבני המשפחה שהעלו אותו. אין להעתיק או להפיץ תמונות ותוכן מהאפליקציה בלי רשות ההורים." },
+        { h: "בלי התחייבות", p: "זו אפליקציה פרטית שניתנת כמו שהיא, בלי תשלום ובלי התחייבות לזמינות. מידע כמו מזג אוויר, שערי מטבע, המלצות ופרטי חירום נועד לעזרה בלבד, ויש לבדוק אותו מול מקור רשמי." },
+        { h: "הפסקת גישה", p: "ההורים יכולים להסיר גישה של כל משתמש בכל עת." },
+        { h: "שינויים", p: "התנאים ומדיניות הפרטיות עשויים להתעדכן. התאריך בראש העמוד מראה מתי עודכנו לאחרונה." },
+      ],
+      en: [
+        { h: "Who it is for", p: "Family members and the people they invite, only. Access is personal and may not be passed on." },
+        { h: "Content", p: "Content belongs to the family members who uploaded it. Do not copy or distribute photos or content from the app without the parents' permission." },
+        { h: "No warranty", p: "This is a private app provided as is, free of charge and with no availability commitment. Weather, exchange rates, recommendations and emergency details are for convenience only; verify them with an official source." },
+        { h: "Ending access", p: "The parents may remove any user's access at any time." },
+        { h: "Changes", p: "These terms and the privacy policy may change. The date at the top shows when they were last updated." },
+      ],
+    },
+  },
 } as const;
