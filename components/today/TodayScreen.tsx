@@ -521,7 +521,11 @@ export function TodayScreen() {
                     </Tile>
                   )}
                   {dashboard && (
-                    <div className={weather ? "" : "col-span-2"}>
+                    <Link
+                      href={`/budget?day=${todayISO()}`}
+                      aria-label={strings.today.spentTodayOpen}
+                      className={`block rounded-[22px] ot-press ${weather ? "" : "col-span-2"}`}
+                    >
                       <Tile label={strings.today.tileSpentToday} tone="brand" icon={<BudgetIcon />}>
                         <p className="text-[2.125rem] font-semibold leading-tight tracking-tight tabular-nums text-ink">
                           <bdi>{formatMoney(Math.round(dashboard.spentToday), "ILS")}</bdi>
@@ -530,7 +534,7 @@ export function TodayScreen() {
                           <p className="text-sm text-muted">{strings.today.nothingSpent}</p>
                         )}
                       </Tile>
-                    </div>
+                    </Link>
                   )}
                 </div>
               )}
