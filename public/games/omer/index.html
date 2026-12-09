@@ -499,7 +499,11 @@ const RD_NAME=i=>RLV[RD[i].l].h+(RD[i].k?' (כתב)':' (דפוס)');
 const cur=t=>t.replace(/ש([ְ-ּ]*)ׁ/g,'שׁ$1').replace(/ש([ְ-ּ]*)ׂ/g,'שׂ$1');
 const txt=(t,k)=>k?cur(t):t;
 const fnt=k=>k?'kty':'prn';
-const items=i=>levelItems(POOL,RLV[RD[i].l]);
+/* a level the ticked marks do not fill yet takes every word while everything is open,
+   also words with marks he has not learned (Hadar 09/12/2026, decision 107) */
+const POOL_ALL=readPool(new Set(MARKS));
+const poolFor=i=>{const lv=RLV[RD[i].l];return !ALL_OPEN||levelItems(POOL,lv).length>=lv.need?POOL:POOL_ALL};
+const items=i=>levelItems(poolFor(i),RLV[RD[i].l]);
 const hasItems=i=>items(i).length>=RLV[RD[i].l].need;
 /* print opens level by level (RORD), skipping levels the marks do not fill yet;
    a handwriting level opens after the same level in print */
@@ -564,7 +568,7 @@ function rdRound(i){
   return shuffle(ask).map(([x,g])=>({k:'gap',top:scene,t:`_ ${x.w} ${pl.w}.`,good:g,opts:['יֵשׁ','אֵין']}))}
  /* who did it: the form of the verb for אני / הוא / היא / אתה / את (or a name) */
  if(lv.kind==='who')return pick.map(v=>{
-  const sb=POOL.subj[rnd(POOL.subj.length)],good=v[sb.f],twin={3:4,4:3}[sb.f]??[3,4][rnd(2)];
+  const sj=poolFor(i).subj.length?poolFor(i).subj:POOL_ALL.subj,sb=sj[rnd(sj.length)],good=v[sb.f],twin={3:4,4:3}[sb.f]??[3,4][rnd(2)];
   const others=shuffle([0,1,2,3,4].filter(f=>f!==sb.f&&f!==twin).map(f=>v[f]).filter(x=>x!==good)).slice(0,2);
   return{k:'gap',top:`<div class="big">${sb.e}</div>`,t:`${sb.w} _${v[5]?' '+v[5]:''}.`,good,opts:shuffle([good,...others])}});
  /* a story: read first, then fill in by the story, yes or no, and the pictures that fit it */
