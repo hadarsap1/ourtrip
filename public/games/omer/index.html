@@ -694,6 +694,7 @@ function readPlay(i){
   on('#again',()=>readPlay(i));on('#map',readHome)}
  qs.story?story():question()}
 function home(){
+ if(NEWV)return location.reload();
  const m=ST.filter((s,i)=>S.passed[i]).length,r=RD.filter((s,i)=>shown(i)&&S.rd.passed[i]).length;
  view(`<div class="top"><h1>🌏 המסע של עומר</h1><div><button id="snd" aria-label="צליל">${S.mute?'🔇':'🔊'}</button> <button id="par" aria-label="להורים">👪</button></div></div>
  <div class="row"><button class="icon" id="alb" aria-label="האוסף שלי">🐾</button></div>
@@ -710,9 +711,18 @@ function readReport(){
  return `<div class="card"><h2>קריאה</h2><p>ניקוד: ${m?m.map(x=>MARK_NAME[x]).join(', ')||'לא נבחר סימן':'כל הסימנים (עוד לא נבחרו)'}. בוחרים בעמוד ההתקדמות ב-OurTrip, והמשחק מתעדכן כשהוא נפתח עם חיבור. מילים שמופיעות גם בלי הסימנים שלהן: ${[...SIGHT].join(', ')}</p>
  <table class="skills"><tr><th></th><th>נכון בניסיון ראשון</th><th>סיפור בקול: אושר מיד / "עוד פעם"</th><th></th></tr>${rows}</table>
  <p>תחנה עוברת עם ${'⭐'} אחד לפחות. בסיפור, אחרי שהורה אישר את הקריאה בקול. ${KTAV?'כתב יד נפתח אחרי אותה רמה בדפוס.':'כתב יד כבוי כרגע (רק דפוס).'} 🔤 = עוד אין מספיק מילים עם הסימנים שנבחרו</p></div>`}
+/* a new version took over (its worker activates while this page runs the old files): reload
+   to it on the hub, or the next time he comes back to the hub - never in the middle of a round.
+   Without this the tablet stayed one version behind until the game was closed (decision 106) */
+let NEWV=false;
+if('serviceWorker' in navigator){
+ const had=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had)return;NEWV=true;if($('#alb'))location.reload()});
+ navigator.serviceWorker.register('sw.js').then(r=>{r.update();
+  /* the tablet keeps the game open in the background: look for a new version when he comes back */
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{})}
 home();
 try{navigator.storage.persist()}catch(e){}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
 <script src="sync.js"></script>
 <script src="share.js"></script>
