@@ -5,7 +5,7 @@
 // the screen's natural parent instead of leaving the app.
 
 /** Screens with no back button: home, and the screens before signing in. */
-const NO_BACK = ["/login", "/auth/", "/kid-login", "/offline", "/s/", "/join/", "/email-off/"];
+const NO_BACK = ["/login", "/auth/", "/kid-login", "/offline", "/s/", "/join/", "/email-off/", "/legal/"];
 
 export function showsBack(pathname: string): boolean {
   if (pathname === "/") return false;

@@ -121,6 +121,8 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/join/") ||
     // stopping the guests' daily email from its link (00101): no account needed
     pathname.startsWith("/email-off/") ||
+    // privacy policy and terms (Google OAuth branding): public, no trip data
+    pathname.startsWith("/legal/") ||
     !getSupabase();
 
   const [state, setState] = useState<GateState>(() => decided ?? "loading");
