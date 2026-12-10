@@ -36,6 +36,7 @@ import { createJournalEntryOrQueue } from "@/lib/data/journal";
 import { AudienceRow } from "@/components/AudienceSheet";
 import { audienceOptions, fromLocalInput, toLocalInput } from "@/lib/stories";
 import { clearStoryDraft, loadStoryDraft, saveStoryDraft } from "@/lib/storyDraft";
+import { todayISO } from "@/lib/format";
 import { strings } from "@/lib/strings";
 import type { Member, Post, PostVisibility, Trip } from "@/lib/types";
 
@@ -101,6 +102,10 @@ export function StoryComposer({
   const [body, setBody] = useState(existing?.body ?? draft?.body ?? "");
   const [mood, setMood] = useState<string | null>(existing?.mood ?? draft?.mood ?? null);
   const [place, setPlace] = useState(existing?.place_label ?? (draft?.place || initialPlace) ?? "");
+  // the day it happened: an update written today about two days ago carries
+  // that day (Hadar 10/12/2026)
+  const today = todayISO();
+  const [entryDate, setEntryDate] = useState(existing?.entry_date ?? (draft?.date || today));
   const [photos, setPhotos] = useState<Picked[]>(
     existing?.photos.map((p) => ({ id: p.photoId, url: p.url, video: Boolean(p.videoUrl) })) ??
       draft?.photoIds.map((id) => ({ id, url: null })) ??
@@ -196,11 +201,12 @@ export function StoryComposer({
       body,
       mood,
       place: place === (initialPlace ?? "") ? "" : place,
+      date: entryDate === today ? "" : entryDate,
       photoIds: photos.map((p) => p.id),
       audience,
       groups,
     });
-  }, [existing, trip.id, member.id, title, body, mood, place, initialPlace, photos, audience, groups]);
+  }, [existing, trip.id, member.id, title, body, mood, place, entryDate, today, initialPlace, photos, audience, groups]);
 
   async function handleFiles(files: FileList | null) {
     if (!files || files.length === 0) return;
@@ -265,6 +271,7 @@ export function StoryComposer({
         title: title || null,
         body,
         mood,
+        entryDate: entryDate || today,
         placeLabel: place || null,
         status,
         // which groups: anyone writing suggests them (00064), a parent's
@@ -287,6 +294,7 @@ export function StoryComposer({
           body,
           mood,
           locationName: place || null,
+          entryDate: entryDate || today,
         });
         clearStoryDraft(trip.id, member.id);
         if (result === "queued") {
@@ -373,6 +381,23 @@ export function StoryComposer({
               </button>
             ))}
           </div>
+        </div>
+
+        {/* the day it happened, not the day it was written (Hadar 10/12/2026) */}
+        <div>
+          <label htmlFor="story-date" className="mb-1 block text-sm font-medium text-ink-soft">
+            {s.dateLabel}
+          </label>
+          <input
+            id="story-date"
+            type="date"
+            max={today}
+            value={entryDate}
+            onChange={(e) => setEntryDate(e.target.value && e.target.value <= today ? e.target.value : today)}
+            className="w-full rounded-xl border border-line px-3 py-2.5 focus:border-sea focus:outline-none"
+            dir="ltr"
+          />
+          <p className="mt-1 text-xs text-ink-soft">{s.dateHint}</p>
         </div>
 
         <fieldset>
