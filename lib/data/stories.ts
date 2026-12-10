@@ -201,6 +201,7 @@ export async function updateStory(id: string, input: Partial<StoryInput>): Promi
   if (input.title !== undefined) patch.title = input.title?.trim() || null;
   if (input.body !== undefined) patch.body = input.body.trim();
   if (input.mood !== undefined) patch.mood = input.mood;
+  if (input.entryDate !== undefined) patch.entry_date = input.entryDate;
   if (input.placeLabel !== undefined) patch.place_label = input.placeLabel?.trim() || null;
   if (input.status !== undefined) patch.status = input.status;
   if (input.visibility !== undefined) patch.visibility = input.visibility;

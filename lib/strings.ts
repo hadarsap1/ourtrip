@@ -2834,6 +2834,9 @@ export const strings = {
     titleHint: "אם משאירים ריק, השורה הראשונה תהיה הכותרת",
     bodyLabel: "מה רוצים לספר?",
     bodyPlaceholder: "שתי שורות מספיקות",
+    // the day it happened, when it is written later (Hadar 10/12/2026)
+    dateLabel: "מתי זה היה?",
+    dateHint: "כותבים על משהו מלפני כמה ימים? בוחרים את היום שבו זה קרה",
     placeLabel: "איפה (עיר ומדינה)",
     placeHint: "בלי שם מלון ובלי כתובת",
     photosLabel: "תמונות וסרטונים",

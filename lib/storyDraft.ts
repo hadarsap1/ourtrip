@@ -14,6 +14,8 @@ export type StoryDraft = {
   body: string;
   mood: string | null;
   place: string;
+  /** the day it is about (YYYY-MM-DD); "" = today */
+  date?: string;
   photoIds: string[];
   audience: PostVisibility;
   groups: string[];
@@ -50,6 +52,7 @@ export function loadStoryDraft(tripId: string, memberId: string, s: Store | null
       body: typeof d.body === "string" ? d.body : "",
       mood: typeof d.mood === "string" ? d.mood : null,
       place: typeof d.place === "string" ? d.place : "",
+      date: typeof d.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.date) ? d.date : "",
       photoIds: Array.isArray(d.photoIds) ? d.photoIds.filter((x): x is string => typeof x === "string") : [],
       audience: d.audience === "guests" || d.audience === "public" ? d.audience : "family",
       groups: Array.isArray(d.groups) ? d.groups.filter((x): x is string => typeof x === "string") : [],
