@@ -452,6 +452,26 @@ body[data-chat] main {
   }
 }
 
+/* Date fields on iPhone (Hadar 10/12/2026: "מתי זה היה?" ran past the
+   sheet's edge). iOS Safari draws date inputs natively, with a minimum width
+   of its own that ignores w-full and the padding. Without the native look
+   the field takes the width it is given, like every other input. */
+@layer base {
+  input[type="date"],
+  input[type="datetime-local"] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 2.75rem;
+  }
+  input[type="date"]::-webkit-date-and-time-value,
+  input[type="datetime-local"]::-webkit-date-and-time-value {
+    text-align: start;
+  }
+}
+
 /* ---------------------------------------------------------------------------
    Apple polish (30/11/2026, Hadar approved the mockup): an HIG layer over
    "קרם חם". Same palette and faces; what changes is material, hierarchy and
