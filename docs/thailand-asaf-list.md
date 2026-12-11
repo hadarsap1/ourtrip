@@ -7,7 +7,7 @@
 | אזור | מקומות | הכי שווה לילדים |
 |---|---|---|
 | צ'אנג מאי | 20 | המפל הדביק (Buatong), Grand Canyon Water Park, BLOCK & PLAY Cafe, Dantewada |
-| פאי | 18 | Pai Canyon, Kho Ku So Bamboo Bridge, Pong Dueat Geyser, Nam Lod Cave |
+| פאי | 19 | Pai Canyon, Kho Ku So Bamboo Bridge, Pong Dueat Geyser, Nam Lod Cave |
 | קאו לאק | 7 | קיאק ב-Khlong Sang-Ne, שיעור גלישה, שוק Bang Niang |
 | מאי הונג סון | 4 | Su Tong Pae Bridge |
 | פוקט | 3 | שיעור הבישול ב-WOODDY KITCHEN עם השוק |
