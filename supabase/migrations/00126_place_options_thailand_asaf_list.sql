@@ -13,16 +13,21 @@
 -- bank's "איתור המקומות על המפה" (geocode-places) resolves them by name.
 -- maps_url is a Google Maps search for the name, so every row opens on a map.
 --
+-- ALREADY IN THE BANK. Eight of the places were saved before from other
+-- sources. Three under the same title (Grand Canyon Water Park, Om Garden Cafe,
+-- Doi Inthanon) and five under another name, found by reading the live bank:
+--   Fern Resort -> "fern", Buatong Waterfall -> "Bua Tong Sticky Waterfall" and
+--   "מפלי בואה טונג - המפלים הדביקים", Kho Ku So -> "גשר הבמבוק בון קו קו סו",
+--   Pai Canyon -> "קניון פאי", Nam Lod Cave -> "מערת טהם לוד".
+-- None of these is added again; Asaf's line is appended to the existing row's
+-- note instead, so nothing he said is lost and the bank gains no duplicate.
+--
 -- Idempotent: a title the trip already has in Thailand (compared with
--- label_key, as 00071 does) is not added again.
+-- label_key, as 00071 does) is not added again, and a note that already has
+-- Asaf's line is not appended to twice.
 
-insert into public.place_options
-  (trip_id, country, country_code, area, title, category, note, status,
-   source, source_url, maps_url)
-select t.id, 'תאילנד', 'TH', v.area, v.title, v.category, v.note, v.status,
-       'link', 'https://maps.app.goo.gl/UERYes9afMjVzVGy9', v.maps_url
-from public.trips t
-cross join (values
+create temporary table asaf_list (title text, area text, category text, note text, status text, maps_url text);
+insert into asaf_list values
   ('WOODDY KITCHEN THAI COOKING CLASS', 'פוקט', 'activity', 'מהרשימה "תאילנד 2024" של אסף לוטן. דירוג בגוגל 5.0 (585 ביקורות). אסף: שיעור בישול תאילנדי.', 'option', 'https://www.google.com/maps/search/?api=1&query=WOODDY%20KITCHEN%20THAI%20COOKING%20CLASS%2C%20Phuket%2C%20Thailand'),
   ('Mae Somchit Kata Fresh Market', 'פוקט', 'shop', 'מהרשימה "תאילנד 2024" של אסף לוטן. דירוג בגוגל 4.3 (534 ביקורות). אסף: שוק מקומי קטן ליד המלון. התחלנו שם את השיעור בישול.', 'option', 'https://www.google.com/maps/search/?api=1&query=Mae%20Somchit%20Kata%20Fresh%20Market%2C%20Phuket%2C%20Thailand'),
   ('OZO Phuket', 'פוקט', 'hotel', 'מהרשימה "תאילנד 2024" של אסף לוטן. דירוג בגוגל 4.6 (1,860 ביקורות). אסף: מלון בפוקט.', 'option', 'https://www.google.com/maps/search/?api=1&query=OZO%20Phuket%2C%20Phuket%2C%20Thailand'),
@@ -79,11 +84,45 @@ cross join (values
   ('Mae Yen Waterfall', 'פאי', 'nature', 'מהרשימה "תאילנד 2024" של אסף לוטן. דירוג בגוגל 4.5 (221 ביקורות).', 'option', 'https://www.google.com/maps/search/?api=1&query=Mae%20Yen%20Waterfall%2C%20Pai%2C%20Thailand'),
   ('Pai Canyon', 'פאי', 'nature', 'מהרשימה "תאילנד 2024" של אסף לוטן. דירוג בגוגל 4.5 (8,628 ביקורות).', 'option', 'https://www.google.com/maps/search/?api=1&query=Pai%20Canyon%2C%20Pai%2C%20Thailand'),
   ('Pam Bok Waterfall', 'פאי', 'nature', 'מהרשימה "תאילנד 2024" של אסף לוטן. דירוג בגוגל 3.2 (1,046 ביקורות).', 'option', 'https://www.google.com/maps/search/?api=1&query=Pam%20Bok%20Waterfall%2C%20Pai%2C%20Thailand'),
-  ('Kho Ku So Bamboo Bridge', 'פאי', 'attraction', 'מהרשימה "תאילנד 2024" של אסף לוטן. דירוג בגוגל 4.6 (4,270 ביקורות).', 'option', 'https://www.google.com/maps/search/?api=1&query=Kho%20Ku%20So%20Bamboo%20Bridge%2C%20Pai%2C%20Thailand')
-) as v(title, area, category, note, status, maps_url)
+  ('Kho Ku So Bamboo Bridge', 'פאי', 'attraction', 'מהרשימה "תאילנד 2024" של אסף לוטן. דירוג בגוגל 4.6 (4,270 ביקורות).', 'option', 'https://www.google.com/maps/search/?api=1&query=Kho%20Ku%20So%20Bamboo%20Bridge%2C%20Pai%2C%20Thailand');
+
+-- The same places under other names, read from the live bank on 11/12/2026.
+create temporary table asaf_alias (listed text, existing text);
+insert into asaf_alias values
+  ('Fern Resort', 'fern'),
+  ('Buatong Waterfall-Chet Si Fountain National Park', 'Bua Tong Sticky Waterfall'),
+  ('Buatong Waterfall-Chet Si Fountain National Park', 'מפלי בואה טונג - המפלים הדביקים'),
+  ('Kho Ku So Bamboo Bridge', 'גשר הבמבוק בון קו קו סו'),
+  ('Pai Canyon', 'קניון פאי'),
+  ('Nam Lod Cave', 'מערת טהם לוד');
+
+-- 1. Fold Asaf's line into the rows that already exist (same title or alias).
+update public.place_options o
+   set note = concat_ws(E'\n', nullif(o.note, ''), a.note)
+  from asaf_list a
+ where o.country_code = 'TH'
+   and (public.label_key(o.title) = public.label_key(a.title)
+        or exists (select 1 from asaf_alias x
+                    where x.listed = a.title
+                      and public.label_key(x.existing) = public.label_key(o.title)))
+   and position('אסף לוטן' in coalesce(o.note, '')) = 0;
+
+-- 2. Add the rest.
+insert into public.place_options
+  (trip_id, country, country_code, area, title, category, note, status,
+   source, source_url, maps_url)
+select t.id, 'תאילנד', 'TH', a.area, a.title, a.category, a.note, a.status,
+       'link', 'https://maps.app.goo.gl/UERYes9afMjVzVGy9', a.maps_url
+from public.trips t
+cross join asaf_list a
 where not exists (
   select 1 from public.place_options o
    where o.trip_id = t.id
      and o.country_code = 'TH'
-     and public.label_key(o.title) = public.label_key(v.title)
+     and (public.label_key(o.title) = public.label_key(a.title)
+          or exists (select 1 from asaf_alias x
+                      where x.listed = a.title
+                        and public.label_key(x.existing) = public.label_key(o.title)))
 );
+
+drop table asaf_list, asaf_alias;
