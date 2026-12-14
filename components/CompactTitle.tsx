@@ -53,10 +53,14 @@ export function CompactTitle() {
     };
   }, [pathname]);
 
+  // over the photo grid the bar is solid, not glass: a live blur over
+  // hundreds of pictures broke the iPhone PWA's drawing (14/12/2026)
+  const solid = pathname.startsWith("/photos");
+
   return (
     <div
       aria-hidden="true"
-      className={`ot-glass pointer-events-none absolute z-40 flex h-11 items-center justify-center border-x-0 border-t-0 px-14 motion-safe:transition-opacity motion-safe:duration-200 lg:hidden ${
+      className={`${solid ? "border-b border-hairline bg-paper" : "ot-glass"} pointer-events-none absolute z-40 flex h-11 items-center justify-center border-x-0 border-t-0 px-14 motion-safe:transition-opacity motion-safe:duration-200 lg:hidden ${
         bar ? "opacity-100" : "opacity-0"
       }`}
       style={{ top: bar?.top ?? 0, left: bar?.left ?? 0, right: bar?.right ?? 0, visibility: bar ? "visible" : "hidden" }}
