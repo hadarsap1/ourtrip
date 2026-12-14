@@ -1,4 +1,5 @@
 import { getSupabase, onSignedOut } from "@/lib/supabase";
+import { signMany } from "@/supabase/functions/_shared/signMany";
 
 // Signed URLs already handed out this session, by bucket + storage path
 // (egress fix, 24/11/2026). A fresh token on every list load gave every <img>
@@ -58,8 +59,10 @@ export async function signPaths(
   if (missing.length > 0) {
     const supabase = getSupabase();
     if (!supabase) throw new Error("supabase not configured");
-    const { data: signed } = await supabase.storage.from(bucket).createSignedUrls(missing, ttlSeconds);
-    for (const s of signed ?? []) {
+    // in batches: Storage refuses more than 1,000 paths a request (14/12/2026)
+    const bucketApi = supabase.storage.from(bucket);
+    const signed = await signMany((batch) => bucketApi.createSignedUrls(batch, ttlSeconds), missing);
+    for (const s of signed) {
       if (!s.path) continue;
       out.set(s.path, s.signedUrl ?? null);
       if (s.signedUrl) rememberSigned(bucket, s.path, s.signedUrl, now, ttlSeconds);

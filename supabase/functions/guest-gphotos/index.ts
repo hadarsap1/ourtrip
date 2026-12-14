@@ -4,6 +4,7 @@
 // minted with the service role. Mirrors guest-photos. verify_jwt=true.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { signMany } from "../_shared/signMany.ts";
 
 // Signed URLs need no auth once minted, so a guest can forward one to anyone.
 // An hour was a wide window for photos of the kids; 15 minutes still covers a
@@ -60,15 +61,17 @@ Deno.serve(async (req) => {
   // pulls the full display copy; a photo without one falls back to it
   const rows = photos as { id: string; file_path: string; thumb_path?: string | null; country: string | null; area: string | null; filename: string | null }[];
   const paths = rows.flatMap((p) => [p.file_path, p.thumb_path].filter((x): x is string => !!x));
-  const { data: signed, error: signError } = await service.storage
-    .from("gphotos")
-    .createSignedUrls(paths, SIGNED_URL_TTL_SECONDS);
-  if (signError) {
-    console.error(`guest-gphotos: signing failed: ${signError.message}`);
+  // in batches: Storage refuses more than 1,000 paths a request (14/12/2026)
+  const api = service.storage.from("gphotos");
+  let signed: Awaited<ReturnType<typeof signMany>>;
+  try {
+    signed = await signMany((batch) => api.createSignedUrls(batch, SIGNED_URL_TTL_SECONDS), paths);
+  } catch (e) {
+    console.error(`guest-gphotos: signing failed: ${(e as Error).message}`);
     return json({ ok: false, error: "sign_failed" }, 500);
   }
 
-  const urlByPath = new Map((signed ?? []).map((s) => [s.path, s.signedUrl]));
+  const urlByPath = new Map(signed.map((s) => [s.path, s.signedUrl]));
   return json({
     ok: true,
     photos: rows.map((p) => ({

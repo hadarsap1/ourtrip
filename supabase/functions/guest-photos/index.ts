@@ -16,6 +16,7 @@
 // frame - and `video_url` is the video itself, null for a photo.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { signMany } from "../_shared/signMany.ts";
 
 // Signed URLs need no auth once minted, so a guest can forward one to anyone.
 // An hour was a wide window for photos of the kids; 15 minutes still covers a
@@ -73,23 +74,21 @@ Deno.serve(async (req) => {
     [isVideo(p) ? p.poster_path : p.file_path, p.thumb_path].filter((x): x is string => !!x)
   );
   const videoPaths = photos.filter(isVideo).map((p) => p.file_path);
-  const [signed, signedVideos] = await Promise.all([
-    picturePaths.length
-      ? service.storage.from("photos").createSignedUrls(picturePaths, SIGNED_URL_TTL_SECONDS)
-      : Promise.resolve({ data: [], error: null }),
-    videoPaths.length
-      ? service.storage.from("photos").createSignedUrls(videoPaths, VIDEO_TTL_SECONDS)
-      : Promise.resolve({ data: [], error: null }),
-  ]);
-  const signError = signed.error ?? signedVideos.error;
-  if (signError) {
-    console.error(`guest-photos: signing failed: ${signError.message}`);
+  // in batches: Storage refuses more than 1,000 paths a request (14/12/2026)
+  const bucket = service.storage.from("photos");
+  let signed: Awaited<ReturnType<typeof signMany>>;
+  let signedVideos: Awaited<ReturnType<typeof signMany>>;
+  try {
+    [signed, signedVideos] = await Promise.all([
+      signMany((batch) => bucket.createSignedUrls(batch, SIGNED_URL_TTL_SECONDS), picturePaths),
+      signMany((batch) => bucket.createSignedUrls(batch, VIDEO_TTL_SECONDS), videoPaths),
+    ]);
+  } catch (e) {
+    console.error(`guest-photos: signing failed: ${(e as Error).message}`);
     return json({ ok: false, error: "sign_failed" }, 500);
   }
 
-  const urlByPath = new Map(
-    [...(signed.data ?? []), ...(signedVideos.data ?? [])].map((s) => [s.path, s.signedUrl])
-  );
+  const urlByPath = new Map([...signed, ...signedVideos].map((s) => [s.path, s.signedUrl]));
 
   // where: the day each photo was taken on. A failure here only drops the
   // place; the photos still load.
