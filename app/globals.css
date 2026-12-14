@@ -691,3 +691,12 @@ body[data-chat] main {
 :root[data-theme="dark"] .ot-sky {
   background: linear-gradient(170deg, #1e4e86, #12345c);
 }
+
+/* A place's photos on the photos screen (14/12/2026): Safari skips drawing a
+   section that is far from the screen, so a trip of hundreds of pictures does
+   not exhaust the iPhone PWA's memory (tiles drew as smears). The height
+   estimate is replaced by the real one once a section has been drawn. */
+.ot-place-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
+}
