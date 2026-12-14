@@ -3,6 +3,7 @@
 // the trip's rows. Kids neither write nor read.
 
 import { getSupabase } from "@/lib/supabase";
+import { selectAll } from "@/supabase/functions/_shared/selectAll";
 import type { ContentView } from "@/lib/types";
 import type { PendingView } from "@/lib/views";
 
@@ -24,7 +25,9 @@ export async function saveView(view: PendingView): Promise<void> {
 
 /** Every guest view of the trip. RLS: parents only (a guest gets their own). */
 export async function listViews(tripId: string): Promise<ContentView[]> {
-  const { data, error } = await requireClient().from("content_views").select("*").eq("trip_id", tripId);
-  if (error) throw new Error(error.message);
-  return data;
+  // paged: 807 rows and ~30 a day, past the API's 1,000-row cap (QA 14/12/2026)
+  const supabase = requireClient();
+  return selectAll((from, to) =>
+    supabase.from("content_views").select("*").eq("trip_id", tripId).order("id").range(from, to)
+  );
 }

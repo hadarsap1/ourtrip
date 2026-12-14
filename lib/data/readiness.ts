@@ -13,6 +13,7 @@
 
 import { listDayIdsWithItems } from "@/lib/data/itinerary";
 import { getSupabase } from "@/lib/supabase";
+import { selectAll } from "@/supabase/functions/_shared/selectAll";
 
 function requireClient() {
   const client = getSupabase();
@@ -257,14 +258,19 @@ export async function loadReadiness(
   // whole trip's days go into this filter.
   const daysWithItemsSet = await listDayIdsWithItems(dayIds);
 
-  const options = await client
-    .from("place_options")
-    .select("country_code")
-    .eq("trip_id", tripId)
-    .neq("status", "rejected");
+  // paged: the bank is past the API's 1,000-row cap; a failure counts none, as before
+  const options = await selectAll((from, to) =>
+    client
+      .from("place_options")
+      .select("country_code")
+      .eq("trip_id", tripId)
+      .neq("status", "rejected")
+      .order("id")
+      .range(from, to)
+  ).catch(() => [] as { country_code: string | null }[]);
 
   const optionsByCountry = new Map<string, number>();
-  for (const o of options.data ?? []) {
+  for (const o of options) {
     if (!o.country_code) continue;
     optionsByCountry.set(
       o.country_code,

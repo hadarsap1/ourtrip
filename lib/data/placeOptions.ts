@@ -14,6 +14,7 @@ import { createBooking } from "@/lib/data/bookings";
 import { createItem } from "@/lib/data/itinerary";
 import { functionErrorCode } from "@/lib/functionError";
 import { getSupabase } from "@/lib/supabase";
+import { selectAll } from "@/supabase/functions/_shared/selectAll";
 import { labelKey } from "@/lib/labels";
 import type { OptionForAreas } from "@/lib/data/segments";
 import type { Booking, PlaceOption, PlaceOptionStatus } from "@/lib/types";
@@ -41,16 +42,21 @@ export const PLACE_CATEGORIES = [
 
 export type PlaceCategory = (typeof PLACE_CATEGORIES)[number];
 
+// The bank is past the API's 1,000-row cap (1,267 on 14/12/2026, and every
+// screen saw 1,000): its reads are paged.
 export async function listPlaceOptions(tripId: string): Promise<PlaceOption[]> {
-  const { data, error } = await requireClient()
-    .from("place_options")
-    .select("*")
-    .eq("trip_id", tripId)
-    .order("country", { ascending: true, nullsFirst: false })
-    .order("area", { ascending: true, nullsFirst: false })
-    .order("created_at", { ascending: false });
-  if (error) throw new Error(error.message);
-  return data ?? [];
+  const supabase = requireClient();
+  return selectAll((from, to) =>
+    supabase
+      .from("place_options")
+      .select("*")
+      .eq("trip_id", tripId)
+      .order("country", { ascending: true, nullsFirst: false })
+      .order("area", { ascending: true, nullsFirst: false })
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(from, to)
+  );
 }
 
 /**
@@ -64,12 +70,15 @@ export async function listPlaceOptions(tripId: string): Promise<PlaceOption[]> {
 export async function listOptionAreas(
   tripId: string
 ): Promise<OptionForAreas[]> {
-  const { data, error } = await requireClient()
-    .from("place_options")
-    .select("country_code, area, status, lat, lng")
-    .eq("trip_id", tripId);
-  if (error) throw new Error(error.message);
-  return data ?? [];
+  const supabase = requireClient();
+  return selectAll((from, to) =>
+    supabase
+      .from("place_options")
+      .select("country_code, area, status, lat, lng")
+      .eq("trip_id", tripId)
+      .order("id")
+      .range(from, to)
+  );
 }
 
 export type PlaceOptionInput = {
@@ -518,17 +527,18 @@ export async function listOptionsForCountry(
   tripId: string,
   countryCode: string | null
 ): Promise<PlaceOption[]> {
-  let q = requireClient()
-    .from("place_options")
-    .select("*")
-    .eq("trip_id", tripId)
-    .in("status", ["option", "shortlist"]);
-  // A day with no country still gets the whole undecided bank rather than
-  // nothing, which is the more useful failure.
-  if (countryCode) q = q.eq("country_code", countryCode);
-  const { data, error } = await q.order("title");
-  if (error) throw new Error(error.message);
-  return data ?? [];
+  const supabase = requireClient();
+  return selectAll((from, to) => {
+    let q = supabase
+      .from("place_options")
+      .select("*")
+      .eq("trip_id", tripId)
+      .in("status", ["option", "shortlist"]);
+    // A day with no country still gets the whole undecided bank rather than
+    // nothing, which is the more useful failure.
+    if (countryCode) q = q.eq("country_code", countryCode);
+    return q.order("title").order("id").range(from, to);
+  });
 }
 
 /** Categories that belong outdoors, so the rain alert (SPEC 2.7) can warn
@@ -716,12 +726,16 @@ export async function planFromOptions(
 export async function loadPlanCandidates(tripId: string): Promise<PlanCandidate[]> {
   const { queryKeys, readQuery, writeQuery } = await import("@/lib/offline/queryCache");
   try {
-    const { data, error } = await requireClient()
-      .from("place_options")
-      .select("id, title, category, area, lat, lng, status, country_code")
-      .eq("trip_id", tripId)
-      .in("status", ["option", "shortlist"]);
-    if (error) throw new Error(error.message);
+    const supabase = requireClient();
+    const data = await selectAll((from, to) =>
+      supabase
+        .from("place_options")
+        .select("id, title, category, area, lat, lng, status, country_code")
+        .eq("trip_id", tripId)
+        .in("status", ["option", "shortlist"])
+        .order("id")
+        .range(from, to)
+    );
     void writeQuery(queryKeys.planCandidates(tripId), data ?? []);
     return data ?? [];
   } catch {

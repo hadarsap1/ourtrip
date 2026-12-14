@@ -17,6 +17,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { signMany } from "../_shared/signMany.ts";
+import { selectAll } from "../_shared/selectAll.ts";
 
 // Signed URLs need no auth once minted, so a guest can forward one to anyone.
 // An hour was a wide window for photos of the kids; 15 minutes still covers a
@@ -52,17 +53,33 @@ Deno.serve(async (req) => {
     { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } }
   );
 
-  // rows come through the caller's own JWT → RLS decides what exists
-  const { data: photos, error } = await caller
-    .from("photos")
-    .select("id, trip_id, file_path, caption, taken_on, media_type, poster_path, thumb_path")
-    .order("taken_on", { ascending: false })
-    .order("created_at", { ascending: false });
-  if (error) {
-    console.error(`guest-photos: lookup failed: ${error.message}`);
+  // rows come through the caller's own JWT → RLS decides what exists.
+  // Paged: past 1,000 rows the API drops the rest without an error (QA 14/12/2026)
+  let photos: {
+    id: string;
+    trip_id: string;
+    file_path: string;
+    caption: string | null;
+    taken_on: string;
+    media_type: string;
+    poster_path: string | null;
+    thumb_path: string | null;
+  }[];
+  try {
+    photos = await selectAll((from, to) =>
+      caller
+        .from("photos")
+        .select("id, trip_id, file_path, caption, taken_on, media_type, poster_path, thumb_path")
+        .order("taken_on", { ascending: false })
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(from, to)
+    );
+  } catch (e) {
+    console.error(`guest-photos: lookup failed: ${(e as Error).message}`);
     return json({ ok: false, error: "lookup_failed" }, 500);
   }
-  if (!photos || photos.length === 0) return json({ ok: true, photos: [] });
+  if (photos.length === 0) return json({ ok: true, photos: [] });
 
   const service = createClient(
     Deno.env.get("SUPABASE_URL")!,

@@ -7,6 +7,7 @@
 // caller may not see returns no URL.
 
 import { getSupabase } from "@/lib/supabase";
+import { chunks, selectAllByIds } from "@/supabase/functions/_shared/selectAll";
 import { signFamilyMedia } from "@/lib/data/photos";
 import type { MemberRole } from "@/lib/types";
 
@@ -27,9 +28,10 @@ type MediaMap = Map<string, PhotoMedia>;
 
 async function familySignEpisodes(ids: string[]): Promise<UrlMap> {
   const supabase = requireClient();
-  const { data, error } = await supabase.from("episodes").select("id, file_path").in("id", ids);
-  if (error) throw new Error(error.message);
-  if (!data || data.length === 0) return new Map();
+  const data = await selectAllByIds(ids, (batch, from, to) =>
+    supabase.from("episodes").select("id, file_path").in("id", batch).order("id").range(from, to)
+  );
+  if (data.length === 0) return new Map();
   const { data: signed } = await supabase.storage
     .from("audio")
     .createSignedUrls(data.map((r) => r.file_path), FAMILY_TTL_SECONDS);
@@ -38,16 +40,33 @@ async function familySignEpisodes(ids: string[]): Promise<UrlMap> {
 }
 
 async function familySignPhotos(ids: string[]): Promise<MediaMap> {
-  const { data, error } = await requireClient()
-    .from("photos")
-    .select("id, file_path, media_type, poster_path, thumb_path")
-    .in("id", ids);
-  if (error) throw new Error(error.message);
-  const signed = await signFamilyMedia(data ?? [], FAMILY_TTL_SECONDS);
+  // in chunks: the stories feed asks for every photo of every update (437 on
+  // 14/12/2026), and each id is ~37 characters of URL
+  const supabase = requireClient();
+  const data = await selectAllByIds(ids, (batch, from, to) =>
+    supabase.from("photos").select("id, file_path, media_type, poster_path, thumb_path").in("id", batch).order("id").range(from, to)
+  );
+  const signed = await signFamilyMedia(data, FAMILY_TTL_SECONDS);
   return new Map(signed.map((r) => [r.id, { url: r.url, videoUrl: r.videoUrl, thumbUrl: r.thumbUrl }]));
 }
 
+/** guest-media signs at most 100 ids of each kind a call (its MAX_IDS) and
+ *  drops the rest without a word: the guests' stories feed asked for ~430 and
+ *  got 100 (QA 14/12/2026). Longer lists go in chunks, in parallel. */
 async function guestSign(photoIds: string[], episodeIds: string[]): Promise<{ photos: MediaMap; episodes: UrlMap }> {
+  const photoParts = chunks(photoIds);
+  const episodeParts = chunks(episodeIds);
+  const calls = Math.max(photoParts.length, episodeParts.length);
+  const parts = await Promise.all(
+    Array.from({ length: calls }, (_, i) => guestSignOnce(photoParts[i] ?? [], episodeParts[i] ?? []))
+  );
+  return {
+    photos: new Map(parts.flatMap((p) => [...p.photos])),
+    episodes: new Map(parts.flatMap((p) => [...p.episodes])),
+  };
+}
+
+async function guestSignOnce(photoIds: string[], episodeIds: string[]): Promise<{ photos: MediaMap; episodes: UrlMap }> {
   const { data, error } = await requireClient().functions.invoke("guest-media", {
     body: { photo_ids: photoIds, episode_ids: episodeIds },
   });

@@ -3,6 +3,7 @@ import { getSupabase } from "@/lib/supabase";
 import { photoMedia } from "@/lib/data/media";
 import type { Tables } from "@/lib/database.types";
 import { parseJoinInfo, parseSubmitResult, type JoinInfo, type SubmitResult } from "@/lib/guestJoin";
+import { selectAll } from "@/supabase/functions/_shared/selectAll";
 
 export type GuestAllowlistRow = Tables<"guests_allowlist">;
 export type JoinRequestRow = Tables<"guest_join_requests">;
@@ -263,12 +264,14 @@ export async function listGuestPhotosWithAlbums(): Promise<{ photos: GuestPhoto[
   const supabase = requireClient();
   const [fn, inAlbums] = await Promise.all([
     supabase.functions.invoke("guest-photos", { body: {} }),
-    supabase.from("photos").select("id, album_id").not("album_id", "is", null),
+    // paged: past 1,000 rows the API drops the rest without an error
+    selectAll((from, to) =>
+      supabase.from("photos").select("id, album_id").not("album_id", "is", null).order("id").range(from, to)
+    ),
   ]);
   if (fn.error) throw new Error(fn.error.message);
   if (!fn.data?.ok) throw new Error(fn.data?.error ?? "failed");
-  if (inAlbums.error) throw new Error(inAlbums.error.message);
-  const albumOf = new Map(inAlbums.data.map((r) => [r.id, r.album_id as string]));
+  const albumOf = new Map(inAlbums.map((r) => [r.id, r.album_id as string]));
   // video_url: absent from a deployment of the function older than 00099
   // thumb_url: absent from a deployment older than 00105
   const photos = (

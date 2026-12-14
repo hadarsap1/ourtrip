@@ -5,6 +5,7 @@
 // called for them, and if it were, RLS would return nothing.
 
 import { getSupabase } from "@/lib/supabase";
+import { selectAll } from "@/supabase/functions/_shared/selectAll";
 import { spreadDelay } from "@/lib/realtimeTopic";
 import type { Comment, Reaction, ReactionKind } from "@/lib/types";
 
@@ -33,24 +34,25 @@ function reactionColumns(target: FeedbackTarget) {
 
 /** The likes on wall messages only (00103), for the wall screen. */
 export async function listMessageReactions(tripId: string): Promise<Reaction[]> {
-  const { data, error } = await requireClient()
-    .from("reactions")
-    .select("*")
-    .eq("trip_id", tripId)
-    .not("message_id", "is", null)
-    .order("created_at");
-  if (error) throw new Error(error.message);
-  return data;
+  const supabase = requireClient();
+  return selectAll((from, to) =>
+    supabase
+      .from("reactions")
+      .select("*")
+      .eq("trip_id", tripId)
+      .not("message_id", "is", null)
+      .order("created_at")
+      .order("id")
+      .range(from, to)
+  );
 }
 
+// paged: past 1,000 rows the API drops the rest without an error (QA 14/12/2026)
 export async function listReactions(tripId: string): Promise<Reaction[]> {
-  const { data, error } = await requireClient()
-    .from("reactions")
-    .select("*")
-    .eq("trip_id", tripId)
-    .order("created_at");
-  if (error) throw new Error(error.message);
-  return data;
+  const supabase = requireClient();
+  return selectAll((from, to) =>
+    supabase.from("reactions").select("*").eq("trip_id", tripId).order("created_at").order("id").range(from, to)
+  );
 }
 
 export async function addReaction(
@@ -72,13 +74,10 @@ export async function removeReaction(id: string): Promise<void> {
 }
 
 export async function listComments(tripId: string): Promise<Comment[]> {
-  const { data, error } = await requireClient()
-    .from("comments")
-    .select("*")
-    .eq("trip_id", tripId)
-    .order("created_at");
-  if (error) throw new Error(error.message);
-  return data;
+  const supabase = requireClient();
+  return selectAll((from, to) =>
+    supabase.from("comments").select("*").eq("trip_id", tripId).order("created_at").order("id").range(from, to)
+  );
 }
 
 export async function addComment(
@@ -159,8 +158,10 @@ export function pollFeedback(reload: () => void): () => void {
 /** When I last looked at each target's likes and comments. RLS returns my
  *  own rows only. */
 export async function listSeen(): Promise<Map<string, string>> {
-  const { data, error } = await requireClient().from("feedback_seen").select("target_id, seen_at");
-  if (error) throw new Error(error.message);
+  const supabase = requireClient();
+  const data = await selectAll((from, to) =>
+    supabase.from("feedback_seen").select("target_id, seen_at").order("target_id").range(from, to)
+  );
   return new Map(data.map((row) => [row.target_id, row.seen_at]));
 }
 
@@ -175,11 +176,16 @@ export async function markSeen(memberId: string, targetIds: string[], at: string
 /** Which updates each photo is in, so a photo's card can count the comments
  *  written on its update too. RLS: a row only when the caller may see both. */
 export async function listPhotoStories(tripId: string): Promise<Map<string, string[]>> {
-  const { data, error } = await requireClient()
-    .from("post_photos")
-    .select("post_id, photo_id, posts!inner(trip_id)")
-    .eq("posts.trip_id", tripId);
-  if (error) throw new Error(error.message);
+  const supabase = requireClient();
+  const data = await selectAll((from, to) =>
+    supabase
+      .from("post_photos")
+      .select("post_id, photo_id, posts!inner(trip_id)")
+      .eq("posts.trip_id", tripId)
+      .order("post_id")
+      .order("photo_id")
+      .range(from, to)
+  );
   const byPhoto = new Map<string, string[]>();
   for (const row of data) {
     const list = byPhoto.get(row.photo_id) ?? [];
@@ -201,18 +207,24 @@ export type FeedbackStamp = {
 export async function listFeedbackStamps(tripId: string, memberId: string): Promise<FeedbackStamp[]> {
   const supabase = requireClient();
   const [comments, reactions] = await Promise.all([
-    supabase
-      .from("comments")
-      .select("post_id, episode_id, photo_id, created_at")
-      .eq("trip_id", tripId)
-      .neq("author_id", memberId),
-    supabase
-      .from("reactions")
-      .select("post_id, episode_id, photo_id, created_at")
-      .eq("trip_id", tripId)
-      .neq("member_id", memberId),
+    selectAll((from, to) =>
+      supabase
+        .from("comments")
+        .select("post_id, episode_id, photo_id, created_at")
+        .eq("trip_id", tripId)
+        .neq("author_id", memberId)
+        .order("id")
+        .range(from, to)
+    ),
+    selectAll((from, to) =>
+      supabase
+        .from("reactions")
+        .select("post_id, episode_id, photo_id, created_at")
+        .eq("trip_id", tripId)
+        .neq("member_id", memberId)
+        .order("id")
+        .range(from, to)
+    ),
   ]);
-  if (comments.error) throw new Error(comments.error.message);
-  if (reactions.error) throw new Error(reactions.error.message);
-  return [...comments.data, ...reactions.data];
+  return [...comments, ...reactions];
 }
