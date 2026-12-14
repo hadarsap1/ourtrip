@@ -11,6 +11,7 @@
 // frame - and `video_url` is the video itself, null for a photo.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { signMany } from "../_shared/signMany.ts";
 
 // Signed URLs need no auth once minted and can be forwarded. Photos keep the
 // 15 minutes guest-photos uses (review finding L3); audio gets a little more
@@ -82,19 +83,18 @@ Deno.serve(async (req) => {
   );
   const sign = async (bucket: string, rows: { id: string; file_path: string }[], ttl: number) => {
     if (rows.length === 0) return [];
-    const { data, error } = await service.storage
-      .from(bucket)
-      .createSignedUrls(rows.map((r) => r.file_path), ttl);
-    if (error) throw error;
-    const byPath = new Map((data ?? []).map((s) => [s.path, s.signedUrl]));
+    const api = service.storage.from(bucket);
+    const data = await signMany((batch) => api.createSignedUrls(batch, ttl), rows.map((r) => r.file_path));
+    const byPath = new Map(data.map((s) => [s.path, s.signedUrl]));
     return rows.map((r) => ({ id: r.id, url: byPath.get(r.file_path) ?? null }));
   };
 
   const signPaths = async (paths: string[], ttl: number) => {
     if (paths.length === 0) return new Map<string, string>();
-    const { data, error } = await service.storage.from("photos").createSignedUrls(paths, ttl);
-    if (error) throw error;
-    return new Map((data ?? []).map((s) => [s.path, s.signedUrl]));
+    // in batches: Storage refuses more than 1,000 paths a request (14/12/2026)
+    const api = service.storage.from("photos");
+    const data = await signMany((batch) => api.createSignedUrls(batch, ttl), paths);
+    return new Map(data.map((s) => [s.path, s.signedUrl]));
   };
   const signPhotos = async () => {
     const isVideo = (p: PhotoRow) => p.media_type === "video";
