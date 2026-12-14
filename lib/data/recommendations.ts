@@ -2,6 +2,7 @@ import { getSupabase } from "@/lib/supabase";
 import { functionErrorCode } from "@/lib/functionError";
 import { getCurrentMember } from "@/lib/data/trip";
 import type { PlaceOption } from "@/lib/types";
+import { selectAll } from "@/supabase/functions/_shared/selectAll";
 
 function requireClient() {
   const supabase = getSupabase();
@@ -66,14 +67,17 @@ export async function fetchRecommendations(
 export async function listSavedRecommendations(
   tripId: string
 ): Promise<PlaceOption[]> {
-  const { data, error } = await requireClient()
-    .from("place_options")
-    .select("*")
-    .eq("trip_id", tripId)
-    .eq("source", "ai")
-    .order("created_at", { ascending: false });
-  if (error) throw new Error(error.message);
-  return data ?? [];
+  const supabase = requireClient();
+  return selectAll((from, to) =>
+    supabase
+      .from("place_options")
+      .select("*")
+      .eq("trip_id", tripId)
+      .eq("source", "ai")
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(from, to)
+  );
 }
 
 /** Parks a recommendation on the maybe-list (an option in the bank). */

@@ -5,6 +5,7 @@
 // back as an error.
 
 import { getSupabase } from "@/lib/supabase";
+import { selectAllByIds } from "@/supabase/functions/_shared/selectAll";
 import { photoMedia, photoUrls, type PhotoMedia } from "@/lib/data/media";
 import { photoAudienceAfterShare, photoMayGoPublic } from "@/lib/audience";
 import type { TablesUpdate } from "@/lib/database.types";
@@ -43,12 +44,14 @@ export async function listStories(tripId: string, role: MemberRole | undefined):
 
   // RLS returns a post_photos row only when the caller may see both the story
   // and the photo - for a guest, only approved + shared photos (00043).
-  const { data: links, error: linkError } = await supabase
-    .from("post_photos")
-    .select("*")
-    .in("post_id", posts.map((p) => p.id))
-    .order("position");
-  if (linkError) throw new Error(linkError.message);
+  // in chunks of post ids and paged: 437 links on 14/12/2026, ~11 a day
+  const links = (
+    await selectAllByIds(
+      posts.map((p) => p.id),
+      (batch, from, to) =>
+        supabase.from("post_photos").select("*").in("post_id", batch).order("position").order("photo_id").order("post_id").range(from, to)
+    )
+  ).sort((a, b) => a.position - b.position);
 
   const media = await photoMedia(role, (links ?? []).map((l) => l.photo_id)).catch(
     () => new Map<string, PhotoMedia>()
@@ -124,13 +127,22 @@ export async function storiesWithCover(
     .in("id", ids);
   if (error) throw new Error(error.message);
   if (posts.length === 0) return [];
-  const { data: links } = await supabase
-    .from("post_photos")
-    .select("post_id, photo_id, position")
-    .in("post_id", posts.map((p) => p.id))
-    .order("position");
+  const links = (
+    await selectAllByIds(
+      posts.map((p) => p.id),
+      (batch, from, to) =>
+        supabase
+          .from("post_photos")
+          .select("post_id, photo_id, position")
+          .in("post_id", batch)
+          .order("position")
+          .order("photo_id")
+          .order("post_id")
+          .range(from, to)
+    ).catch(() => [] as { post_id: string; photo_id: string; position: number }[])
+  ).sort((a, b) => a.position - b.position);
   const cover = new Map<string, string>();
-  for (const l of links ?? []) if (!cover.has(l.post_id)) cover.set(l.post_id, l.photo_id);
+  for (const l of links) if (!cover.has(l.post_id)) cover.set(l.post_id, l.photo_id);
   const urls = await photoUrls(role, [...cover.values()]).catch(() => new Map<string, string | null>());
   const out = (p: Post) => Date.parse(p.published_at ?? p.created_at);
   return [...posts]
@@ -284,11 +296,9 @@ export async function shareStoryPhotos(
   const supabase = requireClient();
   // Each photo keeps the groups it was uploaded or shared for, and a group
   // story shares an everyone photo with that group only (photoAudienceAfterShare).
-  const { data, error } = await supabase
-    .from("photos")
-    .select("id, shared_with_guests, audience")
-    .in("id", photoIds);
-  if (error) throw new Error(error.message);
+  const data = await selectAllByIds(photoIds, (batch, from, to) =>
+    supabase.from("photos").select("id, shared_with_guests, audience").in("id", batch).order("id").range(from, to)
+  );
   for (const photo of data) {
     const { error: upError } = await supabase
       .from("photos")

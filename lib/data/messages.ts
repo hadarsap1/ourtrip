@@ -1,5 +1,6 @@
 import { realtimeTopic, spreadDelay } from "@/lib/realtimeTopic";
 import { getSupabase } from "@/lib/supabase";
+import { selectAll } from "@/supabase/functions/_shared/selectAll";
 import type { Tables } from "@/lib/database.types";
 
 export type WallMessage = Tables<"messages">;
@@ -58,14 +59,17 @@ function requireClient() {
 
 /** The wall. RLS hides other kids' pending messages and, from guests, all of them. */
 export async function listMessages(tripId: string): Promise<WallMessage[]> {
-  const { data, error } = await requireClient()
-    .from("messages")
-    .select("*")
-    .eq("trip_id", tripId)
-    .eq("channel", WALL_CHANNEL)
-    .order("created_at");
-  if (error) throw new Error(error.message);
-  return data;
+  const supabase = requireClient();
+  return selectAll((from, to) =>
+    supabase
+      .from("messages")
+      .select("*")
+      .eq("trip_id", tripId)
+      .eq("channel", WALL_CHANNEL)
+      .order("created_at")
+      .order("id")
+      .range(from, to)
+  );
 }
 
 export async function sendMessage(
@@ -189,22 +193,28 @@ export async function countUnread(
   memberId: string
 ): Promise<number> {
   const supabase = requireClient();
-  const [{ data: msgs, error }, { data: reads, error: readsError }] =
-    await Promise.all([
+  try {
+    // paged: past 1,000 rows the API drops the rest without an error
+    const [msgs, reads] = await Promise.all([
       // RLS limits this to what the caller may read, so the badge counts
       // exactly what they can open
-      supabase
-        .from("messages")
-        .select("id, sender_id")
-        .eq("trip_id", tripId)
-        .eq("channel", WALL_CHANNEL),
-      supabase
-        .from("message_reads")
-        .select("message_id")
-        .eq("member_id", memberId),
+      selectAll((from, to) =>
+        supabase
+          .from("messages")
+          .select("id, sender_id")
+          .eq("trip_id", tripId)
+          .eq("channel", WALL_CHANNEL)
+          .order("id")
+          .range(from, to)
+      ),
+      selectAll((from, to) =>
+        supabase.from("message_reads").select("message_id").eq("member_id", memberId).order("message_id").range(from, to)
+      ),
     ]);
-  if (error || readsError) return 0;
-  return unreadCount(msgs ?? [], new Set((reads ?? []).map((r) => r.message_id)), memberId);
+    return unreadCount(msgs, new Set(reads.map((r) => r.message_id)), memberId);
+  } catch {
+    return 0;
+  }
 }
 
 /** One wall change as realtime delivers it - already filtered by the reader's RLS. */

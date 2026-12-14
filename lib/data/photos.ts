@@ -1,4 +1,5 @@
 import { getSupabase } from "@/lib/supabase";
+import { selectAll } from "@/supabase/functions/_shared/selectAll";
 import { signPaths } from "@/lib/data/signedUrls";
 import { compressImage, makeThumbnail, thumbPathFor } from "@/lib/images";
 import { photoTakenOn } from "@/lib/exifDate";
@@ -106,12 +107,14 @@ export async function listPhotos(
   opts: { albums?: "exclude" | "include" | "only" } = {}
 ): Promise<PhotoWithUrl[]> {
   const supabase = requireClient();
-  let query = supabase.from("photos").select("*").eq("trip_id", tripId);
   const albums = opts.albums ?? "exclude";
-  if (albums === "exclude") query = query.is("album_id", null);
-  else if (albums === "only") query = query.not("album_id", "is", null);
-  const { data, error } = await query.order("created_at", { ascending: false });
-  if (error) throw new Error(error.message);
+  // paged: ~12 photos a day reach the API's 1,000-row cap in weeks (QA 14/12/2026)
+  const data = await selectAll((from, to) => {
+    let query = supabase.from("photos").select("*").eq("trip_id", tripId);
+    if (albums === "exclude") query = query.is("album_id", null);
+    else if (albums === "only") query = query.not("album_id", "is", null);
+    return query.order("created_at", { ascending: false }).order("id").range(from, to);
+  });
   return signFamilyMedia(data);
 }
 

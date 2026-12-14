@@ -5,6 +5,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { signMany } from "../_shared/signMany.ts";
+import { selectAll } from "../_shared/selectAll.ts";
 
 // Signed URLs need no auth once minted, so a guest can forward one to anyone.
 // An hour was a wide window for photos of the kids; 15 minutes still covers a
@@ -39,19 +40,26 @@ Deno.serve(async (req) => {
   );
 
   // rows come through the caller's JWT → RLS decides what exists
-  const { data: photos, error } = await caller
-    .from("google_photos")
-    // "*" rather than a column list so this keeps working on a database
-    // without thumb_path (before 00106); the reply names only what guests see
-    .select("*")
-    .order("country", { ascending: true, nullsFirst: false })
-    .order("area", { ascending: true, nullsFirst: false })
-    .order("taken_at", { ascending: false, nullsFirst: false });
-  if (error) {
-    console.error(`guest-gphotos: lookup failed: ${error.message}`);
+  // paged: past 1,000 rows the API drops the rest without an error (QA 14/12/2026)
+  let photos: Record<string, unknown>[];
+  try {
+    photos = await selectAll((from, to) =>
+      caller
+        .from("google_photos")
+        // "*" rather than a column list so this keeps working on a database
+        // without thumb_path (before 00106); the reply names only what guests see
+        .select("*")
+        .order("country", { ascending: true, nullsFirst: false })
+        .order("area", { ascending: true, nullsFirst: false })
+        .order("taken_at", { ascending: false, nullsFirst: false })
+        .order("id")
+        .range(from, to)
+    );
+  } catch (e) {
+    console.error(`guest-gphotos: lookup failed: ${(e as Error).message}`);
     return json({ ok: false, error: "lookup_failed" }, 500);
   }
-  if (!photos || photos.length === 0) return json({ ok: true, photos: [] });
+  if (photos.length === 0) return json({ ok: true, photos: [] });
 
   const service = createClient(
     Deno.env.get("SUPABASE_URL")!,
@@ -59,7 +67,7 @@ Deno.serve(async (req) => {
   );
   // the small tile copy (00106) is signed too, so the gallery grid never
   // pulls the full display copy; a photo without one falls back to it
-  const rows = photos as { id: string; file_path: string; thumb_path?: string | null; country: string | null; area: string | null; filename: string | null }[];
+  const rows = photos as unknown as { id: string; file_path: string; thumb_path?: string | null; country: string | null; area: string | null; filename: string | null }[];
   const paths = rows.flatMap((p) => [p.file_path, p.thumb_path].filter((x): x is string => !!x));
   // in batches: Storage refuses more than 1,000 paths a request (14/12/2026)
   const api = service.storage.from("gphotos");
