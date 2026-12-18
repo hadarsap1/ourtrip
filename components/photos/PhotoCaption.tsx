@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { Sheet } from "@/components/Sheet";
+import { DraftNotice } from "@/components/ui/DraftNotice";
 import { strings } from "@/lib/strings";
+import { useTextDraft } from "@/lib/useTextDraft";
 
 // A photo's text is a post, not a label (no length limit): the card shows
 // the first lines and folds the rest, like StoryCard does with a body.
@@ -45,6 +47,7 @@ export function CaptionSheet({
   onClose,
   onSubmit,
   children,
+  draft,
 }: {
   open: boolean;
   title: string;
@@ -55,6 +58,8 @@ export function CaptionSheet({
   onClose: () => void;
   onSubmit: (text: string) => void;
   children?: React.ReactNode;
+  /** keep unsaved text on this device, and bring it back next time */
+  draft?: { memberId: string; scope: string };
 }) {
   return (
     <Sheet open={open} onClose={onClose} title={title}>
@@ -67,6 +72,7 @@ export function CaptionSheet({
           busy={busy}
           onClose={onClose}
           onSubmit={onSubmit}
+          draft={draft}
         >
           {children}
         </CaptionForm>
@@ -83,6 +89,7 @@ function CaptionForm({
   onClose,
   onSubmit,
   children,
+  draft,
 }: {
   previewUrl?: string | null;
   initial: string;
@@ -91,14 +98,20 @@ function CaptionForm({
   onClose: () => void;
   onSubmit: (text: string) => void;
   children?: React.ReactNode;
+  draft?: { memberId: string; scope: string };
 }) {
-  const [text, setText] = useState(initial);
+  const { text, setText, restored, clear, discard } = useTextDraft({
+    memberId: draft?.memberId,
+    scope: draft?.scope ?? null,
+    initial,
+  });
   return (
     <div className="space-y-3">
       {previewUrl && (
         // eslint-disable-next-line @next/next/no-img-element -- local object URL
         <img src={previewUrl} alt="" className="max-h-56 w-full rounded-xl object-cover" />
       )}
+      {restored && <DraftNotice onDiscard={discard} discardLabel={strings.drafts.backToOriginal} />}
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
@@ -112,7 +125,10 @@ function CaptionForm({
       <div className="flex gap-2">
         <button
           type="button"
-          onClick={() => onSubmit(text)}
+          onClick={() => {
+            clear();
+            onSubmit(text);
+          }}
           disabled={busy}
           className="flex-1 rounded-xl bg-sea py-3 font-bold text-on-sea disabled:opacity-60"
         >

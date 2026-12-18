@@ -3195,6 +3195,15 @@ export const strings = {
   composer: {
     send: "שליחה",
   },
+  // Text started and not sent, kept on the device (the kids, 18/12/2026)
+  drafts: {
+    chip: "טיוטה",
+    restored: "המשכת מאיפה שהפסקת",
+    discard: "למחוק טיוטה",
+    discardConfirm: "למחוק את מה שהתחלת לכתוב?",
+    discardYes: "למחוק",
+    backToOriginal: "לחזור לטקסט המקורי",
+  },
   // /legal/privacy and /legal/terms: public pages, linked from nowhere in the
   // app. They exist for Google's OAuth branding, which needs a home page,
   // privacy policy and terms at public URLs. English follows the Hebrew

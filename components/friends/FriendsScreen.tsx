@@ -6,10 +6,12 @@ import { ChatPushInvite } from "@/components/friends/ChatPushInvite";
 import { FriendAlertCard } from "@/components/friends/FriendAlertCard";
 import { FriendChat } from "@/components/friends/FriendChat";
 import { FriendsAdmin } from "@/components/friends/FriendsAdmin";
+import { DraftChip } from "@/components/ui/DraftNotice";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { listFriendChannels, type FriendChannel } from "@/lib/data/friends";
 import { strings } from "@/lib/strings";
 import { useMember } from "@/lib/useMember";
+import { draftScopes, useDraftScopes } from "@/lib/useTextDraft";
 
 /** The friends screen for the three who have one: a kid (their friends), a
  *  friend or a guest with a chat (00122) (their chats, one per kid; a single
@@ -20,6 +22,11 @@ export function FriendsScreen() {
   const [channels, setChannels] = useState<FriendChannel[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
+  // chats with text started and not sent on this device get a "טיוטה" mark
+  const drafts = useDraftScopes(
+    member?.role === "owner" ? null : member?.id,
+    (channels ?? []).map((c) => draftScopes.friendChat(c.link_id))
+  );
 
   const load = useCallback(async () => {
     try {
@@ -104,6 +111,7 @@ export function FriendsScreen() {
                         : c.friend_name}
                   </span>
                   {c.revoked && <span className="block text-sm text-ink-soft">{f.revoked}</span>}
+                  {drafts.has(draftScopes.friendChat(c.link_id)) && <DraftChip className="mt-1" />}
                 </span>
                 {c.unread > 0 && (
                   <span

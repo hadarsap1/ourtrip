@@ -30,12 +30,14 @@ import { askConfirm } from "@/components/ConfirmSheet";
 import { formatShortDate } from "@/lib/format";
 import { EditIcon, TrashIcon } from "@/components/icons";
 import { Composer } from "@/components/ui/Composer";
+import { DraftNotice } from "@/components/ui/DraftNotice";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EditTextSheet } from "@/components/EditTextSheet";
 import { LoadFailed } from "@/components/LoadFailed";
 import { strings } from "@/lib/strings";
 import { spreadDelay } from "@/lib/realtimeTopic";
 import { useMember } from "@/lib/useMember";
+import { draftScopes, useTextDraft } from "@/lib/useTextDraft";
 import type { Member, Reaction, Trip } from "@/lib/types";
 
 export function MessagesScreen() {
@@ -60,7 +62,6 @@ export function MessagesScreen() {
   // The list did not arrive (no signal): that is not "nothing here yet"
   // (QA 15/11/2026).
   const [loadFailed, setLoadFailed] = useState(false);
-  const [body, setBody] = useState("");
   const [sending, setSending] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   // the groups the family can send a new message to (00063/00064)
@@ -74,6 +75,31 @@ export function MessagesScreen() {
   // editing a message's text after it went out (00076)
   const [editing, setEditing] = useState<WallMessage | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  // What was typed and not sent stays on this device as a draft (the kids,
+  // 18/12/2026), with who it was going to: a reply comes back as a reply.
+  const {
+    text: body,
+    setText: setBody,
+    restored,
+    discard,
+  } = useTextDraft({
+    memberId: member?.id,
+    scope: trip ? draftScopes.wall(trip.id) : null,
+    meta: { replyTo: replyTo?.id ?? null, sendTo },
+  });
+  // the draft's reply and groups are put back once, when the wall is in
+  const [draftApplied, setDraftApplied] = useState<string | null>(null);
+  if (restored && !loading && draftApplied !== restored.savedAt) {
+    setDraftApplied(restored.savedAt);
+    const replyId = typeof restored.meta.replyTo === "string" ? restored.meta.replyTo : null;
+    const reply = replyId ? (messages.find((m) => m.id === replyId) ?? null) : null;
+    if (reply) setReplyTo(reply);
+    // only groups that still exist and that this member may send to
+    const to = Array.isArray(restored.meta.sendTo)
+      ? restored.meta.sendTo.filter((g): g is string => typeof g === "string" && groups.includes(g))
+      : [];
+    if (!reply && to.length > 0) setSendTo(to);
+  }
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -487,6 +513,7 @@ export function MessagesScreen() {
             </p>
           )
         )}
+        {restored && body.trim() !== "" && <DraftNotice onDiscard={discard} />}
         <Composer
           value={body}
           onChange={setBody}
@@ -519,6 +546,7 @@ export function MessagesScreen() {
       {editing && (
         <EditTextSheet
           initial={editing.body}
+          draft={{ memberId: member.id, scope: draftScopes.editWall(editing.id) }}
           onClose={() => setEditing(null)}
           onSave={async (text) => {
             const wasOut = !isPending(editing);

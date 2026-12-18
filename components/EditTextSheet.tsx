@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { Sheet } from "@/components/Sheet";
+import { DraftNotice } from "@/components/ui/DraftNotice";
 import { strings } from "@/lib/strings";
+import { useTextDraft } from "@/lib/useTextDraft";
 
 // Editing text after it was published (00076): journal, wall messages,
 // comments. The database decides who may save and what a kid's edit does to
@@ -12,14 +14,23 @@ export function EditTextSheet({
   onClose,
   onSave,
   maxLength,
+  draft,
 }: {
   initial: string;
   onClose: () => void;
   /** throws on failure; the sheet stays open with the text */
   onSave: (text: string) => Promise<void>;
   maxLength?: number;
+  /** keep an unsaved edit on this device, and bring it back next time */
+  draft?: { memberId: string; scope: string };
 }) {
-  const [text, setText] = useState(initial);
+  const {
+    text,
+    setText,
+    restored,
+    clear,
+    discard,
+  } = useTextDraft({ memberId: draft?.memberId, scope: draft?.scope ?? null, initial });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
 
@@ -29,6 +40,7 @@ export function EditTextSheet({
     setError(false);
     try {
       await onSave(text.trim());
+      clear();
     } catch {
       setError(true);
       setBusy(false);
@@ -38,6 +50,9 @@ export function EditTextSheet({
   return (
     <Sheet open onClose={onClose} title={strings.editText.title}>
       <div className="space-y-3">
+        {restored && (
+          <DraftNotice onDiscard={discard} discardLabel={strings.drafts.backToOriginal} />
+        )}
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
