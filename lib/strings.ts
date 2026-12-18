@@ -3198,7 +3198,7 @@ export const strings = {
   // Text started and not sent, kept on the device (the kids, 18/12/2026)
   drafts: {
     chip: "טיוטה",
-    restored: "המשכת מאיפה שהפסקת",
+    restored: "להמשיך מאיפה שהפסקת",
     discard: "למחוק טיוטה",
     discardConfirm: "למחוק את מה שהתחלת לכתוב?",
     discardYes: "למחוק",
