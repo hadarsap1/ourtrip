@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeMarks, chatDays, dayRows, gameFor, gameLink, READING_MARKS, toggleMark, toMinutes, weekSummary } from "./learning";
+import { activeMarks, chatDays, dayRows, gameFor, gameLink, podcastFor, READING_MARKS, toggleMark, toMinutes, weekSummary } from "./learning";
 
 describe("learning", () => {
   it("gives each kid their own game and nobody else one", () => {
@@ -7,6 +7,12 @@ describe("learning", () => {
     expect(gameFor(" עומר ")?.url).toBe("/games/omer/index.html");
     expect(gameFor("🧪 ילד בדיקה")).toBeNull();
     expect(gameFor("toString")).toBeNull();
+  });
+
+  it("gives only Ella the science podcast", () => {
+    expect(podcastFor(" אלה ")?.url).toMatch(/^https:\/\/notebooklm\.link\.google\//);
+    expect(podcastFor("עומר")).toBeNull();
+    expect(podcastFor("toString")).toBeNull();
   });
 
   it("hands the token to the game in the fragment only", () => {
