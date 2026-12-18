@@ -8,6 +8,7 @@ import { NewDot } from "@/components/feedback/FeedbackCount";
 import { LABELS, ReactionIcon } from "@/components/feedback/ReactionIcon";
 import { ReactionRow } from "@/components/feedback/ReactionRow";
 import { askConfirm } from "@/components/ConfirmSheet";
+import { DraftNotice } from "@/components/ui/DraftNotice";
 import {
   addComment,
   addReaction,
@@ -25,6 +26,7 @@ import {
   type CommentTarget,
 } from "@/lib/feedback";
 import { useFeedbackSeen } from "@/lib/useFeedbackSeen";
+import { draftScopes, useTextDraft } from "@/lib/useTextDraft";
 import { formatShortDate } from "@/lib/format";
 import { nameWithKidTag } from "@/lib/kidTag";
 import { strings } from "@/lib/strings";
@@ -54,10 +56,31 @@ export function FeedbackBar({
   audience?: string[];
 }) {
   const [busy, setBusy] = useState(false);
-  const [draft, setDraft] = useState("");
   const [editing, setEditing] = useState<Comment | null>(null);
   // answering a comment (00102): the comment tapped, shown above the input
   const [replyTo, setReplyTo] = useState<Comment | null>(null);
+  // a comment started and not sent stays on this device as a draft, with the
+  // comment it answered (18/12/2026); kids only read comments
+  const {
+    text: draft,
+    setText: setDraft,
+    restored: restoredDraft,
+    discard: discardDraft,
+  } = useTextDraft({
+    memberId: member.role === "kid" ? null : member.id,
+    scope: draftScopes.comment(targetKey(target)),
+    meta: { replyTo: replyTo?.id ?? null },
+  });
+  const [draftApplied, setDraftApplied] = useState<string | null>(null);
+  if (restoredDraft && draftApplied !== restoredDraft.savedAt) {
+    const replyId = typeof restoredDraft.meta.replyTo === "string" ? restoredDraft.meta.replyTo : null;
+    const reply = replyId ? comments.find((c) => c.id === replyId) : undefined;
+    // wait for the comments when the draft answered one of them
+    if (!replyId || reply || comments.length > 0) {
+      setDraftApplied(restoredDraft.savedAt);
+      if (reply) setReplyTo(reply);
+    }
+  }
   // threads opened or closed by hand; otherwise a thread opens by itself
   // when it has a reply that is new to me
   const [openThreads, setOpenThreads] = useState<Record<string, boolean>>({});
@@ -337,6 +360,7 @@ export function FeedbackBar({
               </button>
             </div>
           )}
+          {canComment && restoredDraft && draft.trim() !== "" && <DraftNotice onDiscard={discardDraft} />}
           {canComment && (
           <form onSubmit={(e) => void send(e)} className="flex items-center gap-1.5 rounded-full bg-bg p-1 ps-0 focus-within:ring-2 focus-within:ring-green/40">
             <label htmlFor={inputId} className="sr-only">
@@ -376,6 +400,7 @@ export function FeedbackBar({
         <EditTextSheet
           initial={editing.body}
           maxLength={1000}
+          draft={{ memberId: member.id, scope: draftScopes.editComment(editing.id) }}
           onClose={() => setEditing(null)}
           onSave={async (text) => {
             await updateComment(editing.id, text);

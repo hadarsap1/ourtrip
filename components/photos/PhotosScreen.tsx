@@ -54,6 +54,7 @@ import { AlbumsView, type AlbumPhotoStats } from "./AlbumsView";
 import { useContentViews } from "@/lib/useContentViews";
 import { viewersOf } from "@/lib/views";
 import { nextAfter } from "@/lib/feedback";
+import { draftScopes } from "@/lib/useTextDraft";
 
 type View = "places" | "albums";
 const VIEWS: readonly { value: View; label: string }[] = [
@@ -936,6 +937,7 @@ function FamilyPhotosView() {
         title={strings.photos.textTitle}
         previewUrl={captionFor?.url}
         initial={captionFor?.caption ?? ""}
+        draft={member && captionFor ? { memberId: member.id, scope: draftScopes.caption(captionFor.id) } : undefined}
         submitLabel={strings.common.save}
         onClose={() => setCaptionFor(null)}
         onSubmit={async (text) => {

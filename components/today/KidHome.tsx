@@ -17,6 +17,7 @@ import {
   WeatherIcon,
 } from "@/components/icons";
 import { KidIsraelClock } from "@/components/today/FamilyClock";
+import { DraftChip } from "@/components/ui/DraftNotice";
 import { countryTone } from "@/lib/countryColor";
 import { flagEmoji } from "@/lib/data/countryProfile";
 import { countryName } from "@/lib/data/emergency";
@@ -31,6 +32,8 @@ import { gameFor, gameLink } from "@/lib/learning";
 import { readQuery, writeQuery } from "@/lib/offline/queryCache";
 import { strings } from "@/lib/strings";
 import { useFriendChannels } from "@/lib/useFriendChannels";
+import { loadStoryDraft } from "@/lib/storyDraft";
+import { draftScopes, useDraftScopes } from "@/lib/useTextDraft";
 import { passportStamps, stampTilt, type Stamp } from "@/lib/tripStats";
 import type { ItineraryItem, Member } from "@/lib/types";
 
@@ -107,6 +110,11 @@ export function KidHome({
   const k = strings.kidHome;
   // friends' private chats (00110): the tile shows once a friend is connected
   const friends = useFriendChannels(true);
+  // text started and not sent on this tablet: the tile says there is a draft
+  const wallScope = tripId ? draftScopes.wall(tripId) : null;
+  const friendScopes = friends.map((c) => draftScopes.friendChat(c.link_id));
+  const drafts = useDraftScopes(member.id, wallScope ? [wallScope, ...friendScopes] : friendScopes);
+  const journalDraft = tripId ? loadStoryDraft(tripId, member.id) !== null : false;
   const stamps = useStamps(tripId);
   const game = gameFor(member.display_name);
   const gameToken = useGameToken(member.id, game !== null);
@@ -123,15 +131,29 @@ export function KidHome({
   const daysToNext = upcoming ? daysUntil(todayISO(), upcoming.firstDate) : null;
   const passportHref = isEnabled("statsStamps") ? "/stats" : "/itinerary";
 
-  const big: { href: string; Icon: typeof RouteIcon; label: string; badge?: number; bg: string }[] = [
-    { href: "/messages", Icon: MessagesIcon, label: k.tileWall, badge: unreadWall, bg: "bg-cat-transport" },
+  const big: { href: string; Icon: typeof RouteIcon; label: string; badge?: number; draft?: boolean; bg: string }[] = [
+    {
+      href: "/messages",
+      Icon: MessagesIcon,
+      label: k.tileWall,
+      badge: unreadWall,
+      draft: wallScope !== null && drafts.has(wallScope),
+      bg: "bg-cat-transport",
+    },
     { href: "/photos", Icon: PhotosIcon, label: k.tilePhotos, badge: albumFresh, bg: "bg-cat-activity" },
     { href: "/podcast", Icon: MicIcon, label: k.tilePodcast, bg: "bg-cat-shop" },
     { href: "/facts", Icon: BulbIcon, label: k.tileFacts, bg: "bg-cat-ins" },
   ];
   if (friends.length > 0) {
     const unread = friends.reduce((sum, c) => sum + c.unread, 0);
-    big.unshift({ href: "/friends", Icon: PersonIcon, label: strings.friends.tile, badge: unread, bg: "bg-cat-activity" });
+    big.unshift({
+      href: "/friends",
+      Icon: PersonIcon,
+      label: strings.friends.tile,
+      badge: unread,
+      draft: friendScopes.some((sc) => drafts.has(sc)),
+      bg: "bg-cat-activity",
+    });
   }
   const small: { href: string; Icon: typeof RouteIcon; label: string }[] = [
     { href: "/itinerary", Icon: RouteIcon, label: k.tileRoute },
@@ -273,7 +295,10 @@ export function KidHome({
             href={tile.href}
             className={`relative flex min-h-[104px] flex-col justify-between rounded-card p-4 text-on-cat active:opacity-90 ${tile.bg}`}
           >
-            <tile.Icon className="h-8 w-8" />
+            <span className="flex items-center gap-2">
+              <tile.Icon className="h-8 w-8" />
+              {tile.draft && <DraftChip />}
+            </span>
             <span className="text-lg font-bold leading-6">{tile.label}</span>
             {tile.badge ? (
               <span className="absolute end-3 top-3 flex h-7 min-w-7 items-center justify-center rounded-full bg-surface px-1.5 text-sm font-extrabold text-ink">
@@ -288,7 +313,10 @@ export function KidHome({
       {tripId && <KidFactCard tripId={tripId} />}
 
       <Link href="/stories" className="block rounded-card bg-sun-tint p-4 text-sun-deep">
-        <p className="text-lg font-bold">{k.journalPrompt}</p>
+        <p className="flex items-center justify-between gap-2 text-lg font-bold">
+          {k.journalPrompt}
+          {journalDraft && <DraftChip />}
+        </p>
         <p className="mt-0.5 text-sm font-bold">{k.journalCta} ←</p>
       </Link>
 

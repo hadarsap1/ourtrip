@@ -6,6 +6,7 @@ import { LoadFailed } from "@/components/LoadFailed";
 import { ChatPushInvite } from "@/components/friends/ChatPushInvite";
 import { ChevronForwardIcon, TrashIcon } from "@/components/icons";
 import { Composer } from "@/components/ui/Composer";
+import { DraftNotice } from "@/components/ui/DraftNotice";
 import {
   deleteFriendMessage,
   listFriendMessages,
@@ -19,6 +20,7 @@ import { formatShortDate } from "@/lib/format";
 import { clearNotifications } from "@/lib/push";
 import { strings } from "@/lib/strings";
 import type { Member } from "@/lib/types";
+import { draftScopes, useTextDraft } from "@/lib/useTextDraft";
 
 /** One private chat. A parent reads (and may delete); the kid and the friend
  *  write. Who may do what is the database's decision (00110). */
@@ -35,7 +37,14 @@ export function FriendChat({
   const f = strings.friends;
   const [messages, setMessages] = useState<FriendMessage[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [body, setBody] = useState("");
+  // what was typed and not sent stays on this tablet as a draft (the kids,
+  // 18/12/2026); a parent only reads here and has no composer
+  const {
+    text: body,
+    setText: setBody,
+    restored,
+    discard,
+  } = useTextDraft({ memberId: member.role === "owner" ? null : member.id, scope: draftScopes.friendChat(channel.link_id) });
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
@@ -202,6 +211,7 @@ export function FriendChat({
             label={f.inputLabel}
             disabled={sending}
             maxLength={1000}
+            above={restored && body.trim() !== "" ? <DraftNotice onDiscard={discard} /> : undefined}
           />
         </div>
       )}
