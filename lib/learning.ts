@@ -12,6 +12,19 @@ export function gameFor(displayName: string) {
   return Object.hasOwn(KID_GAMES, name) ? KID_GAMES[name] : null;
 }
 
+/** "מדע בדרך", the 3rd grade science podcast Hadar made in NotebookLM for
+ *  Ella (18/12/2026), so she hears the school material she misses on the trip.
+ *  A notebook on Google's site, opened in a new tab: it is not part of the app
+ *  and does not work offline. Matched by display name, as the games are. */
+export const KID_PODCASTS: Record<string, { url: string }> = {
+  "אלה": { url: "https://notebooklm.link.google/UsMeSDTDnrju" },
+};
+
+export function podcastFor(displayName: string) {
+  const name = displayName.trim();
+  return Object.hasOwn(KID_PODCASTS, name) ? KID_PODCASTS[name] : null;
+}
+
 /** The link carries the kid's write token (00115) in the fragment, which no
  *  server sees; the game keeps it and drops it from the address. */
 export function gameLink(url: string, token: string | null) {

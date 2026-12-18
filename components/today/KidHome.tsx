@@ -28,7 +28,7 @@ import type { DayWeather } from "@/lib/data/weather";
 import { FLAG_DEFAULTS, isEnabled } from "@/lib/flags";
 import { formatTime, todayISO } from "@/lib/format";
 import { loadGameToken } from "@/lib/data/learning";
-import { gameFor, gameLink } from "@/lib/learning";
+import { gameFor, gameLink, podcastFor } from "@/lib/learning";
 import { readQuery, writeQuery } from "@/lib/offline/queryCache";
 import { strings } from "@/lib/strings";
 import { useFriendChannels } from "@/lib/useFriendChannels";
@@ -118,6 +118,7 @@ export function KidHome({
   const stamps = useStamps(tripId);
   const game = gameFor(member.display_name);
   const gameToken = useGameToken(member.id, game !== null);
+  const podcast = podcastFor(member.display_name);
   const items: ItineraryItem[] = data?.items.filter((i) => i.status !== "cancelled") ?? [];
   const country = data?.day?.country_code ?? null;
   const tone = countryTone(country);
@@ -285,6 +286,24 @@ export function KidHome({
         <a href={gameLink(game.url, gameToken)} className="block rounded-card bg-cat-food p-4 text-on-cat active:opacity-90">
           <span className="block text-xl font-bold">{k.gameTile}</span>
           <span className="mt-0.5 block text-sm font-bold">{k.gameCta} ←</span>
+        </a>
+      )}
+
+      {/* the kid's own podcast in NotebookLM, on Google's site: a new tab, so the app stays open */}
+      {podcast && (
+        <a
+          href={podcast.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${k.sciencePodcastTile} - ${k.sciencePodcastText} (${k.sciencePodcastNewTab})`}
+          className="flex items-center gap-3 rounded-card bg-cat-flight p-4 text-on-cat active:opacity-90"
+        >
+          <MicIcon className="h-9 w-9 shrink-0" />
+          <span className="min-w-0">
+            <span className="block text-xl font-bold">{k.sciencePodcastTile}</span>
+            <span className="block text-sm font-semibold">{k.sciencePodcastText}</span>
+            <span className="mt-0.5 block text-sm font-bold">{k.sciencePodcastCta} ←</span>
+          </span>
         </a>
       )}
 
