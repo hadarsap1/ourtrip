@@ -289,13 +289,11 @@ export function KidHome({
         </a>
       )}
 
-      {/* the kid's own podcast in NotebookLM, on Google's site: a new tab, so the app stays open */}
+      {/* the kid's science podcast: a journey in her game, each episode and then its quiz (decision 109) */}
       {podcast && (
         <a
-          href={podcast.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${k.sciencePodcastTile} - ${k.sciencePodcastText} (${k.sciencePodcastNewTab})`}
+          href={gameLink(podcast.url, gameToken)}
+          aria-label={`${k.sciencePodcastTile} - ${k.sciencePodcastText}`}
           className="flex items-center gap-3 rounded-card bg-cat-flight p-4 text-on-cat active:opacity-90"
         >
           <MicIcon className="h-9 w-9 shrink-0" />

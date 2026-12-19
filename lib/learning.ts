@@ -14,10 +14,10 @@ export function gameFor(displayName: string) {
 
 /** "מדע בדרך", the 3rd grade science podcast Hadar made in NotebookLM for
  *  Ella (18/12/2026), so she hears the school material she misses on the trip.
- *  A notebook on Google's site, opened in a new tab: it is not part of the app
- *  and does not work offline. Matched by display name, as the games are. */
+ *  Since decision 109 a journey inside her game: each episode, then its quiz
+ *  (`?go=science` opens the game on it). Matched by display name, as the games are. */
 export const KID_PODCASTS: Record<string, { url: string }> = {
-  "אלה": { url: "https://notebooklm.link.google/UsMeSDTDnrju" },
+  "אלה": { url: "/games/ella/index.html?go=science" },
 };
 
 export function podcastFor(displayName: string) {

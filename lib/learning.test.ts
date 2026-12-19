@@ -10,7 +10,7 @@ describe("learning", () => {
   });
 
   it("gives only Ella the science podcast", () => {
-    expect(podcastFor(" אלה ")?.url).toMatch(/^https:\/\/notebooklm\.link\.google\//);
+    expect(podcastFor(" אלה ")?.url).toBe("/games/ella/index.html?go=science");
     expect(podcastFor("עומר")).toBeNull();
     expect(podcastFor("toString")).toBeNull();
   });

@@ -1,8 +1,11 @@
-const C='kefel-17',F=['index.html','share.js','reading.js','thinking.js','spelling.js','chat.js','english.js','sync.js','icon-192.png','icon-512.png'];
+const C='kefel-18',F=['index.html','share.js','reading.js','thinking.js','spelling.js','chat.js','english.js','science.js','sync.js','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(/* OurTrip and the other kid's game live at the same address: drop only this game's old copies */
 caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('kefel-')&&x!==C&&x!==PEND).map(x=>caches.delete(x)))).then(()=>clients.claim()).then(()=>flush().catch(later))));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
+/* the podcast's episodes (science.js): the browser asks for parts of the file, which a cache cannot keep.
+   The game keeps a whole copy in its own cache and plays from it, so here they go straight to the network */
+if(new URL(e.request.url).pathname.includes('/science/'))return;
 /* only this game's own cache: the site keeps other caches at the same address (OurTrip decision 104) */
 e.respondWith(caches.open(C).then(c=>c.match(e.request,{ignoreSearch:true})).then(hit=>{
 const net=fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(C).then(c=>c.put(e.request,copy))}return r});

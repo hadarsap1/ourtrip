@@ -2318,11 +2318,10 @@ export const strings = {
     moreTitle: "עוד דברים",
     gameTile: "המסע שלי",
     gameCta: "משחקים",
-    // Ella's science podcast in NotebookLM (18/12/2026), opens in a new tab
+    // Ella's science podcast, a journey in her game: listen, then a quiz (decision 109)
     sciencePodcastTile: "מדע בדרך",
-    sciencePodcastText: "פודקאסט מדע לכיתה ג'",
+    sciencePodcastText: "פודקאסט מדע לכיתה ג' וחידון אחרי כל פרק",
     sciencePodcastCta: "להאזנה",
-    sciencePodcastNewTab: "נפתח בחלון חדש",
   },
 
   // the kids' practice (math, and reading in Omer's game), for the parents (00113)
