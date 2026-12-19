@@ -19,7 +19,8 @@
 const SC_LINKS={1:'https://notebooklm.link.google/MJCy4gFEtdwN',2:'https://notebooklm.link.google/7PSGROfEsnIR',
  3:'https://notebooklm.link.google/HyO9NvYcIC6L',4:'https://notebooklm.link.google/SdaBs7TYA6Iw',5:'https://notebooklm.link.google/3b6GfrzkU8hv',
  6:'https://notebooklm.link.google/IXJcsV2oR4Hk',7:'https://notebooklm.link.google/sifclxfSVbnW',
- 8:'https://notebooklm.link.google/hoWlCd1O2HFs',9:'https://notebooklm.link.google/xNkPjFLRyf8E'};
+ 8:'https://notebooklm.link.google/hoWlCd1O2HFs',9:'https://notebooklm.link.google/xNkPjFLRyf8E',
+ 10:'https://notebooklm.link.google/CW7SgIT8BSJM'};
 const SC_CACHE='ella-science-audio',SC_POS='ella:science-pos',SC_HEARD=.85,SC_PASS=4/6;
 const SC_UNITS=['🧪 חומרים','⚡ אנרגיה בפעולה','🌱 מפגשים עם צמחים','🌍 כדור הארץ והחלל','🐾 עולם בעלי החיים','🦴 הגוף שלנו','💧 חומרים, מים ואוויר','🛠️ ממציאים'];
 /* q: [question, right answer, wrong answers..., why]. Addressed to her (feminine). */
