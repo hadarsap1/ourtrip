@@ -14,7 +14,7 @@
    progress: S.sc {passed, stats, heard: episode -> true, miss: "ep.q" -> misses not yet made up for}.
    the place she stopped (and how much she heard) stays on this device: SC_POS.
    this file only declares: it runs after the main script has set up S, view, on, esc etc. */
-const SC_NOTEBOOK='https://notebooklm.link.google/UsMeSDTDnrju';
+const SC_NOTEBOOK='https://notebooklm.link.google/MJCy4gFEtdwN';
 const SC_CACHE='ella-science-audio',SC_POS='ella:science-pos',SC_HEARD=.85,SC_PASS=4/6;
 const SC_UNITS=['🧪 חומרים','⚡ אנרגיה בפעולה','🌱 מפגשים עם צמחים','🌍 כדור הארץ והחלל','🐾 עולם בעלי החיים','🦴 הגוף שלנו','💧 חומרים, מים ואוויר','🛠️ ממציאים'];
 /* q: [question, right answer, wrong answers..., why]. Addressed to her (feminine). */
