@@ -9,12 +9,14 @@
    question, the explanation shows after every answer; the stars as in the other journeys.
    Audio: public/games/ella/science/epNN.<ext>, same address as the game. The first play
    streams it and keeps a whole copy in its own cache (SC_CACHE), so later it plays offline.
-   An episode with no file yet (`f` empty) links to the notebook on Google's site instead, and
-   its quiz waits for a parent (parents' screen: "לפתוח את החידון").
+   An episode with no file yet (`f` empty) links to its own share link on NotebookLM (SC_LINKS,
+   by episode number) instead, and its quiz waits for a parent (parents' screen: "לפתוח את החידון").
+   With neither, the episode says it is still being recorded.
    progress: S.sc {passed, stats, heard: episode -> true, miss: "ep.q" -> misses not yet made up for}.
    the place she stopped (and how much she heard) stays on this device: SC_POS.
    this file only declares: it runs after the main script has set up S, view, on, esc etc. */
-const SC_NOTEBOOK='https://notebooklm.link.google/MJCy4gFEtdwN';
+/* episode number -> its NotebookLM share link, used until the audio file is in the game */
+const SC_LINKS={1:'https://notebooklm.link.google/MJCy4gFEtdwN',2:'https://notebooklm.link.google/7PSGROfEsnIR'};
 const SC_CACHE='ella-science-audio',SC_POS='ella:science-pos',SC_HEARD=.85,SC_PASS=4/6;
 const SC_UNITS=['🧪 חומרים','⚡ אנרגיה בפעולה','🌱 מפגשים עם צמחים','🌍 כדור הארץ והחלל','🐾 עולם בעלי החיים','🦴 הגוף שלנו','💧 חומרים, מים ואוויר','🛠️ ממציאים'];
 /* q: [question, right answer, wrong answers..., why]. Addressed to her (feminine). */
@@ -271,8 +273,9 @@ function scEpisode(i){
  <div class="card"><h1>${s.t}</h1><p class="he">${s.d}</p>
  ${url?`<audio id="au" controls preload="metadata" controlslist="nodownload noplaybackrate" style="width:100%;margin:12px 0"></audio>
   <div class="bar"><i id="hb" style="width:0"></i></div><p id="hs" class="he"></p><p id="off" class="he"></p>`
- :`<p class="tip">הפרק הזה עוד לא נכנס למשחק. אפשר לשמוע אותו באתר של הפודקאסט (צריך אינטרנט), ואחר כך לבקש מאמא או מאבא לפתוח את החידון.</p>
-  <div class="row"><a class="main" style="text-decoration:none;border-radius:18px;padding:12px 18px;font-size:20px" href="${SC_NOTEBOOK}" target="_blank" rel="noopener noreferrer">🎧 לשמוע באתר</a></div>`}
+ :SC_LINKS[i+1]?`<p class="tip">הפרק הזה עוד לא נכנס למשחק. אפשר לשמוע אותו באתר של הפודקאסט (צריך אינטרנט), ואחר כך לבקש מאמא או מאבא לפתוח את החידון.</p>
+  <div class="row"><a class="main" style="text-decoration:none;border-radius:18px;padding:12px 18px;font-size:20px" href="${SC_LINKS[i+1]}" target="_blank" rel="noopener noreferrer">🎧 לשמוע באתר</a></div>`
+ :`<p class="tip">את הפרק הזה עוד מקליטים 🎙️ הוא יגיע בקרוב.</p>`}
  </div>
  <div class="row"><button class="main" id="quiz" ${scOpen(i)?'':'disabled'}>${scOpen(i)?'📝 לחידון':'🔒 החידון נפתח כששומעים עד הסוף'}</button></div>
  ${S.sc.passed[i]?`<p class="he" style="text-align:center">בחידון: ${'⭐'.repeat(S.sc.passed[i])}</p>`:''}`);
