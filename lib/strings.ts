@@ -2320,7 +2320,7 @@ export const strings = {
     gameCta: "משחקים",
     // Ella's science podcast, a journey in her game: listen, then a quiz (decision 109)
     sciencePodcastTile: "מדע בדרך",
-    sciencePodcastText: "פודקאסט מדע לכיתה ג' וחידון אחרי כל פרק",
+    sciencePodcastText: "פודקאסט מדע וחידון אחרי כל פרק",
     sciencePodcastCta: "להאזנה",
   },
 
